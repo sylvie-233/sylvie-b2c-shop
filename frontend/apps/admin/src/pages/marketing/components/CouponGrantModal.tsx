@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import type { components } from '@sylvie/api-client';
 import {
   Button,
@@ -17,6 +17,7 @@ import { FormErrorAlert } from './shared';
 type CouponAdminDto = components['schemas']['CouponAdminDto'];
 type CouponGrantRequest = components['schemas']['CouponGrantRequest'];
 type CouponGrantResultDto = components['schemas']['CouponGrantResultDto'];
+type MemberTagDto = components['schemas']['MemberTagDto'];
 
 interface GrantErrors {
   targets?: string;
@@ -44,15 +45,23 @@ export function CouponGrantModal({ coupon, onClose }: CouponGrantModalProps) {
   const [allUsers, setAllUsers] = useState(false);
   const [mobilesText, setMobilesText] = useState('');
   const [userIdsText, setUserIdsText] = useState('');
+  const [tagIds, setTagIds] = useState<number[]>([]);
   const [errors, setErrors] = useState<GrantErrors>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [result, setResult] = useState<CouponGrantResultDto | null>(null);
 
+  const tagsQuery = useQuery({
+    queryKey: ['admin', 'member-tags'],
+    queryFn: () => apiCall<MemberTagDto[]>(adminClient.GET('/api/admin/member-tags')),
+    enabled: !allUsers,
+  });
+
   const resetForAnother = () => {
     setAllUsers(false);
     setMobilesText('');
     setUserIdsText('');
+    setTagIds([]);
     setErrors({});
     setFormError(null);
     setResult(null);
@@ -71,8 +80,8 @@ export function CouponGrantModal({ coupon, onClose }: CouponGrantModalProps) {
       const idTokens = parseTokens(userIdsText);
       const nextErrors: GrantErrors = {};
 
-      if (mobiles.length === 0 && idTokens.length === 0) {
-        nextErrors.targets = '请至少填写一个手机号或会员 ID，或开启「向全部会员发放」';
+      if (mobiles.length === 0 && idTokens.length === 0 && tagIds.length === 0) {
+        nextErrors.targets = '请至少填写手机号、会员 ID、选择会员标签，或开启「向全部会员发放」';
       }
 
       const invalidMobiles = mobiles.filter((mobile) => !/^1[3-9]\d{9}$/.test(mobile));
@@ -110,7 +119,7 @@ export function CouponGrantModal({ coupon, onClose }: CouponGrantModalProps) {
       }
 
       setErrors({});
-      payload = { allUsers: false, mobiles, userIds };
+      payload = { allUsers: false, mobiles, userIds, tagIds: tagIds.length > 0 ? tagIds : undefined };
     }
 
     setFormError(null);
@@ -333,6 +342,45 @@ export function CouponGrantModal({ coupon, onClose }: CouponGrantModalProps) {
                   />
                 </FormField>
               </div>
+              <FormField label="按会员标签发放（选填）" hint="仅启用的标签参与发放；规则标签按当前满足规则的会员实时解析">
+                {(tagsQuery.data ?? []).length === 0 ? (
+                  <p className="text-xs text-ink-400">暂无可选标签，可先在「会员标签」中创建</p>
+                ) : (
+                  <div className="flex flex-wrap gap-2">
+                    {(tagsQuery.data ?? [])
+                      .filter((tag) => tag.status === 1)
+                      .map((tag) => {
+                        const checked = tagIds.includes(tag.id);
+                        return (
+                          <button
+                            key={tag.id}
+                            type="button"
+                            onClick={() =>
+                              setTagIds((prev) =>
+                                prev.includes(tag.id)
+                                  ? prev.filter((item) => item !== tag.id)
+                                  : [...prev, tag.id],
+                              )
+                            }
+                            className={cn(
+                              'inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs transition-colors',
+                              checked
+                                ? 'border-brand-400 bg-brand-50 text-brand-700'
+                                : 'border-ink-200 bg-surface text-ink-600 hover:border-ink-300',
+                            )}
+                          >
+                            <span
+                              className="h-2 w-2 rounded-full"
+                              style={{ backgroundColor: tag.color || '#57534e' }}
+                            />
+                            {tag.name}
+                            <span className="text-ink-400">{tag.memberCount}人</span>
+                          </button>
+                        );
+                      })}
+                  </div>
+                )}
+              </FormField>
             </div>
           )}
 

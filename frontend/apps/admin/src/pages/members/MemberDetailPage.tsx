@@ -25,6 +25,7 @@ import { useAdminPerm } from '@/lib/permissions';
 import { PageHeader } from '@/components/PageHeader';
 import { MemberAvatar } from './components/MemberAvatar';
 import { MemberStatusModal } from './components/MemberStatusModal';
+import { MemberTagsModal } from './components/MemberTagsModal';
 import { PointsAdjustModal } from './components/PointsAdjustModal';
 import {
   MEMBER_STATUS,
@@ -171,6 +172,7 @@ export default function MemberDetailPage() {
   const [logSize, setLogSize] = useState(DEFAULT_LOG_PAGE_SIZE);
   const [statusOpen, setStatusOpen] = useState(false);
   const [pointsOpen, setPointsOpen] = useState(false);
+  const [tagsOpen, setTagsOpen] = useState(false);
 
   const detailQuery = useQuery({
     queryKey: ['admin', 'members', 'detail', memberId],
@@ -451,6 +453,11 @@ export default function MemberDetailPage() {
         </Button>
       ) : null}
       {canManage ? (
+        <Button variant="outline" leftIcon={<Icon name="tag" size={15} />} onClick={() => setTagsOpen(true)}>
+          调整标签
+        </Button>
+      ) : null}
+      {canManage ? (
         <Button
           variant="outline"
           className={cn(
@@ -520,6 +527,19 @@ export default function MemberDetailPage() {
                     Lv.{profile.level}
                   </Tag>
                 </div>
+                {(profile.tags ?? []).length > 0 ? (
+                  <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                    {(profile.tags ?? []).map((tag) => (
+                      <span
+                        key={tag.id}
+                        className="inline-flex items-center rounded px-1.5 py-0.5 text-[11px] font-medium text-white"
+                        style={{ backgroundColor: tag.color || '#57534e' }}
+                      >
+                        {tag.name}
+                      </span>
+                    ))}
+                  </div>
+                ) : null}
                 <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-ink-500">
                   <span className="inline-flex items-center gap-1 font-mono text-ink-700">
                     <Icon name="user" size={14} className="text-ink-400" />
@@ -874,6 +894,13 @@ export default function MemberDetailPage() {
         </div>
       </div>
 
+      {tagsOpen ? (
+        <MemberTagsModal
+          key={profile.id}
+          member={profile}
+          onClose={() => setTagsOpen(false)}
+        />
+      ) : null}
       {statusOpen ? (
         <MemberStatusModal
           member={profile}

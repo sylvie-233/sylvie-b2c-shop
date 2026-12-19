@@ -31,6 +31,7 @@ const PAGE_META: Record<string, PageMeta> = {
   '/marketing/stats': { title: '活动效果', group: '营销管理' },
 
   '/members': { title: '会员管理' },
+  '/members/tags': { title: '会员标签', group: '会员管理' },
 
   '/content/floors': { title: '首页楼层', group: '内容管理' },
   '/content/banners': { title: 'Banner 管理', group: '内容管理' },

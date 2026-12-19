@@ -25,6 +25,7 @@ import { FilterBar } from '@/components/FilterBar';
 import { PageHeader } from '@/components/PageHeader';
 import { MemberAvatar } from './components/MemberAvatar';
 import { MemberStatusModal } from './components/MemberStatusModal';
+import { MemberTagsModal } from './components/MemberTagsModal';
 import { PointsAdjustModal } from './components/PointsAdjustModal';
 import {
   MEMBER_STATUS,
@@ -35,12 +36,14 @@ import {
 
 type MemberAdminDto = components['schemas']['MemberAdminDto'];
 type PageMemberAdminDto = components['schemas']['PageMemberAdminDto'];
+type MemberTagDto = components['schemas']['MemberTagDto'];
 
 const DEFAULT_PAGE_SIZE = 10;
 
 interface MemberFilters {
   keyword: string;
   status: string;
+  tagId: string;
   startDate: string;
   endDate: string;
 }
@@ -48,6 +51,7 @@ interface MemberFilters {
 const EMPTY_FILTERS: MemberFilters = {
   keyword: '',
   status: '',
+  tagId: '',
   startDate: '',
   endDate: '',
 };
@@ -58,6 +62,7 @@ function buildMemberQuery(filters: MemberFilters, page: number, size: number) {
     status: filters.status !== '' ? Number(filters.status) : undefined,
     startDate: filters.startDate || undefined,
     endDate: filters.endDate || undefined,
+    tagId: filters.tagId ? Number(filters.tagId) : undefined,
     page,
     size,
   };
@@ -114,6 +119,12 @@ export default function MemberListPage() {
   const [size, setSize] = useState(DEFAULT_PAGE_SIZE);
   const [statusTarget, setStatusTarget] = useState<MemberAdminDto | null>(null);
   const [pointsTarget, setPointsTarget] = useState<MemberAdminDto | null>(null);
+  const [tagsTarget, setTagsTarget] = useState<MemberAdminDto | null>(null);
+
+  const tagsQuery = useQuery({
+    queryKey: ['admin', 'member-tags'],
+    queryFn: () => apiCall<MemberTagDto[]>(adminClient.GET('/api/admin/member-tags')),
+  });
 
   const query = useQuery({
     queryKey: ['admin', 'members', 'list', applied, page, size],
@@ -283,9 +294,32 @@ export default function MemberListPage() {
           ),
       },
       {
+        key: 'tags',
+        title: '标签',
+        width: 150,
+        render: (row) => {
+          const tags = row.tags ?? [];
+          if (tags.length === 0) return <span className="text-xs text-ink-400">—</span>;
+          return (
+            <div className="flex flex-wrap gap-1">
+              {tags.slice(0, 3).map((tag) => (
+                <span
+                  key={tag.id}
+                  className="inline-flex items-center rounded px-1.5 py-0.5 text-[11px] font-medium text-white"
+                  style={{ backgroundColor: tag.color || '#57534e' }}
+                >
+                  {tag.name}
+                </span>
+              ))}
+              {tags.length > 3 ? <span className="text-[11px] text-ink-400">+{tags.length - 3}</span> : null}
+            </div>
+          );
+        },
+      },
+      {
         key: 'actions',
         title: '操作',
-        width: 154,
+        width: 190,
         align: 'right',
         render: (row) => (
           <div className="flex items-center justify-end gap-3 whitespace-nowrap">
@@ -295,6 +329,15 @@ export default function MemberListPage() {
             >
               详情
             </Link>
+            {canManage ? (
+              <button
+                type="button"
+                onClick={() => setTagsTarget(row)}
+                className="rounded-md text-xs font-medium text-ink-600 transition-colors hover:text-brand-600 focus-visible:ring-2 focus-visible:ring-brand-500/40 focus-visible:outline-none"
+              >
+                标签
+              </button>
+            ) : null}
             {canPoints ? (
               <button
                 type="button"
@@ -359,6 +402,20 @@ export default function MemberListPage() {
             value={draft.status}
             options={MEMBER_STATUS_OPTIONS}
             onChange={(event) => updateField('status', event.target.value)}
+          />
+        </FormField>
+        <FormField label="会员标签" htmlFor="member-filter-tagId">
+          <Select
+            id="member-filter-tagId"
+            value={draft.tagId}
+            options={[
+              { value: '', label: '全部标签' },
+              ...(tagsQuery.data ?? []).map((tag) => ({
+                value: String(tag.id),
+                label: `${tag.name}（${tag.memberCount}）`,
+              })),
+            ]}
+            onChange={(event) => setDraft((prev) => ({ ...prev, tagId: event.target.value }))}
           />
         </FormField>
         <FormField label="注册开始日期" htmlFor="member-filter-startDate">
@@ -443,6 +500,9 @@ export default function MemberListPage() {
           onClose={() => setStatusTarget(null)}
           onUpdated={handleMemberUpdated}
         />
+      ) : null}
+      {tagsTarget ? (
+        <MemberTagsModal member={tagsTarget} onClose={() => setTagsTarget(null)} />
       ) : null}
       {pointsTarget ? (
         <PointsAdjustModal

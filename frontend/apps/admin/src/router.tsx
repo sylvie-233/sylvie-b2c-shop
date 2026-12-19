@@ -36,6 +36,7 @@ import MarketingStatsPage from '@/pages/marketing/MarketingStatsPage';
 
 import MemberListPage from '@/pages/members/MemberListPage';
 import MemberDetailPage from '@/pages/members/MemberDetailPage';
+import MemberTagsPage from '@/pages/members/MemberTagsPage';
 
 import FloorsPage from '@/pages/content/FloorsPage';
 import BannersPage from '@/pages/content/BannersPage';
@@ -151,6 +152,7 @@ export const router = createBrowserRouter([
 
           // 会员管理
           { path: 'members', element: guard('member:view', <MemberListPage />) },
+          { path: 'members/tags', element: guard('member:tag', <MemberTagsPage />) },
           { path: 'members/:id', element: guard('member:view', <MemberDetailPage />) },
 
           // 内容管理
