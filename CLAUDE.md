@@ -17,10 +17,13 @@
 
 ```
 backend/                     Kotlin 2.2 + Ktor 3 + Gradle 9 多模块
-  build-logic/               约定插件（kotlin-lib / feature-module / ktor-app / test）
-  gradle/libs.versions.toml  唯一版本来源；module-rules.txt 模块依赖白名单
+  build-logic/               约定插件（kotlin-lib / contract-module / feature-module / ktor-app / test）
+  gradle/libs.versions.toml  唯一版本来源
+  gradle/module-rules.txt    业务/platform 依赖白名单；module-roles.txt 角色（leaf/sink）；port-rules.txt 跨模块端口登记
   platform/*                 技术底座（common/logger/persistence/cache/jobs/mq/storage/security/web/support）
-  modules/*                  业务模块（system/member/product/inventory/cart/order/payment/aftersale/marketing/content/report）
+  modules/<module>/api       业务模块对外契约子项目（DTO/Query/Command/Event/Port，仅依赖 platform:common 与白名单模块 api）
+  modules/<module>/impl      业务模块实现子项目（application/domain/infrastructure/web/Koin/Jobs，仅 app 可依赖）
+  modules/*                  12 个业务模块：system/member/product/inventory/cart/order/payment/aftersale/marketing/content/report/csc
   app/                       入口：装配 Koin、插件、路由、静态资源
   db/migration/              Flyway 版本化 SQL（V1.0.x__{模块}_{动作}.sql）
 frontend/                    pnpm 10 + Turborepo monorepo
@@ -47,8 +50,8 @@ docker compose -f deploy/docker-compose.dev.yml ps
 cd backend
 .\gradlew :app:run                 # 启动后端，默认 http://127.0.0.1:8081
 .\gradlew build                    # 编译 + 测试 + 架构依赖校验
-.\gradlew verifyModuleDependencies # 模块边界校验
-.\gradlew :app:test                # 后端测试
+.\gradlew verifyModuleDependencies # 模块拆分规范校验（白名单/环/API 纯度/角色/端口）
+.\gradlew :app:test                # 后端测试（含 KoinGraphTest 运行期依赖图校验）
 
 # 前端
 cd frontend
@@ -67,7 +70,10 @@ pwsh ./manage.ps1 dev              # 仅起中间件容器 + 本机热更新开�
 
 ## 后端硬性约定
 
-- 模块划分与依赖白名单以 `backend/gradle/module-rules.txt` 和 `./gradlew verifyModuleDependencies` 为准；跨模块只能依赖对方 `api` 包，禁止 import 其他模块的 `domain/application/infrastructure/web` 包。
+- 模块统一拆分规范见 `docs/adr/ADR-009-module-api-impl-split.md`：每个业务模块固定拆为 `:modules:<module>-api`（契约，子项目目录 `modules/<module>/api`）与 `:modules:<module>-impl`（实现，目录 `modules/<module>/impl`）。
+- 跨模块只能依赖对方 `<module>-api` 子项目及其 `api` 包（含 `api.spi`），禁止依赖任何 `impl` 子项目或 `application/domain/infrastructure/web` 包；只有 `app` 组合根可依赖 `impl`。`api` 子项目只放 DTO/Query/Command/Event/Port，禁止 Ktor/Exposed/平台实现模块/自身实现包与 `*Impl`。
+- 规则真值：`backend/gradle/module-rules.txt`（依赖白名单）、`module-roles.txt`（leaf/sink 角色）、`port-rules.txt`（跨模块端口登记：consumer-side SPI 放消费方 `api.spi` 包并由实现方提供叶子适配器与 Koin 绑定；platform SPI 由业务模块实现）。
+- 跨模块副作用优先 Outbox 事件（载荷 `*Event` 放提供方 `api`）；生产装配对跨模块端口 fail-fast（禁止 `getOrNull` 静默降级/Fallback），新增/修改依赖后必须运行 `./gradlew build`（含 `verifyModuleDependencies` 与 `KoinGraphTest`）。
 - 新增业务功能 = 新增/修改对应 `modules/<module>`，禁止把业务代码塞进 `platform/*` 或 `app`（`app` 只做装配与聚合路由）。
 - 业务模块内分层：`web → application → domain`，`infrastructure → domain`（实现端口）；`domain` 不依赖 Ktor/Exposed。
 - 统一响应 `{ code, message, data, traceId }`；业务码见 `platform/common/ErrorCodes`，HTTP 状态码由 `httpStatusOf` 映射。抛 `BizException`，由 StatusPages 统一处理。

@@ -7,7 +7,7 @@
 
 | 端 | 状态 |
 | --- | --- |
-| `backend/`（Kotlin 2.2 + Ktor 3 + Exposed 1.0，22 个 Gradle 模块） | ✅ 已实现（P0 交易闭环 + P1 运营能力） |
+| `backend/`（Kotlin 2.2 + Ktor 3 + Exposed 1.0，10 平台 + 12 业务模块×api/impl + app 入口） | ✅ 已实现（P0 交易闭环 + P1 运营能力） |
 | `frontend/apps/web`（Next.js 15 App Router + Tailwind 4 + 自研组件） | ✅ 已实现 |
 | `frontend/apps/admin`（React 19 + Vite + React Router 7 + ECharts + 自研组件） | ✅ 已实现 |
 | `frontend/apps/mini`（原生微信小程序）、`clients/`（KMP Android/Windows） | ⏸ 按规划延后至后续阶段 |
@@ -21,7 +21,7 @@
 ## 目录结构
 
 ```
-backend/                 Kotlin + Ktor 多模块（platform/* 底座 + modules/* 业务 + app 入口）
+backend/                 Kotlin + Ktor 多模块（platform/* 底座 + modules/* 业务（各含 api/impl 子项目）+ app 入口）
 contracts/openapi.yaml   OpenAPI 契约（跨端唯一接口事实来源）
 frontend/                pnpm 10 + Turborepo monorepo
   apps/web               前台商城（Next.js 15）
@@ -134,7 +134,7 @@ pwsh ./manage.ps1 dev                                    # 仅起中间件容器
 - **时间**：存储 `DATETIME(3)`（Asia/Shanghai），接口 ISO-8601 带 `+08:00`。
 - **分页**：`page`/`size`（默认 1/20，上限 100），响应 `{ list, total, page, size }`。
 - **鉴权**：双 Token（access 30 分钟 JWT + refresh 7 天轮换），前台/后台按 audience 与密钥隔离；后台权限码见 `backend/dev-guides/PERMISSIONS.md`。
-- **模块边界**：`./gradlew verifyModuleDependencies` 校验依赖白名单与跨模块 import；详见 `CLAUDE.md`。
+- **模块边界**：所有业务模块统一拆分为 `api`（契约）/`impl`（实现）；`./gradlew verifyModuleDependencies` 校验白名单、环、API 纯度、角色与端口归属，`KoinGraphTest` 校验运行期依赖图；详见 `docs/adr/ADR-009-module-api-impl-split.md` 与 `CLAUDE.md`。
 - **契约**：`contracts/openapi.yaml`；`frontend/packages/api-client` 仅从契约生成类型。
 
 ## 测试与校验
@@ -144,6 +144,7 @@ pwsh ./manage.ps1 dev                                    # 仅起中间件容器
 cd backend
 .\gradlew build
 .\gradlew verifyModuleDependencies
+.\gradlew :app:test --tests "*KoinGraphTest"
 
 # 后端端到端冒烟（需先启动中间件与 :app:run；mock 支付/短信/物流）
 python scripts/e2e_smoke.py          # 106 项断言：下单→支付→发货→收货→评价→售后→退款全链路
