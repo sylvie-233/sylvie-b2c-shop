@@ -60,7 +60,7 @@ val productKoinModule = module {
         )
     }
     single { ReviewAdminService() }
-    single { ArrivalService(get(), getOrNull<SkuStockPort>()) }
+    single { ArrivalService(get()) }
     single<ArrivalNotifyPort> { get<ArrivalService>() }
     single { HotKeywordAdminService(getOrNull<CacheClient>()) }
     single { SearchService(getOrNull<CacheClient>()) }

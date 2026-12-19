@@ -11,7 +11,6 @@ import com.sylvie.shop.platform.persistence.insertAudited
 import com.sylvie.shop.platform.persistence.notDeleted
 import com.sylvie.shop.platform.persistence.updateAudited
 import com.sylvie.shop.product.api.ArrivalNotifyPort
-import com.sylvie.shop.product.api.SkuStockPort
 import com.sylvie.shop.product.infrastructure.PmsArrivalSubscribeTable
 import com.sylvie.shop.product.infrastructure.PmsProductSkuTable
 import com.sylvie.shop.product.infrastructure.PmsProductTable
@@ -56,7 +55,6 @@ data class ArrivalSubscribeDto(
 /** 到货提醒订阅与补货通知。 */
 class ArrivalService(
     private val notificationService: NotificationService,
-    private val stockPort: SkuStockPort? = null,
 ) : ArrivalNotifyPort {
 
     suspend fun subscribe(userId: Long, productId: Long, req: ArrivalSubscribeRequest): ArrivalSubscribeResultDto {
@@ -78,8 +76,6 @@ class ArrivalService(
                 .firstOrNull() ?: bizError(ErrorCodes.SKU_NOT_FOUND, "商品规格不存在")
             sku
         }
-        val available = stockPort?.availableStock(listOf(row[PmsProductSkuTable.id]))?.get(row[PmsProductSkuTable.id]) ?: 0
-        if (available > 0) bizError(ErrorCodes.CONFLICT, "该规格当前有货，可直接购买")
         dbTx {
             val existing = PmsArrivalSubscribeTable.selectAll()
                 .where {
