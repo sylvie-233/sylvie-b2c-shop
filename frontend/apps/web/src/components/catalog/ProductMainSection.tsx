@@ -94,6 +94,7 @@ export function ProductMainSection({ product, onRefreshProduct }: ProductMainSec
     () => product.mainImage || product.images?.[0] || '',
   );
   const [specHighlight, setSpecHighlight] = useState(false);
+  const [arrivalSubscribed, setArrivalSubscribed] = useState(false);
 
   const offshelf = product.status !== 1;
   const productSoldOut = product.soldOut;
@@ -149,6 +150,23 @@ export function ProductMainSection({ product, onRefreshProduct }: ProductMainSec
     hydrated &&
     loggedIn &&
     Boolean(favoritesQuery.data?.list.some((item) => item.productId === product.id));
+
+  const arrivalMutation = useMutation({
+    mutationFn: (skuId: number) =>
+      apiCall(
+        portalClient.POST('/api/portal/products/{id}/arrival-subscribe', {
+          params: { path: { id: product.id } },
+          body: { skuId },
+        }),
+      ),
+    onSuccess: () => {
+      setArrivalSubscribed(true);
+      toast.success('已订阅到货提醒，补货后将通过站内信通知您');
+    },
+    onError: (error) => {
+      toast.error(getErrorMessage(error));
+    },
+  });
 
   const favoriteMutation = useMutation({
     mutationFn: async (next: boolean) => {
@@ -356,6 +374,19 @@ export function ProductMainSection({ product, onRefreshProduct }: ProductMainSec
   const actionDisabled =
     !hydrated || offshelf || productSoldOut || (Boolean(matchedSku) && !skuAvailable);
 
+  const canSubscribeArrival = Boolean(!offshelf && matchedSku && !skuAvailable);
+
+  const handleSubscribeArrival = () => {
+    if (!hydrated || arrivalMutation.isPending) return;
+    if (!matchedSku) return;
+    if (!loggedIn) {
+      toast.info('请先登录后订阅到货提醒');
+      router.push(`/login?redirect=${encodeURIComponent(`/product/${product.id}`)}`);
+      return;
+    }
+    arrivalMutation.mutate(matchedSku.id);
+  };
+
   const disabledReason = offshelf
     ? '该商品已下架，暂不支持购买'
     : productSoldOut
@@ -542,12 +573,12 @@ export function ProductMainSection({ product, onRefreshProduct }: ProductMainSec
           {productSoldOut ? (
             <p className="mt-2 flex items-center gap-1.5 text-xs font-medium text-danger-600">
               <Icon name="alert-circle" size={14} />
-              商品已售罄，补货中
+              商品已售罄，补货中{matchedSku ? '，可订阅到货提醒' : '，选择规格后可订阅到货提醒'}
             </p>
           ) : matchedSku && !skuAvailable ? (
             <p className="mt-2 flex items-center gap-1.5 text-xs font-medium text-danger-600">
               <Icon name="alert-circle" size={14} />
-              该规格暂时缺货，请选择其他规格
+              该规格暂时缺货，请选择其他规格或订阅到货提醒
             </p>
           ) : null}
 
@@ -636,6 +667,19 @@ export function ProductMainSection({ product, onRefreshProduct }: ProductMainSec
               立即购买
             </Button>
           </div>
+          {canSubscribeArrival ? (
+            <Button
+              variant="outline"
+              size="lg"
+              className="w-full"
+              disabled={arrivalSubscribed || arrivalMutation.isPending}
+              loading={arrivalMutation.isPending}
+              leftIcon={<Icon name="bell" size={17} />}
+              onClick={handleSubscribeArrival}
+            >
+              {arrivalSubscribed ? '已订阅到货提醒' : '到货提醒'}
+            </Button>
+          ) : null}
           {disabledReason ? (
             <p role="status" className="text-xs font-medium text-danger-600">
               {disabledReason}
