@@ -16,6 +16,7 @@ dependencies {
     implementation(project(":platform:cache"))
     implementation(project(":platform:jobs"))
     implementation(project(":platform:mq"))
+    implementation(project(":platform:support"))
     implementation(project(":modules:product"))
     implementation(project(":modules:inventory"))
     implementation(project(":modules:marketing"))

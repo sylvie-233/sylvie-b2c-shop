@@ -1,0 +1,142 @@
+package com.sylvie.shop.order.infrastructure
+
+import java.math.BigDecimal
+import java.time.LocalDateTime
+
+/** 订单主表记录（模块内只读模型，避免 ResultRow 在业务层四处扩散）。 */
+data class OrderRecord(
+    val id: Long,
+    val orderNo: String,
+    val userId: Long,
+    val orderStatus: Int,
+    val payStatus: Int,
+    val deliveryStatus: Int,
+    val goodsAmount: BigDecimal,
+    val freightAmount: BigDecimal,
+    val couponAmount: BigDecimal,
+    val pointAmount: BigDecimal,
+    val discountAmount: BigDecimal,
+    val payAmount: BigDecimal,
+    val refundedAmount: BigDecimal,
+    val costAmount: BigDecimal,
+    val couponRecordId: Long,
+    val pointsUsed: Int,
+    val payMethod: Int,
+    val source: Int,
+    val payDeadline: LocalDateTime?,
+    val paidAt: LocalDateTime?,
+    val deliveredAt: LocalDateTime?,
+    val receivedAt: LocalDateTime?,
+    val finishedAt: LocalDateTime?,
+    val cancelledAt: LocalDateTime?,
+    val autoConfirmAt: LocalDateTime?,
+    val extendCount: Int,
+    val invoiceType: Int,
+    val invoiceStatus: Int,
+    val closedBy: Int,
+    val clientIp: String,
+    val cancelReason: String,
+    val createdAt: LocalDateTime,
+    val updatedAt: LocalDateTime,
+    val version: Int,
+)
+
+data class OrderExtraRecord(
+    val id: Long,
+    val orderId: Long,
+    val orderNo: String,
+    val receiverName: String,
+    val receiverPhone: String,
+    val receiverProvince: String,
+    val receiverCity: String,
+    val receiverDistrict: String,
+    val receiverAddress: String,
+    val receiverPostalCode: String,
+    val buyerRemark: String,
+    val adminRemark: String,
+    val invoiceTitle: String,
+    val invoiceTaxNo: String,
+    val invoiceEmail: String,
+)
+
+data class OrderItemRecord(
+    val id: Long,
+    val orderId: Long,
+    val orderNo: String,
+    val userId: Long,
+    val productId: Long,
+    val skuId: Long,
+    val productName: String,
+    val skuName: String,
+    val specValuesJson: String,
+    val imageUrl: String,
+    val price: BigDecimal,
+    val originalPrice: BigDecimal,
+    val quantity: Int,
+    val goodsAmount: BigDecimal,
+    val couponAmount: BigDecimal,
+    val pointAmount: BigDecimal,
+    val discountAmount: BigDecimal,
+    val payAmount: BigDecimal,
+    val costPrice: BigDecimal,
+    val refundedQty: Int,
+    val refundedAmount: BigDecimal,
+    val reviewed: Boolean,
+    val activityId: Long,
+    val activityPrice: BigDecimal,
+    val categoryId: Long,
+    val brandId: Long,
+    val createdAt: LocalDateTime,
+    val version: Int,
+)
+
+data class OrderStatusLogRecord(
+    val id: Long,
+    val orderId: Long,
+    val orderNo: String,
+    val fromStatus: Int,
+    val toStatus: Int,
+    val action: String,
+    val operatorType: Int,
+    val operatorId: Long,
+    val operatorName: String,
+    val reason: String,
+    val createdAt: LocalDateTime,
+)
+
+data class OrderDeliveryRecord(
+    val id: Long,
+    val orderId: Long,
+    val orderNo: String,
+    val expressCompanyCode: String,
+    val expressCompanyName: String,
+    val trackingNo: String,
+    val deliveredAt: LocalDateTime,
+    val deliveredBy: Long,
+    val remark: String,
+    val modifyReason: String,
+    val modifiedAt: LocalDateTime?,
+    val version: Int,
+)
+
+data class OrderIdempotencyRecord(
+    val id: Long,
+    val userId: Long,
+    val idemKey: String,
+    val orderNo: String,
+    val expireAt: LocalDateTime,
+)
+
+/** 后台订单列表/导出共用的筛选条件。 */
+data class AdminOrderFilter(
+    val orderNo: String? = null,
+    val userId: Long? = null,
+    val mobile: String? = null,
+    val receiverName: String? = null,
+    val productName: String? = null,
+    val status: Int? = null,
+    val payStatus: Int? = null,
+    val payMethod: Int? = null,
+    val startDate: String? = null,
+    val endDate: String? = null,
+)

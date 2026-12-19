@@ -27,6 +27,8 @@ data class OrderSnapshot(
     val receiverProvince: String,
     val receiverCity: String,
     val receiverDistrict: String,
+    val payDeadline: LocalDateTime?,
+    val cancelReason: String = "",
     val createdAt: LocalDateTime,
     val paidAt: LocalDateTime?,
     val deliveredAt: LocalDateTime?,
@@ -78,6 +80,9 @@ interface OrderAftersaleApi {
     /** 进入售后流程：已完成订单 → 售后中(5)；待发货/待收货保持原状态。 */
     fun markAfterSaleInProgress(orderNo: String, afterSaleNo: String): Boolean
 
+    /** 售后被拒绝/取消：售后中(5) 回退为已完成(3)；其他状态不变。 */
+    fun cancelAfterSale(orderNo: String, afterSaleNo: String): Boolean
+
     /**
      * 售后完成后的订单回写：更新订单项已退数量/金额、订单已退金额与支付状态；
      * 待发货仅退款成功 → 订单已取消(4)；售后中 → 已完成(3)；待收货退货退款 → 已完成(3)。
@@ -96,7 +101,11 @@ interface OrderAftersaleApi {
 }
 
 interface OrderReportApi {
+    /** 按创建时间范围查询订单。 */
     fun findOrders(start: LocalDateTime?, end: LocalDateTime?): List<OrderSnapshot>
+
+    /** 按支付时间范围查询已支付订单（pay_status in 1,2,3 且 paid_at 命中范围）。 */
+    fun findPaidOrders(start: LocalDateTime?, end: LocalDateTime?): List<OrderSnapshot>
     fun findOrderItemsByOrderIds(orderIds: Collection<Long>): List<OrderItemSnapshot>
     fun findOrdersByUser(userId: Long, limit: Int = 10): List<OrderSnapshot>
 }
@@ -134,4 +143,21 @@ data class OrderCancelledEvent(
     val userId: Long,
     val reason: String,
     val cancelledAt: String,
+)
+
+@Serializable
+data class OrderCompletedEvent(
+    val orderNo: String,
+    val userId: Long,
+    val payAmount: String,
+    val finishedAt: String,
+)
+
+@Serializable
+data class OrderPriceChangedEvent(
+    val orderNo: String,
+    val userId: Long,
+    val oldPayAmount: String,
+    val newPayAmount: String,
+    val reason: String,
 )
