@@ -22,6 +22,9 @@ data class DashboardMetricsDto(
     val pendingDeliverCount: Int = 0,
     val lowStockCount: Int = 0,
     val pendingAfterSaleCount: Int = 0,
+    val productUv: Int = 0,
+    val orderConversionRate: String = "0.00",
+    val payConversionRate: String = "0.00",
 )
 
 @Serializable

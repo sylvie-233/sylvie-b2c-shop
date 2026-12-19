@@ -6,6 +6,10 @@ import com.sylvie.shop.report.application.FinanceReportService
 import com.sylvie.shop.report.application.InventoryReportService
 import com.sylvie.shop.report.application.MarketingReportService
 import com.sylvie.shop.report.application.ProductReportService
+import com.sylvie.shop.report.application.ReportExportService
+import com.sylvie.shop.report.application.TrafficReportService
+import com.sylvie.shop.report.application.TrafficTrackingService
+import com.sylvie.shop.report.web.PortalTrafficApiModule
 import com.sylvie.shop.report.web.AdminReportApiModule
 import org.koin.core.qualifier.named
 import org.koin.dsl.module
@@ -21,5 +25,9 @@ val reportKoinModule = module {
     single { InventoryReportService(get(), get(), get(), get()) }
     single { MarketingReportService(get(), get(), get()) }
     single { FinanceReportService(get(), get()) }
-    single<ApiModule>(named("report-apimodule-1")) { AdminReportApiModule(get(), get(), get(), get(), get()) }
+    single { TrafficTrackingService() }
+    single { TrafficReportService() }
+    single { ReportExportService(get(), get(), get(), get()) }
+    single<ApiModule>(named("report-apimodule-1")) { AdminReportApiModule(get(), get(), get(), get(), get(), get(), get()) }
+    single<ApiModule>(named("report-apimodule-2")) { PortalTrafficApiModule(get()) }
 }

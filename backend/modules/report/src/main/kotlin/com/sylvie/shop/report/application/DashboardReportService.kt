@@ -8,6 +8,14 @@ import com.sylvie.shop.payment.api.RefundSnapshot
 import com.sylvie.shop.platform.common.Money
 import com.sylvie.shop.platform.common.TimeUtils
 import com.sylvie.shop.product.api.ProductQuery
+import com.sylvie.shop.report.infrastructure.RptTrafficLogTable
+import com.sylvie.shop.platform.persistence.dbQuery
+import com.sylvie.shop.platform.persistence.notDeleted
+import org.jetbrains.exposed.v1.core.and
+import org.jetbrains.exposed.v1.core.eq
+import org.jetbrains.exposed.v1.core.greaterEq
+import org.jetbrains.exposed.v1.core.lessEq
+import org.jetbrains.exposed.v1.jdbc.selectAll
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.math.BigDecimal
@@ -69,6 +77,18 @@ class DashboardReportService(
                 avgOrderAmountRate = percentRate(avgOrderAmount, previousAvgAmount),
             )
 
+            val productUv = dbQuery {
+                RptTrafficLogTable.selectAll()
+                    .where {
+                        (RptTrafficLogTable.eventType eq 1.toShort()) and
+                            (RptTrafficLogTable.createdAt greaterEq range.start) and
+                            (RptTrafficLogTable.createdAt lessEq range.end) and
+                            RptTrafficLogTable.notDeleted()
+                    }
+                    .map { it[RptTrafficLogTable.visitorId] }
+                    .distinct()
+                    .size
+            }
             val metrics = DashboardMetricsDto(
                 gmv = Money.format(gmv),
                 netSales = Money.format(netSales),
@@ -79,6 +99,9 @@ class DashboardReportService(
                 pendingDeliverCount = allOrders.count { it.orderStatus == ORDER_STATUS_PENDING_DELIVER },
                 lowStockCount = inventoryCommand.allStocks().count { it.available <= it.lowStockThreshold },
                 pendingAfterSaleCount = allOrders.count { it.orderStatus == ORDER_STATUS_AFTER_SALE },
+                productUv = productUv,
+                orderConversionRate = percentOf(BigDecimal(currentOrders.size), BigDecimal(productUv)),
+                payConversionRate = percentOf(BigDecimal(currentPaidOrders.size), BigDecimal(productUv)),
             )
 
             DashboardDto(

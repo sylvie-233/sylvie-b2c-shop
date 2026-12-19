@@ -98,6 +98,10 @@ tags:
   description: 前台客服（在线客服配置、投诉建议工单）
 - name: admin-csc
   description: 后台客服工单（工单处理、话术库）
+- name: portal-report
+  description: 前台流量埋点上报
+- name: admin-report
+  description: 后台数据看板与报表
 paths:
   /health/live:
     get:
@@ -10303,6 +10307,233 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ApiError'
+  /api/portal/track/events:
+    post:
+      tags:
+      - portal-report
+      summary: 上报流量埋点事件
+      operationId: portalTrackEvents
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TrackEventsRequest'
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TrackEventsResultDto'
+        default:
+          description: 错误响应（HTTP 状态码表达协议层，响应体为统一 ApiError）
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /api/admin/reports/traffic:
+    get:
+      tags:
+      - admin-report
+      summary: 流量来源报表
+      operationId: adminTrafficReport
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: days
+        in: query
+        required: false
+        description: 统计天数（1-90，默认 7）
+        schema:
+          type: integer
+          format: int32
+      - name: startDate
+        in: query
+        required: false
+        description: 开始日期 yyyy-MM-dd
+        schema:
+          type: string
+      - name: endDate
+        in: query
+        required: false
+        description: 结束日期 yyyy-MM-dd
+        schema:
+          type: string
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TrafficReportDto'
+        default:
+          description: 错误响应（HTTP 状态码表达协议层，响应体为统一 ApiError）
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /api/admin/reports/dashboard/export:
+    get:
+      tags:
+      - admin-report
+      summary: 导出核心看板 CSV
+      operationId: adminDashboardExport
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: days
+        in: query
+        required: false
+        description: 统计天数（1-90，默认 7）
+        schema:
+          type: integer
+          format: int32
+      - name: startDate
+        in: query
+        required: false
+        description: 开始日期 yyyy-MM-dd
+        schema:
+          type: string
+      - name: endDate
+        in: query
+        required: false
+        description: 结束日期 yyyy-MM-dd
+        schema:
+          type: string
+      responses:
+        '200':
+          description: CSV 文件流（含统计口径与生成时间）
+          content:
+            text/csv; charset=utf-8:
+              schema:
+                type: string
+                format: binary
+        default:
+          description: 错误响应
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /api/admin/reports/products/export:
+    get:
+      tags:
+      - admin-report
+      summary: 导出商品排行 CSV
+      operationId: adminProductReportExport
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: startDate
+        in: query
+        required: false
+        description: 开始日期 yyyy-MM-dd
+        schema:
+          type: string
+      - name: endDate
+        in: query
+        required: false
+        description: 结束日期 yyyy-MM-dd
+        schema:
+          type: string
+      - name: sort
+        in: query
+        required: false
+        description: 排序：sales 销量 / gmv 销售额
+        schema:
+          type: string
+      - name: categoryId
+        in: query
+        required: false
+        description: 类目 ID
+        schema:
+          type: integer
+          format: int64
+      - name: limit
+        in: query
+        required: false
+        description: 返回条数（默认 50，最大 100）
+        schema:
+          type: integer
+          format: int32
+      responses:
+        '200':
+          description: CSV 文件流（含统计口径与生成时间）
+          content:
+            text/csv; charset=utf-8:
+              schema:
+                type: string
+                format: binary
+        default:
+          description: 错误响应
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /api/admin/reports/inventory/export:
+    get:
+      tags:
+      - admin-report
+      summary: 导出库存报表 CSV
+      operationId: adminInventoryReportExport
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: CSV 文件流（含统计口径与生成时间）
+          content:
+            text/csv; charset=utf-8:
+              schema:
+                type: string
+                format: binary
+        default:
+          description: 错误响应
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /api/admin/reports/traffic/export:
+    get:
+      tags:
+      - admin-report
+      summary: 导出流量来源 CSV
+      operationId: adminTrafficReportExport
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: days
+        in: query
+        required: false
+        description: 统计天数（1-90，默认 7）
+        schema:
+          type: integer
+          format: int32
+      - name: startDate
+        in: query
+        required: false
+        description: 开始日期 yyyy-MM-dd
+        schema:
+          type: string
+      - name: endDate
+        in: query
+        required: false
+        description: 结束日期 yyyy-MM-dd
+        schema:
+          type: string
+      responses:
+        '200':
+          description: CSV 文件流（含统计口径与生成时间）
+          content:
+            text/csv; charset=utf-8:
+              schema:
+                type: string
+                format: binary
+        default:
+          description: 错误响应
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
 components:
   securitySchemes:
     bearerAuth:
@@ -18805,7 +19036,20 @@ components:
           type: integer
           format: int32
           description: 处理中售后单数
+        productUv:
+          type: integer
+          format: int32
+          description: 商品详情页 UV
+        orderConversionRate:
+          type: string
+          description: 下单转化率（百分比）
+        payConversionRate:
+          type: string
+          description: 支付转化率（百分比）
       required:
+      - productUv
+      - orderConversionRate
+      - payConversionRate
       - gmv
       - netSales
       - orderCount
@@ -21365,3 +21609,129 @@ components:
       - total
       - page
       - size
+    TrackEventDto:
+      type: object
+      description: 流量埋点事件
+      properties:
+        source:
+          type: integer
+          format: int32
+          description: 来源：0直接访问 1搜索 2分享 3广告
+        path:
+          type: string
+          description: 访问路径
+        productId:
+          type: integer
+          format: int64
+          description: 商品ID（非商品页为 0）
+        eventType:
+          type: integer
+          format: int32
+          description: 事件类型：0页面浏览 1商品详情浏览 2提交订单 3支付成功
+        orderNo:
+          type: string
+          description: 关联订单号（选填）
+    TrackEventsRequest:
+      type: object
+      description: 上报埋点事件请求
+      properties:
+        visitorId:
+          type: string
+          description: 访客标识（本地生成）
+        events:
+          type: array
+          items:
+            $ref: '#/components/schemas/TrackEventDto'
+          description: 事件列表，单次最多 20 条
+    TrackEventsResultDto:
+      type: object
+      description: 埋点上报结果
+      properties:
+        accepted:
+          type: integer
+          format: int32
+          description: 已接收事件数
+      required:
+      - accepted
+    TrafficSummaryDto:
+      type: object
+      description: 流量汇总
+      properties:
+        uv:
+          type: integer
+          format: int32
+        pv:
+          type: integer
+          format: int32
+        orderCount:
+          type: integer
+          format: int32
+        paidCount:
+          type: integer
+          format: int32
+        orderConversionRate:
+          type: string
+          description: 下单转化率（%）
+        payConversionRate:
+          type: string
+          description: 支付转化率（%）
+      required:
+      - uv
+      - pv
+      - orderCount
+      - paidCount
+      - orderConversionRate
+      - payConversionRate
+    TrafficSourceDto:
+      type: object
+      description: 按来源流量统计
+      properties:
+        source:
+          type: integer
+          format: int32
+        sourceText:
+          type: string
+          description: 来源文案
+        uv:
+          type: integer
+          format: int32
+        pv:
+          type: integer
+          format: int32
+        orderCount:
+          type: integer
+          format: int32
+        paidCount:
+          type: integer
+          format: int32
+        orderConversionRate:
+          type: string
+          description: 下单转化率（%）
+        payConversionRate:
+          type: string
+          description: 支付转化率（%）
+      required:
+      - source
+      - sourceText
+      - uv
+      - pv
+      - orderCount
+      - paidCount
+      - orderConversionRate
+      - payConversionRate
+    TrafficReportDto:
+      type: object
+      description: 流量来源报表
+      properties:
+        range:
+          $ref: '#/components/schemas/DashboardRangeDto'
+        summary:
+          $ref: '#/components/schemas/TrafficSummaryDto'
+        bySource:
+          type: array
+          items:
+            $ref: '#/components/schemas/TrafficSourceDto'
+      required:
+      - range
+      - summary
+      - bySource

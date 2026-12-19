@@ -4800,6 +4800,108 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/portal/track/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** 上报流量埋点事件 */
+        post: operations["portalTrackEvents"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/reports/traffic": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 流量来源报表 */
+        get: operations["adminTrafficReport"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/reports/dashboard/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 导出核心看板 CSV */
+        get: operations["adminDashboardExport"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/reports/products/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 导出商品排行 CSV */
+        get: operations["adminProductReportExport"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/reports/inventory/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 导出库存报表 CSV */
+        get: operations["adminInventoryReportExport"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/reports/traffic/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 导出流量来源 CSV */
+        get: operations["adminTrafficReportExport"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -11405,6 +11507,15 @@ export interface components {
              * @description 处理中售后单数
              */
             pendingAfterSaleCount: number;
+            /**
+             * Format: int32
+             * @description 商品详情页 UV
+             */
+            productUv: number;
+            /** @description 下单转化率（百分比） */
+            orderConversionRate: string;
+            /** @description 支付转化率（百分比） */
+            payConversionRate: string;
         };
         /** @description 看板环比指标 */
         DashboardCompareDto: {
@@ -13199,6 +13310,83 @@ export interface components {
             page: number;
             /** Format: int32 */
             size: number;
+        };
+        /** @description 流量埋点事件 */
+        TrackEventDto: {
+            /**
+             * Format: int32
+             * @description 来源：0直接访问 1搜索 2分享 3广告
+             */
+            source?: number;
+            /** @description 访问路径 */
+            path?: string;
+            /**
+             * Format: int64
+             * @description 商品ID（非商品页为 0）
+             */
+            productId?: number;
+            /**
+             * Format: int32
+             * @description 事件类型：0页面浏览 1商品详情浏览 2提交订单 3支付成功
+             */
+            eventType?: number;
+            /** @description 关联订单号（选填） */
+            orderNo?: string;
+        };
+        /** @description 上报埋点事件请求 */
+        TrackEventsRequest: {
+            /** @description 访客标识（本地生成） */
+            visitorId?: string;
+            /** @description 事件列表，单次最多 20 条 */
+            events?: components["schemas"]["TrackEventDto"][];
+        };
+        /** @description 埋点上报结果 */
+        TrackEventsResultDto: {
+            /**
+             * Format: int32
+             * @description 已接收事件数
+             */
+            accepted: number;
+        };
+        /** @description 流量汇总 */
+        TrafficSummaryDto: {
+            /** Format: int32 */
+            uv: number;
+            /** Format: int32 */
+            pv: number;
+            /** Format: int32 */
+            orderCount: number;
+            /** Format: int32 */
+            paidCount: number;
+            /** @description 下单转化率（%） */
+            orderConversionRate: string;
+            /** @description 支付转化率（%） */
+            payConversionRate: string;
+        };
+        /** @description 按来源流量统计 */
+        TrafficSourceDto: {
+            /** Format: int32 */
+            source: number;
+            /** @description 来源文案 */
+            sourceText: string;
+            /** Format: int32 */
+            uv: number;
+            /** Format: int32 */
+            pv: number;
+            /** Format: int32 */
+            orderCount: number;
+            /** Format: int32 */
+            paidCount: number;
+            /** @description 下单转化率（%） */
+            orderConversionRate: string;
+            /** @description 支付转化率（%） */
+            payConversionRate: string;
+        };
+        /** @description 流量来源报表 */
+        TrafficReportDto: {
+            range: components["schemas"]["DashboardRangeDto"];
+            summary: components["schemas"]["TrafficSummaryDto"];
+            bySource: components["schemas"]["TrafficSourceDto"][];
         };
     };
     responses: never;
@@ -23202,6 +23390,216 @@ export interface operations {
         requestBody?: never;
         responses: {
             /** @description 敏感词 CSV 文件流 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv; charset=utf-8": string;
+                };
+            };
+            /** @description 错误响应 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    portalTrackEvents: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TrackEventsRequest"];
+            };
+        };
+        responses: {
+            /** @description 成功 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrackEventsResultDto"];
+                };
+            };
+            /** @description 错误响应（HTTP 状态码表达协议层，响应体为统一 ApiError） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    adminTrafficReport: {
+        parameters: {
+            query?: {
+                /** @description 统计天数（1-90，默认 7） */
+                days?: number;
+                /** @description 开始日期 yyyy-MM-dd */
+                startDate?: string;
+                /** @description 结束日期 yyyy-MM-dd */
+                endDate?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 成功 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrafficReportDto"];
+                };
+            };
+            /** @description 错误响应（HTTP 状态码表达协议层，响应体为统一 ApiError） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    adminDashboardExport: {
+        parameters: {
+            query?: {
+                /** @description 统计天数（1-90，默认 7） */
+                days?: number;
+                /** @description 开始日期 yyyy-MM-dd */
+                startDate?: string;
+                /** @description 结束日期 yyyy-MM-dd */
+                endDate?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description CSV 文件流（含统计口径与生成时间） */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv; charset=utf-8": string;
+                };
+            };
+            /** @description 错误响应 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    adminProductReportExport: {
+        parameters: {
+            query?: {
+                /** @description 开始日期 yyyy-MM-dd */
+                startDate?: string;
+                /** @description 结束日期 yyyy-MM-dd */
+                endDate?: string;
+                /** @description 排序：sales 销量 / gmv 销售额 */
+                sort?: string;
+                /** @description 类目 ID */
+                categoryId?: number;
+                /** @description 返回条数（默认 50，最大 100） */
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description CSV 文件流（含统计口径与生成时间） */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv; charset=utf-8": string;
+                };
+            };
+            /** @description 错误响应 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    adminInventoryReportExport: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description CSV 文件流（含统计口径与生成时间） */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv; charset=utf-8": string;
+                };
+            };
+            /** @description 错误响应 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    adminTrafficReportExport: {
+        parameters: {
+            query?: {
+                /** @description 统计天数（1-90，默认 7） */
+                days?: number;
+                /** @description 开始日期 yyyy-MM-dd */
+                startDate?: string;
+                /** @description 结束日期 yyyy-MM-dd */
+                endDate?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description CSV 文件流（含统计口径与生成时间） */
             200: {
                 headers: {
                     [name: string]: unknown;
