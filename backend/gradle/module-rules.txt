@@ -1,0 +1,27 @@
+# 模块依赖白名单（对应《技术栈规划》2.3）
+# 每行：模块名=允许依赖的业务模块（除 platform/* 与 app 外）
+# 只允许依赖对方 api 包，禁止依赖 domain/application/infrastructure/web。
+# 说明：order → cart 为结算下单必需（购物车勾选项转订单）；其余与文档白名单一致。
+system=
+member=
+product=
+inventory=product
+cart=product,member
+order=product,inventory,marketing,member,payment,cart
+payment=
+aftersale=order,payment,inventory,product
+marketing=product,member
+content=
+report=system,member,product,inventory,cart,order,payment,aftersale,marketing,content
+
+# platform/* 内部依赖白名单（单向，禁止环）
+platform:common=
+platform:logger=common
+platform:persistence=common,logger
+platform:cache=common,logger
+platform:jobs=common,logger,persistence
+platform:mq=common,logger,persistence
+platform:storage=common,logger
+platform:security=common,logger
+platform:web=common,logger,security
+platform:support=common,logger

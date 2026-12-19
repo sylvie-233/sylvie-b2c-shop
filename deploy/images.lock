@@ -1,0 +1,4 @@
+mysql:8.0
+redis:7.4-alpine
+rustfs/rustfs:latest@sha256:b81d16a90ee25bd9511280127ca1471788c6e874cf0f0da759645f46b2dc1d74
+nginx:1.29

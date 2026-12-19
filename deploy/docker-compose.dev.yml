@@ -1,0 +1,93 @@
+name: sylvie-shop
+
+services:
+  mysql:
+    image: mysql:8.0                    # 复用本机镜像，不指定 latest
+    container_name: shop-mysql
+    restart: unless-stopped
+    ports:
+      - "3306:3306"                     # 若本机已有 MySQL 占用，改 3307:3306
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root123456}
+      MYSQL_DATABASE: sylvie_shop_dev
+      MYSQL_USER: shop
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-shop123456}
+      TZ: Asia/Shanghai
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_0900_ai_ci
+      - --default-time-zone=+08:00
+      - --lower_case_table_names=1
+      - --max_connections=500
+      - --innodb-buffer-pool-size=512M
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./mysql/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 40s
+
+  redis:
+    image: redis:7.4-alpine
+    container_name: shop-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-redis123456}
+    command:
+      - redis-server
+      - --appendonly
+      - "yes"
+      - --requirepass
+      - ${REDIS_PASSWORD:-redis123456}
+      - --maxmemory
+      - 256mb
+      - --maxmemory-policy
+      - volatile-lru
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli -a \"$$REDIS_PASSWORD\" ping | grep PONG"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  rustfs:
+    image: rustfs/rustfs:latest@sha256:b81d16a90ee25bd9511280127ca1471788c6e874cf0f0da759645f46b2dc1d74
+    container_name: shop-rustfs
+    restart: unless-stopped
+    ports:
+      - "9000:9000"                     # S3 API
+      - "9001:9001"                     # 控制台
+    environment:
+      RUSTFS_ACCESS_KEY: ${RUSTFS_ACCESS_KEY:-sylvieadmin}
+      RUSTFS_SECRET_KEY: ${RUSTFS_SECRET_KEY:-sylvieadmin123}
+      RUSTFS_ADDRESS: 0.0.0.0:9000
+      RUSTFS_CONSOLE_ADDRESS: 0.0.0.0:9001
+      RUSTFS_CONSOLE_ENABLE: "true"
+      RUSTFS_VOLUMES: /data
+      RUSTFS_OBS_LOGGER_LEVEL: info
+    volumes:
+      - rustfs-data:/data
+    command: ["/data"]
+
+  nginx:
+    image: nginx:1.29
+    container_name: shop-nginx
+    restart: unless-stopped
+    profiles: ["proxy"]                 # 默认不启动，需要反代时 --profile proxy
+    ports:
+      - "8080:80"
+    volumes:
+      - ./nginx/dev.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - rustfs
+
+volumes:
+  mysql-data:
+  redis-data:
+  rustfs-data:
