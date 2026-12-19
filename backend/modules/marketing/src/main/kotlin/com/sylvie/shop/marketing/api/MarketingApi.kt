@@ -85,3 +85,29 @@ interface MarketingQuery {
     fun confirmActivityStock(orderNo: String): Boolean
     fun releaseActivityStock(orderNo: String): Boolean
 }
+
+/** 活动基础信息（report 统计活动效果用）。 */
+data class ActivityBrief(
+    val id: Long,
+    val activityNo: String,
+    val name: String,
+    val type: Int,
+    val status: Int,
+    val startAt: LocalDateTime,
+    val endAt: LocalDateTime,
+)
+
+interface MarketingAdminQuery {
+    fun listActivityBriefs(): List<ActivityBrief>
+}
+
+/** 活动曝光/点击计数（Redis 按日计数，report 汇总用）。 */
+data class ActivityStatSnapshot(
+    val activityId: Long,
+    val exposureCount: Long,
+    val clickCount: Long,
+)
+
+interface MarketingStatQuery {
+    fun getActivityStats(startDate: java.time.LocalDate, endDate: java.time.LocalDate): Map<Long, ActivityStatSnapshot>
+}
