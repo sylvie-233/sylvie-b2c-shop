@@ -21,14 +21,14 @@
       </view>
     </view>
 
-    <view wx:else class="mine-profile">
+    <view wx:else class="mine-profile" bindtap="onLoginTap">
       <view class="mine-profile__avatar mine-profile__avatar--guest">
         <s-icon name="user" size="56" tone="white" />
       </view>
       <view class="mine-profile__info">
         <text class="mine-profile__name">未登录</text>
       </view>
-      <button class="mine-profile__login-btn" hover-class="btn-hover" bindtap="onLoginTap">
+      <button class="mine-profile__login-btn" hover-class="mine-profile__login-btn--hover" catchtap="onLoginTap">
         登录 / 注册
       </button>
     </view>
@@ -173,11 +173,12 @@
 
     <button
       wx:if="{{loggedIn}}"
-      class="btn btn--outline btn--block mine-logout"
-      hover-class="btn-hover"
+      class="mine-logout"
+      hover-class="mine-logout--hover"
       bindtap="onLogoutTap"
     >
-      退出登录
+      <s-icon name="log-out" size="34" tone="danger" />
+      <text>退出登录</text>
     </button>
 
     <view class="mine-footer">
