@@ -37,3 +37,7 @@ frontend/pnpm-debug.log*
 backend/data/
 deploy/mysql/data/
 *.mv.db
+
+# WeChat DevTools local settings / npm build
+frontend/apps/mini/project.private.config.json
+frontend/apps/mini/miniprogram_npm/

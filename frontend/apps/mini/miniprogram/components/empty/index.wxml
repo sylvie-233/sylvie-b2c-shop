@@ -1,0 +1,16 @@
+<view class="empty empty--{{size}}">
+  <view class="empty__icon">
+    <s-icon name="{{icon}}" size="{{size === 'sm' ? 56 : 72}}" tone="muted" />
+  </view>
+  <text class="empty__title">{{title}}</text>
+  <text wx:if="{{description}}" class="empty__desc">{{description}}</text>
+  <button
+    wx:if="{{actionText}}"
+    class="btn btn--primary btn--sm empty__action"
+    hover-class="btn-hover"
+    bindtap="onAction"
+  >
+    {{actionText}}
+  </button>
+  <slot />
+</view>

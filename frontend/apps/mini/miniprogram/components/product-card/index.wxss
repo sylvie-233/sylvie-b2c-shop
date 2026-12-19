@@ -1,0 +1,149 @@
+.pc {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  background: var(--surface);
+  border: 1rpx solid rgba(228, 228, 231, 0.8);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  transition: opacity 0.15s ease;
+}
+
+.pc--hover {
+  opacity: 0.9;
+}
+
+.pc__media {
+  position: relative;
+  width: 100%;
+  padding-top: 100%;
+  background: var(--ink-50);
+  overflow: hidden;
+}
+
+.pc__img,
+.pc__placeholder {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.pc__img--out {
+  opacity: 0.55;
+  filter: grayscale(35%);
+}
+
+.pc__placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pc__tags {
+  position: absolute;
+  top: 12rpx;
+  left: 12rpx;
+  right: 12rpx;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6rpx;
+}
+
+.pc__tag {
+  height: 32rpx;
+  padding: 0 10rpx;
+  font-size: 18rpx;
+  border-radius: 6rpx;
+}
+
+.pc__soldout {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(24, 24, 27, 0.38);
+}
+
+.pc__soldout-text {
+  padding: 8rpx 18rpx;
+  border-radius: 8rpx;
+  background: rgba(9, 9, 11, 0.78);
+  color: #ffffff;
+  font-size: 22rpx;
+  font-weight: 600;
+}
+
+.pc__body {
+  padding: 16rpx 16rpx 18rpx;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.pc--sm .pc__body {
+  padding: 12rpx 12rpx 14rpx;
+}
+
+.pc__name {
+  font-size: 26rpx;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--ink-900);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  min-height: 72rpx;
+}
+
+.pc--sm .pc__name {
+  font-size: 24rpx;
+  min-height: 68rpx;
+}
+
+.pc__subtitle {
+  margin-top: 6rpx;
+  font-size: 22rpx;
+  color: var(--ink-500);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pc__meta {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8rpx;
+  margin-top: 14rpx;
+}
+
+.pc__price {
+  display: flex;
+  align-items: baseline;
+  min-width: 0;
+  gap: 4rpx;
+}
+
+.pc__from {
+  font-size: 20rpx;
+  color: var(--brand-600);
+  font-weight: 600;
+}
+
+.pc__market {
+  margin-left: 6rpx;
+  font-size: 20rpx;
+  color: var(--ink-400);
+  text-decoration: line-through;
+  white-space: nowrap;
+}
+
+.pc__sales {
+  flex-shrink: 0;
+  font-size: 20rpx;
+  color: var(--ink-400);
+  white-space: nowrap;
+}

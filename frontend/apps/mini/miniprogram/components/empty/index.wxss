@@ -1,0 +1,52 @@
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 96rpx 40rpx 80rpx;
+  text-align: center;
+}
+
+.empty--sm {
+  padding: 56rpx 32rpx;
+}
+
+.empty__icon {
+  width: 144rpx;
+  height: 144rpx;
+  border-radius: 50%;
+  background: var(--ink-50);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.empty--sm .empty__icon {
+  width: 108rpx;
+  height: 108rpx;
+}
+
+.empty__title {
+  margin-top: 28rpx;
+  font-size: 30rpx;
+  font-weight: 600;
+  color: var(--ink-800);
+}
+
+.empty--sm .empty__title {
+  margin-top: 20rpx;
+  font-size: 26rpx;
+}
+
+.empty__desc {
+  margin-top: 12rpx;
+  max-width: 520rpx;
+  font-size: 24rpx;
+  line-height: 1.6;
+  color: var(--ink-500);
+}
+
+.empty__action {
+  margin-top: 28rpx;
+  min-width: 200rpx;
+}

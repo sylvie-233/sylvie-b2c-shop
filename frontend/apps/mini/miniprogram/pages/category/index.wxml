@@ -1,0 +1,121 @@
+<view class="category-page">
+  <!-- 搜索入口 -->
+  <view class="category-search">
+    <view class="search-entry" hover-class="search-entry--hover" bindtap="onSearchTap">
+      <s-icon name="search" size="34" tone="muted" />
+      <text class="search-entry__placeholder">搜索商品 / 品牌 / 类目</text>
+    </view>
+  </view>
+
+  <!-- 骨架 -->
+  <view wx:if="{{loading}}" class="category-skeleton">
+    <view class="category-skeleton__side">
+      <view wx:for="{{[1,2,3,4,5,6]}}" wx:key="*this" class="skeleton category-skeleton__tab" />
+    </view>
+    <view class="category-skeleton__main">
+      <view class="skeleton category-skeleton__hero" />
+      <view class="skeleton category-skeleton__card" />
+      <view class="skeleton category-skeleton__card" />
+    </view>
+  </view>
+
+  <!-- 加载失败 -->
+  <view wx:elif="{{error}}" class="category-error">
+    <s-empty
+      icon="alert-circle"
+      title="分类加载失败"
+      description="{{error}}"
+      actionText="重新加载"
+      bind:action="onRetry"
+    />
+  </view>
+
+  <!-- 分类内容 -->
+  <view wx:else class="category-body">
+    <scroll-view class="category-side" scroll-y enhanced show-scrollbar="{{false}}">
+      <view
+        wx:for="{{tabs}}"
+        wx:key="id"
+        class="category-side__item {{activeIndex === index ? 'category-side__item--active' : ''}}"
+        data-index="{{index}}"
+        bindtap="onTabTap"
+      >
+        <view wx:if="{{activeIndex === index}}" class="category-side__bar" />
+        <text class="category-side__text">{{item.name}}</text>
+      </view>
+    </scroll-view>
+
+    <scroll-view
+      class="category-main"
+      scroll-y
+      enhanced
+      show-scrollbar="{{false}}"
+      scroll-top="{{rightScrollTop}}"
+    >
+      <view wx:if="{{activeView}}" class="category-content">
+        <view class="category-hero" bindtap="onViewAll">
+          <view class="category-hero__info">
+            <text class="category-hero__label">Sylvie 精选</text>
+            <text class="category-hero__title">{{activeView.name}}</text>
+          </view>
+          <view class="category-hero__icon">
+            <image
+              wx:if="{{activeView.iconUrl}}"
+              class="category-hero__img"
+              src="{{activeView.iconUrl}}"
+              mode="aspectFit"
+            />
+            <s-icon wx:else name="grid" size="56" tone="white" />
+          </view>
+          <view class="category-hero__cta">
+            <text>查看全部</text>
+            <s-icon name="chevron-right" size="24" tone="white" />
+          </view>
+        </view>
+
+        <view
+          wx:for="{{activeView.sections}}"
+          wx:key="id"
+          class="category-section"
+        >
+          <view
+            class="category-section__head"
+            data-id="{{item.id}}"
+            data-name="{{item.name}}"
+            bindtap="onSectionTap"
+          >
+            <text class="category-section__title">{{item.name}}</text>
+            <view class="category-section__more">
+              <text>全部</text>
+              <s-icon name="chevron-right" size="24" tone="muted" />
+            </view>
+          </view>
+
+          <view class="category-grid">
+            <view
+              wx:for="{{item.tiles}}"
+              wx:for-item="tile"
+              wx:key="id"
+              class="category-tile"
+              hover-class="category-tile--hover"
+              data-id="{{tile.id}}"
+              data-name="{{tile.name}}"
+              bindtap="onTileTap"
+            >
+              <view class="category-tile__icon">
+                <text>{{tile.initial}}</text>
+              </view>
+              <text class="category-tile__name">{{tile.name}}</text>
+            </view>
+          </view>
+        </view>
+
+        <view class="category-bottom-space" />
+      </view>
+
+      <view wx:else class="category-empty">
+        <s-empty icon="grid" title="暂无分类" actionText="查看全部商品" bind:action="onEmptyAll" />
+      </view>
+    </scroll-view>
+  </view>
+</view>

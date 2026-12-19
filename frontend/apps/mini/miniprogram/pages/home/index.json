@@ -1,0 +1,10 @@
+{
+  "navigationBarTitleText": "Sylvie 商城",
+  "enablePullDownRefresh": true,
+  "backgroundTextStyle": "dark",
+  "usingComponents": {
+    "s-icon": "/components/icon/index",
+    "s-empty": "/components/empty/index",
+    "s-product-card": "/components/product-card/index"
+  }
+}

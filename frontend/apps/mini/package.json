@@ -1,0 +1,17 @@
+{
+  "name": "@sylvie/mini",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Sylvie 商城微信小程序（原生 WXML/WXSS/TS，不使用成套组件库）",
+  "scripts": {
+    "generate:api": "node scripts/generate-api-types.mjs",
+    "build": "node scripts/generate-api-types.mjs",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint ."
+  },
+  "devDependencies": {
+    "@sylvie/config-eslint": "workspace:*",
+    "miniprogram-api-typings": "^5.3.2",
+    "typescript": "^5.7.0"
+  }
+}

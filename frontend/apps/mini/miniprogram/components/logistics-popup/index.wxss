@@ -1,0 +1,200 @@
+.logistics-root {
+  position: relative;
+  z-index: 100;
+}
+
+.logistics-sheet {
+  max-height: 84vh;
+}
+
+.logistics-close {
+  width: 56rpx;
+  height: 56rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.logistics-body {
+  padding-bottom: 36rpx;
+}
+
+.logistics-error,
+.logistics-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14rpx;
+  padding: 72rpx 24rpx;
+  text-align: center;
+  font-size: 25rpx;
+  color: var(--ink-500);
+}
+
+.logistics-error__title {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: var(--ink-900);
+}
+
+.logistics-error__msg {
+  font-size: 23rpx;
+  color: var(--ink-500);
+  margin-bottom: 8rpx;
+}
+
+.logistics-card {
+  padding: 22rpx;
+  border-radius: var(--radius-lg);
+  background: var(--ink-50);
+  border: 1rpx solid var(--ink-100);
+}
+
+.logistics-card__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12rpx;
+}
+
+.logistics-card__company {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  min-width: 0;
+}
+
+.logistics-card__icon {
+  width: 56rpx;
+  height: 56rpx;
+  border-radius: var(--radius-md);
+  background: var(--brand-50);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.logistics-card__name {
+  font-size: 27rpx;
+  font-weight: 600;
+  color: var(--ink-900);
+}
+
+.logistics-card__no-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+  margin-top: 16rpx;
+}
+
+.logistics-card__no {
+  font-family: 'JetBrains Mono', 'SFMono-Regular', Consolas, monospace;
+  font-size: 28rpx;
+  font-weight: 600;
+  letter-spacing: 1rpx;
+  color: var(--ink-900);
+}
+
+.logistics-card__copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 6rpx;
+  height: 52rpx;
+  padding: 0 16rpx;
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  border: 1rpx solid var(--ink-200);
+  font-size: 22rpx;
+  color: var(--ink-600);
+}
+
+.logistics-card__time {
+  display: block;
+  margin-top: 12rpx;
+  font-size: 22rpx;
+  color: var(--ink-500);
+}
+
+.logistics-traces {
+  margin-top: 28rpx;
+}
+
+.logistics-traces__title {
+  display: block;
+  font-size: 27rpx;
+  font-weight: 700;
+  color: var(--ink-900);
+  margin-bottom: 18rpx;
+}
+
+.trace-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.trace-item {
+  display: flex;
+  align-items: stretch;
+  gap: 16rpx;
+}
+
+.trace-item__axis {
+  width: 24rpx;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 10rpx;
+}
+
+.trace-item__dot {
+  width: 14rpx;
+  height: 14rpx;
+  border-radius: 50%;
+  background: var(--ink-300);
+  flex-shrink: 0;
+}
+
+.trace-item--latest .trace-item__dot {
+  width: 18rpx;
+  height: 18rpx;
+  background: var(--brand-500);
+  box-shadow: 0 0 0 6rpx var(--brand-100);
+}
+
+.trace-item__line {
+  width: 2rpx;
+  flex: 1;
+  min-height: 48rpx;
+  background: var(--ink-200);
+  margin: 6rpx 0;
+}
+
+.trace-item__content {
+  flex: 1;
+  min-width: 0;
+  padding-bottom: 28rpx;
+}
+
+.trace-item__desc {
+  display: block;
+  font-size: 25rpx;
+  line-height: 1.55;
+  color: var(--ink-600);
+}
+
+.trace-item--latest .trace-item__desc {
+  color: var(--ink-900);
+  font-weight: 600;
+}
+
+.trace-item__meta {
+  display: flex;
+  gap: 16rpx;
+  margin-top: 6rpx;
+  font-size: 21rpx;
+  color: var(--ink-400);
+  font-variant-numeric: tabular-nums;
+}

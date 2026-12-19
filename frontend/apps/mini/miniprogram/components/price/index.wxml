@@ -1,0 +1,5 @@
+<view class="price price--{{size}} price--{{tone}}">
+  <text wx:if="{{symbol}}" class="price__symbol">¥</text>
+  <text class="price__int">{{intText}}</text>
+  <text wx:if="{{size !== 'sm'}}" class="price__dec">.{{decText}}</text>
+</view>

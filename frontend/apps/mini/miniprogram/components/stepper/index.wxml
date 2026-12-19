@@ -1,0 +1,21 @@
+<view class="stepper stepper--{{size}} {{disabled ? 'stepper--disabled' : ''}}">
+  <view
+    class="stepper__btn {{value <= min || disabled ? 'stepper__btn--disabled' : ''}}"
+    catchtap="onMinus"
+  >
+    <text>−</text>
+  </view>
+  <input
+    class="stepper__value"
+    type="number"
+    value="{{value}}"
+    disabled="{{disabled}}"
+    bindblur="onInputBlur"
+  />
+  <view
+    class="stepper__btn {{value >= max || disabled ? 'stepper__btn--disabled' : ''}}"
+    catchtap="onPlus"
+  >
+    <text>+</text>
+  </view>
+</view>

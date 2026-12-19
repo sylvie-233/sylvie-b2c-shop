@@ -1,0 +1,342 @@
+.home-page {
+  padding-bottom: 32rpx;
+}
+
+.home-search-wrap {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  padding: 16rpx var(--gutter) 12rpx;
+  background: var(--surface-subtle);
+}
+
+.search-entry {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  height: 76rpx;
+  padding: 0 10rpx 0 24rpx;
+  border-radius: var(--radius-full);
+  background: var(--surface);
+  border: 1rpx solid var(--ink-200);
+  box-shadow: 0 4rpx 14rpx -10rpx rgba(9, 9, 11, 0.18);
+}
+
+.search-entry--hover {
+  background: var(--ink-50);
+}
+
+.search-entry__placeholder {
+  flex: 1;
+  min-width: 0;
+  font-size: 26rpx;
+  color: var(--ink-400);
+}
+
+.search-entry__btn {
+  height: 56rpx;
+  padding: 0 28rpx;
+  border-radius: var(--radius-full);
+  background: var(--brand-500);
+  color: #ffffff;
+  font-size: 24rpx;
+  font-weight: 600;
+  line-height: 56rpx;
+}
+
+.home-body {
+  padding-top: 8rpx;
+}
+
+.notice {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  height: 80rpx;
+  padding: 0 20rpx;
+  border-radius: var(--radius-lg);
+  background: linear-gradient(90deg, #fff6f0 0%, #fffaf7 60%, #ffffff 100%);
+  border: 1rpx solid var(--brand-100);
+  margin-bottom: 20rpx;
+}
+
+.notice__label {
+  width: 48rpx;
+  height: 48rpx;
+  border-radius: var(--radius-md);
+  background: var(--brand-500);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.notice__swiper {
+  flex: 1;
+  height: 64rpx;
+  min-width: 0;
+}
+
+.notice__item {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  height: 64rpx;
+}
+
+.notice__dot {
+  width: 10rpx;
+  height: 10rpx;
+  border-radius: 50%;
+  background: var(--ink-300);
+  flex-shrink: 0;
+}
+
+.notice__dot--top {
+  background: var(--brand-500);
+}
+
+.notice__text {
+  flex: 1;
+  min-width: 0;
+  font-size: 25rpx;
+  color: var(--ink-700);
+}
+
+.home-floor {
+  margin-top: 24rpx;
+}
+
+.home-floor:first-child {
+  margin-top: 0;
+}
+
+/* Banner */
+.banner {
+  height: 300rpx;
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  transform: translateZ(0);
+}
+
+.banner__item {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: linear-gradient(135deg, #ffb08a, #ff5a1f 58%, #c23a0e);
+}
+
+.banner__item--ocean {
+  background: linear-gradient(135deg, #93c5fd, #3b82f6 58%, #1d4ed8);
+}
+
+.banner__item--violet {
+  background: linear-gradient(135deg, #c4b5fd, #7c3aed 58%, #4c1d95);
+}
+
+.banner__item--ember {
+  background: linear-gradient(135deg, #fdba74, #ef4444 60%, #991b1b);
+}
+
+.banner__img {
+  width: 100%;
+  height: 100%;
+}
+
+.banner__fallback {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 48rpx;
+}
+
+.banner__fallback-title {
+  font-size: 40rpx;
+  font-weight: 700;
+  color: #ffffff;
+  text-align: center;
+  text-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.18);
+}
+
+/* 金刚区 */
+.nav-card {
+  padding: 28rpx 16rpx 20rpx;
+}
+
+.nav-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  row-gap: 24rpx;
+}
+
+.nav-grid__item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12rpx;
+  padding: 0 8rpx;
+}
+
+.nav-grid__item--hover {
+  opacity: 0.75;
+}
+
+.nav-grid__icon {
+  width: 92rpx;
+  height: 92rpx;
+  border-radius: 24rpx;
+  background: var(--ink-50);
+  border: 1rpx solid var(--ink-100);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.nav-grid__img {
+  width: 100%;
+  height: 100%;
+}
+
+.nav-grid__title {
+  max-width: 100%;
+  font-size: 24rpx;
+  color: var(--ink-700);
+  font-weight: 500;
+}
+
+/* 专题 */
+.topic-card {
+  position: relative;
+  height: 320rpx;
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  background: var(--ink-100);
+  box-shadow: var(--shadow-card);
+}
+
+.topic-card--fallback {
+  background: linear-gradient(135deg, #ff8654, #ea4a12 55%, #9a3010);
+}
+
+.topic-card__img {
+  width: 100%;
+  height: 100%;
+}
+
+.topic-card__overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 28rpx;
+  background: linear-gradient(180deg, rgba(9, 9, 11, 0.02) 10%, rgba(9, 9, 11, 0.62) 100%);
+}
+
+.topic-card__content {
+  display: flex;
+  flex-direction: column;
+  gap: 8rpx;
+  padding-right: 160rpx;
+}
+
+.topic-card__title {
+  font-size: 38rpx;
+  font-weight: 700;
+  color: #ffffff;
+  line-height: 1.25;
+}
+
+.topic-card__subtitle {
+  font-size: 24rpx;
+  color: rgba(255, 255, 255, 0.86);
+}
+
+.topic-card__btn {
+  position: absolute;
+  right: 24rpx;
+  bottom: 26rpx;
+  display: inline-flex;
+  align-items: center;
+  height: 56rpx;
+  padding: 0 12rpx 0 22rpx;
+  border-radius: var(--radius-full);
+  background: rgba(255, 255, 255, 0.18);
+  border: 1rpx solid rgba(255, 255, 255, 0.35);
+  color: #ffffff;
+  font-size: 24rpx;
+  font-weight: 600;
+  backdrop-filter: blur(8px);
+}
+
+/* 商品网格 */
+.grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16rpx;
+}
+
+.home-recommend {
+  margin-top: 36rpx;
+}
+
+/* 骨架 */
+.home-skeleton__banner {
+  height: 300rpx;
+  border-radius: var(--radius-xl);
+}
+
+.home-skeleton__nav {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20rpx;
+  margin-top: 24rpx;
+  padding: 28rpx 20rpx;
+  background: #ffffff;
+  border-radius: var(--radius-lg);
+}
+
+.home-skeleton__nav-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12rpx;
+}
+
+.home-skeleton__nav-icon {
+  width: 92rpx;
+  height: 92rpx;
+  border-radius: 24rpx;
+}
+
+.home-skeleton__nav-text {
+  width: 88rpx;
+  height: 24rpx;
+}
+
+.home-skeleton__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16rpx;
+  margin-top: 28rpx;
+}
+
+.home-skeleton__card {
+  height: 420rpx;
+  border-radius: var(--radius-lg);
+}
+
+.home-error {
+  margin-top: 24rpx;
+  padding-bottom: 16rpx;
+}
+
+.home-error__extra {
+  display: flex;
+  justify-content: center;
+  padding: 0 32rpx 32rpx;
+}

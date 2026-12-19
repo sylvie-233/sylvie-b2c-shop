@@ -1,0 +1,17 @@
+{
+  "desc": "Sylvie 商城小程序页面索引规则",
+  "rules": [
+    {
+      "action": "disallow",
+      "page": "pkg-order/pages/*"
+    },
+    {
+      "action": "disallow",
+      "page": "pkg-member/pages/*"
+    },
+    {
+      "action": "allow",
+      "page": "*"
+    }
+  ]
+}

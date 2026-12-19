@@ -1,0 +1,187 @@
+<view class="page mine-page">
+  <!-- 用户头部 -->
+  <view class="mine-hero">
+    <view class="mine-hero__circle mine-hero__circle--a" />
+    <view class="mine-hero__circle mine-hero__circle--b" />
+
+    <view wx:if="{{loggedIn && profile}}" class="mine-profile" bindtap="onHeaderTap">
+      <view class="mine-profile__avatar">
+        <image wx:if="{{profile.avatar}}" class="mine-profile__img" src="{{profile.avatar}}" mode="aspectFill" />
+        <text wx:else class="mine-profile__initial">{{profile.initial}}</text>
+      </view>
+      <view class="mine-profile__info">
+        <view class="mine-profile__name-row">
+          <text class="mine-profile__name ellipsis">{{profile.nickname}}</text>
+          <text class="mine-profile__level">Lv.{{profile.level}}</text>
+        </view>
+        <text class="mine-profile__mobile">{{profile.maskedMobile}}</text>
+      </view>
+      <view class="mine-profile__edit">
+        <s-icon name="chevron-right" size="32" tone="white" />
+      </view>
+    </view>
+
+    <view wx:else class="mine-profile">
+      <view class="mine-profile__avatar mine-profile__avatar--guest">
+        <s-icon name="user" size="56" tone="white" />
+      </view>
+      <view class="mine-profile__info">
+        <text class="mine-profile__name">未登录</text>
+      </view>
+      <button class="mine-profile__login-btn" hover-class="btn-hover" bindtap="onLoginTap">
+        登录 / 注册
+      </button>
+    </view>
+  </view>
+
+  <view class="container mine-body">
+    <!-- 订单入口 -->
+    <view class="card mine-card mine-orders">
+      <view class="mine-card__head">
+        <text class="mine-card__title">我的订单</text>
+        <view class="section-more" bindtap="onOrdersAll">
+          <text>全部订单</text>
+          <s-icon name="chevron-right" size="24" tone="muted" />
+        </view>
+      </view>
+
+      <view class="order-entries">
+        <view
+          wx:for="{{orders}}"
+          wx:key="key"
+          class="order-entry"
+          hover-class="order-entry--hover"
+          data-status="{{item.status}}"
+          data-after-sale="{{item.afterSale}}"
+          bindtap="onOrderTap"
+        >
+          <view class="order-entry__icon">
+            <s-icon name="{{item.icon}}" size="46" tone="dark" />
+            <text wx:if="{{loggedIn && item.count > 0}}" class="badge">{{item.count > 99 ? '99+' : item.count}}</text>
+          </view>
+          <text class="order-entry__label">{{item.label}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 资产快捷 -->
+    <view class="card mine-card mine-assets">
+      <view
+        wx:for="{{assets}}"
+        wx:key="key"
+        class="asset-entry"
+        hover-class="asset-entry--hover"
+        data-url="{{item.url}}"
+        bindtap="onAssetTap"
+      >
+        <view class="asset-entry__value">{{loggedIn ? item.value : '--'}}</view>
+        <text class="asset-entry__label">{{item.label}}</text>
+      </view>
+    </view>
+
+    <!-- 功能列表 -->
+    <view class="card mine-tools">
+      <view
+        class="mine-tool"
+        hover-class="mine-tool--hover"
+        data-key="addresses"
+        bindtap="onToolTap"
+      >
+        <view class="mine-tool__icon"><s-icon name="map-pin" size="38" tone="brand" /></view>
+        <text class="mine-tool__label">收货地址</text>
+        <s-icon name="chevron-right" size="28" tone="muted" />
+      </view>
+
+      <view
+        class="mine-tool"
+        hover-class="mine-tool--hover"
+        data-key="messages"
+        bindtap="onToolTap"
+      >
+        <view class="mine-tool__icon"><s-icon name="bell" size="38" tone="brand" /></view>
+        <text class="mine-tool__label">消息中心</text>
+        <text wx:if="{{loggedIn && unreadCount > 0}}" class="mine-tool__badge">{{unreadCount > 99 ? '99+' : unreadCount}}</text>
+        <s-icon name="chevron-right" size="28" tone="muted" />
+      </view>
+
+      <view
+        class="mine-tool"
+        hover-class="mine-tool--hover"
+        data-key="couponCenter"
+        bindtap="onToolTap"
+      >
+        <view class="mine-tool__icon"><s-icon name="gift" size="38" tone="brand" /></view>
+        <text class="mine-tool__label">领券中心</text>
+        <s-icon name="chevron-right" size="28" tone="muted" />
+      </view>
+
+      <view
+        class="mine-tool"
+        hover-class="mine-tool--hover"
+        data-key="activities"
+        bindtap="onToolTap"
+      >
+        <view class="mine-tool__icon"><s-icon name="zap" size="38" tone="brand" /></view>
+        <text class="mine-tool__label">限时活动</text>
+        <s-icon name="chevron-right" size="28" tone="muted" />
+      </view>
+
+      <view
+        class="mine-tool"
+        hover-class="mine-tool--hover"
+        data-key="announcements"
+        bindtap="onToolTap"
+      >
+        <view class="mine-tool__icon"><s-icon name="megaphone" size="38" tone="brand" /></view>
+        <text class="mine-tool__label">商城公告</text>
+        <s-icon name="chevron-right" size="28" tone="muted" />
+      </view>
+
+      <view
+        class="mine-tool"
+        hover-class="mine-tool--hover"
+        data-key="help"
+        bindtap="onToolTap"
+      >
+        <view class="mine-tool__icon"><s-icon name="book" size="38" tone="brand" /></view>
+        <text class="mine-tool__label">帮助中心</text>
+        <s-icon name="chevron-right" size="28" tone="muted" />
+      </view>
+
+      <view
+        class="mine-tool"
+        hover-class="mine-tool--hover"
+        data-key="service"
+        bindtap="onToolTap"
+      >
+        <view class="mine-tool__icon"><s-icon name="headset" size="38" tone="brand" /></view>
+        <text class="mine-tool__label">客服中心</text>
+        <s-icon name="chevron-right" size="28" tone="muted" />
+      </view>
+
+      <view
+        class="mine-tool"
+        hover-class="mine-tool--hover"
+        data-key="security"
+        bindtap="onToolTap"
+      >
+        <view class="mine-tool__icon"><s-icon name="shield" size="38" tone="brand" /></view>
+        <text class="mine-tool__label">账户安全</text>
+        <s-icon name="chevron-right" size="28" tone="muted" />
+      </view>
+    </view>
+
+    <button
+      wx:if="{{loggedIn}}"
+      class="btn btn--outline btn--block mine-logout"
+      hover-class="btn-hover"
+      bindtap="onLogoutTap"
+    >
+      退出登录
+    </button>
+
+    <view class="mine-footer">
+      <text>© 2026 Sylvie</text>
+    </view>
+  </view>
+</view>

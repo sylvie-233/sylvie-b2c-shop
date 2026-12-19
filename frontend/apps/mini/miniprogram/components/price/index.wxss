@@ -1,0 +1,88 @@
+.price {
+  display: inline-flex;
+  align-items: baseline;
+  color: var(--brand-600);
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.price--ink {
+  color: var(--ink-900);
+}
+
+.price--danger {
+  color: var(--danger-600);
+}
+
+.price--success {
+  color: var(--success-600);
+}
+
+.price__symbol {
+  font-size: 0.68em;
+  font-weight: 600;
+  margin-right: 2rpx;
+}
+
+.price__int {
+  font-size: 1em;
+  letter-spacing: -0.5rpx;
+}
+
+.price__dec {
+  font-size: 0.68em;
+  font-weight: 600;
+}
+
+.price--sm {
+  font-size: 28rpx;
+}
+
+.price--sm .price__symbol {
+  font-size: 22rpx;
+}
+
+.price--sm .price__dec {
+  font-size: 22rpx;
+}
+
+.price--md {
+  font-size: 38rpx;
+}
+
+.price--md .price__symbol {
+  font-size: 26rpx;
+  margin-right: 0;
+}
+
+.price--md .price__dec {
+  font-size: 26rpx;
+}
+
+.price--lg {
+  font-size: 48rpx;
+}
+
+.price--lg .price__symbol {
+  font-size: 30rpx;
+  margin-right: 2rpx;
+}
+
+.price--lg .price__dec {
+  font-size: 30rpx;
+}
+
+.price--xl {
+  font-size: 68rpx;
+}
+
+.price--xl .price__symbol {
+  font-size: 40rpx;
+  margin-right: 4rpx;
+}
+
+.price--xl .price__dec {
+  font-size: 38rpx;
+}

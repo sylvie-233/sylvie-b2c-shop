@@ -1,0 +1,213 @@
+<view class="page cart-page">
+  <!-- 顶部标题栏 -->
+  <view class="container cart-top">
+    <view class="cart-top__left">
+      <text class="cart-top__title">购物车</text>
+      <text wx:if="{{lines.length}}" class="cart-top__count">({{totals.totalQuantity}})</text>
+    </view>
+    <view wx:if="{{lines.length}}" class="cart-top__manage" bindtap="onManageToggle">
+      {{manageMode ? '完成' : '管理'}}
+    </view>
+  </view>
+
+  <!-- 骨架 -->
+  <view wx:if="{{loading}}" class="container cart-skeleton">
+    <view class="skeleton cart-skeleton__tip" />
+    <view wx:for="{{[1,2,3]}}" wx:key="*this" class="card cart-skeleton__item">
+      <view class="skeleton cart-skeleton__check" />
+      <view class="skeleton cart-skeleton__img" />
+      <view class="cart-skeleton__body">
+        <view class="skeleton cart-skeleton__line cart-skeleton__line--wide" />
+        <view class="skeleton cart-skeleton__line cart-skeleton__line--mid" />
+        <view class="skeleton cart-skeleton__line cart-skeleton__line--short" />
+      </view>
+    </view>
+  </view>
+
+  <!-- 加载失败 -->
+  <view wx:elif="{{error}}" class="container">
+    <view class="card">
+      <s-empty
+        icon="alert-circle"
+        title="购物车加载失败"
+        description="{{error}}"
+        actionText="重新加载"
+        bind:action="onRetry"
+      />
+    </view>
+  </view>
+
+  <!-- 空购物车 -->
+  <view wx:elif="{{!lines.length}}" class="container">
+    <view class="card cart-empty">
+      <s-empty icon="cart" title="购物车还是空的" actionText="去逛逛" bind:action="onGoShopping" />
+      <view wx:if="{{!loggedIn}}" class="cart-empty__extra">
+        <button class="btn btn--outline btn--sm" hover-class="btn-hover" bindtap="onLoginTap">
+          登录查看购物车
+        </button>
+      </view>
+    </view>
+  </view>
+
+  <!-- 购物车内容 -->
+  <block wx:else>
+    <view class="container cart-content">
+      <!-- 撤销删除 -->
+      <view wx:if="{{undoVisible}}" class="undo-bar">
+        <text class="undo-bar__text">已删除 {{undoCount}} 件商品</text>
+        <view class="undo-bar__actions">
+          <text class="undo-bar__btn" bindtap="onUndoTap">撤销</text>
+          <view class="undo-bar__close" bindtap="onUndoClose">
+            <s-icon name="close" size="28" tone="muted" />
+          </view>
+        </view>
+      </view>
+
+      <!-- 运费进度 -->
+      <view wx:if="{{validLines.length}}" class="shipping">
+        <view class="shipping__row">
+          <s-icon
+            name="{{totals.freeShippingReached ? 'check-circle' : 'truck'}}"
+            size="32"
+            tone="{{totals.freeShippingReached ? 'success' : 'brand'}}"
+          />
+          <text wx:if="{{totals.freeShippingReached}}" class="shipping__text">
+            已满 {{totals.thresholdText}}，已享包邮
+          </text>
+          <text wx:else class="shipping__text">
+            再买 <text class="shipping__amount">{{totals.gapText}}</text> 即可包邮（满 {{totals.thresholdText}}）
+          </text>
+        </view>
+        <view class="shipping__track">
+          <view
+            class="shipping__bar {{totals.freeShippingReached ? 'shipping__bar--done' : ''}}"
+            style="width: {{totals.progress}}%;"
+          />
+        </view>
+      </view>
+
+      <!-- 有效商品 -->
+      <view wx:if="{{validLines.length}}" class="cart-list">
+        <view wx:for="{{validLines}}" wx:key="key" class="card cart-item">
+          <view
+            class="cart-item__check"
+            data-key="{{item.key}}"
+            bindtap="onToggleItem"
+          >
+            <view class="check {{item.selected ? 'check--checked' : ''}}">
+              <view wx:if="{{item.selected}}" class="check__mark" />
+            </view>
+          </view>
+
+          <view class="cart-item__media" data-product-id="{{item.productId}}" bindtap="onProductTap">
+            <image wx:if="{{item.image}}" class="cart-item__img" src="{{item.image}}" mode="aspectFill" />
+            <view wx:else class="cart-item__placeholder">
+              <s-icon name="image" size="44" tone="muted" />
+            </view>
+          </view>
+
+          <view class="cart-item__body">
+            <view class="cart-item__head">
+              <text
+                class="cart-item__name line-clamp-2"
+                data-product-id="{{item.productId}}"
+                bindtap="onProductTap"
+              >{{item.productName}}</text>
+              <view
+                wx:if="{{manageMode}}"
+                class="cart-item__del"
+                data-key="{{item.key}}"
+                bindtap="onDeleteTap"
+              >
+                <s-icon name="trash" size="32" tone="muted" />
+              </view>
+            </view>
+
+            <text wx:if="{{item.specText}}" class="cart-item__spec ellipsis">{{item.specText}}</text>
+
+            <view class="cart-item__bottom">
+              <view class="cart-item__price">
+                <s-price value="{{item.price}}" size="sm" />
+                <text wx:if="{{item.priceStrikeText}}" class="cart-item__strike">{{item.priceStrikeText}}</text>
+              </view>
+              <s-stepper
+                value="{{item.quantity}}"
+                min="1"
+                max="{{item.maxQuantity}}"
+                size="sm"
+                disabled="{{busy}}"
+                data-key="{{item.key}}"
+                bind:change="onQuantityChange"
+              />
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <!-- 失效商品 -->
+      <view wx:if="{{invalidLines.length}}" class="invalid-section">
+        <view class="invalid-head">
+          <text class="invalid-head__title">失效商品（{{invalidLines.length}}）</text>
+          <text class="invalid-head__clear" bindtap="onClearInvalid">清空失效商品</text>
+        </view>
+        <view wx:for="{{invalidLines}}" wx:key="key" class="card invalid-item">
+          <view class="invalid-item__tag">失效</view>
+          <view class="invalid-item__media" data-product-id="{{item.productId}}" bindtap="onProductTap">
+            <image wx:if="{{item.image}}" class="invalid-item__img" src="{{item.image}}" mode="aspectFill" />
+            <view wx:else class="invalid-item__placeholder">
+              <s-icon name="image" size="40" tone="muted" />
+            </view>
+          </view>
+          <view class="invalid-item__body">
+            <text class="invalid-item__name line-clamp-2">{{item.productName}}</text>
+            <text wx:if="{{item.specText}}" class="invalid-item__spec ellipsis">{{item.specText}}</text>
+            <text class="invalid-item__reason">{{item.invalidReason || '商品已失效'}}</text>
+          </view>
+          <view class="invalid-item__del" data-key="{{item.key}}" bindtap="onDeleteTap">
+            <s-icon name="trash" size="32" tone="muted" />
+          </view>
+        </view>
+      </view>
+
+      <view class="bottom-spacer" />
+    </view>
+
+    <!-- 底部结算栏 -->
+    <view class="cart-bar">
+      <view class="cart-bar__all" bindtap="onToggleAll">
+        <view class="check {{totals.allSelected ? 'check--checked' : ''}}">
+          <view wx:if="{{totals.allSelected}}" class="check__mark" />
+        </view>
+        <text class="cart-bar__all-text">全选</text>
+      </view>
+
+      <view wx:if="{{manageMode}}" class="cart-bar__manage">
+        <button class="btn btn--outline btn--sm" hover-class="btn-hover" bindtap="onClearAll">清空</button>
+        <button
+          class="btn btn--danger btn--sm {{totals.selectedLineCount === 0 || busy ? 'btn--disabled' : ''}}"
+          hover-class="{{totals.selectedLineCount === 0 ? '' : 'btn-hover'}}"
+          disabled="{{totals.selectedLineCount === 0 || busy}}"
+          bindtap="onBatchDelete"
+        >
+          删除({{totals.selectedLineCount}})
+        </button>
+      </view>
+
+      <view wx:else class="cart-bar__checkout">
+        <view class="cart-bar__total">
+          <text class="cart-bar__total-label">合计</text>
+          <s-price value="{{totals.selectedAmount}}" size="lg" />
+        </view>
+        <button
+          class="btn btn--primary cart-bar__btn {{totals.selectedCount === 0 || busy ? 'btn--disabled' : ''}}"
+          hover-class="{{totals.selectedCount === 0 ? '' : 'btn-hover'}}"
+          disabled="{{totals.selectedCount === 0 || busy}}"
+          bindtap="onCheckout"
+        >
+          <text>去结算</text>
+          <text wx:if="{{totals.selectedCount}}">({{totals.selectedCount}})</text>
+        </button>
+      </view>
+    </view>
+  </block>
+</view>

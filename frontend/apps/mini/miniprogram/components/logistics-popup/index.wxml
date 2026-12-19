@@ -1,0 +1,78 @@
+<view wx:if="{{visible}}" class="logistics-root">
+  <view class="mask" bindtap="onClose" />
+  <view class="sheet logistics-sheet" catchtap="noop">
+    <view class="sheet__header">
+      <text class="sheet__title">物流信息</text>
+      <view class="logistics-close" bindtap="onClose">
+        <s-icon name="close" size="36" tone="muted" />
+      </view>
+    </view>
+
+    <scroll-view class="sheet__body logistics-body" scroll-y enhanced show-scrollbar="{{false}}">
+      <view wx:if="{{loading}}" class="loading-block">
+        <view class="spinner" />
+        <text>加载中</text>
+      </view>
+
+      <view wx:elif="{{error}}" class="logistics-error">
+        <s-icon name="alert-circle" size="48" tone="danger" />
+        <text class="logistics-error__title">物流信息加载失败</text>
+        <text class="logistics-error__msg">{{error}}</text>
+        <button class="btn btn--outline btn--sm" hover-class="btn-hover" bindtap="onRetry">重新加载</button>
+      </view>
+
+      <view wx:elif="{{!view || !view.delivered}}" class="logistics-empty">
+        <s-icon name="truck" size="72" tone="muted" />
+        <text>暂无物流信息</text>
+      </view>
+
+      <block wx:else>
+        <view class="logistics-card">
+          <view class="logistics-card__top">
+            <view class="logistics-card__company">
+              <view class="logistics-card__icon">
+                <s-icon name="truck" size="34" tone="brand" />
+              </view>
+              <text class="logistics-card__name">{{view.companyName}}</text>
+            </view>
+            <text wx:if="{{view.state}}" class="tag tag--info">{{view.state}}</text>
+          </view>
+          <view class="logistics-card__no-row">
+            <text class="logistics-card__no">{{view.trackingNo || '—'}}</text>
+            <view wx:if="{{view.trackingNo}}" class="logistics-card__copy" bindtap="onCopy">
+              <s-icon name="copy" size="26" tone="muted" />
+              <text>复制</text>
+            </view>
+          </view>
+          <text wx:if="{{view.deliveredAtText}}" class="logistics-card__time">
+            发货时间：{{view.deliveredAtText}}
+          </text>
+        </view>
+
+        <view class="logistics-traces">
+          <text class="logistics-traces__title">物流轨迹</text>
+          <view wx:if="{{view.traces.length}}" class="trace-list">
+            <view
+              wx:for="{{view.traces}}"
+              wx:key="key"
+              class="trace-item {{index === 0 ? 'trace-item--latest' : ''}}"
+            >
+              <view class="trace-item__axis">
+                <view class="trace-item__dot" />
+                <view wx:if="{{index < view.traces.length - 1}}" class="trace-item__line" />
+              </view>
+              <view class="trace-item__content">
+                <text class="trace-item__desc">{{item.description}}</text>
+                <view class="trace-item__meta">
+                  <text>{{item.timeText}}</text>
+                  <text wx:if="{{item.location}}">{{item.location}}</text>
+                </view>
+              </view>
+            </view>
+          </view>
+          <text wx:else class="text-muted">暂无物流轨迹</text>
+        </view>
+      </block>
+    </scroll-view>
+  </view>
+</view>

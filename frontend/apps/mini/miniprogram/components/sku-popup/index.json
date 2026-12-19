@@ -1,0 +1,9 @@
+{
+  "component": true,
+  "styleIsolation": "apply-shared",
+  "usingComponents": {
+    "s-icon": "/components/icon/index",
+    "s-price": "/components/price/index",
+    "s-stepper": "/components/stepper/index"
+  }
+}

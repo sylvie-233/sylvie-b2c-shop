@@ -1,0 +1,203 @@
+<view class="page home-page">
+  <!-- 顶部搜索入口 -->
+  <view class="home-search-wrap">
+    <view class="search-entry" hover-class="search-entry--hover" bindtap="onSearchTap">
+      <s-icon name="search" size="36" tone="muted" />
+      <text class="search-entry__placeholder">搜索商品 / 品牌 / 类目</text>
+      <view class="search-entry__btn">搜索</view>
+    </view>
+  </view>
+
+  <!-- 首屏骨架 -->
+  <view wx:if="{{loading}}" class="container">
+    <view class="skeleton home-skeleton__banner" />
+    <view class="home-skeleton__nav">
+      <view wx:for="{{[1,2,3,4]}}" wx:key="*this" class="home-skeleton__nav-item">
+        <view class="skeleton home-skeleton__nav-icon" />
+        <view class="skeleton home-skeleton__nav-text" />
+      </view>
+    </view>
+    <view class="home-skeleton__grid">
+      <view wx:for="{{[1,2,3,4]}}" wx:key="*this" class="skeleton home-skeleton__card" />
+    </view>
+  </view>
+
+  <!-- 加载失败 -->
+  <view wx:elif="{{error}}" class="container">
+    <view class="card home-error">
+      <s-empty
+        icon="alert-circle"
+        title="首页内容暂时无法加载"
+        description="{{error}}"
+        actionText="重新加载"
+        bind:action="onRetry"
+      />
+      <view class="home-error__extra">
+        <button class="btn btn--outline btn--sm" hover-class="btn-hover" bindtap="onGoAll">逛逛全部商品</button>
+      </view>
+    </view>
+  </view>
+
+  <block wx:else>
+    <view class="container home-body">
+      <!-- 公告条 -->
+      <view wx:if="{{announcements.length}}" class="notice">
+        <view class="notice__label">
+          <s-icon name="megaphone" size="28" tone="white" />
+        </view>
+        <swiper
+          class="notice__swiper"
+          vertical
+          autoplay="{{announcements.length > 1}}"
+          interval="3600"
+          circular="{{announcements.length > 1}}"
+          duration="320"
+        >
+          <swiper-item wx:for="{{announcements}}" wx:key="id">
+            <view
+              class="notice__item"
+              data-id="{{item.id}}"
+              bindtap="onAnnouncementTap"
+            >
+              <view class="notice__dot {{item.isTop ? 'notice__dot--top' : ''}}" />
+              <text class="notice__text ellipsis">{{item.title}}</text>
+            </view>
+          </swiper-item>
+        </swiper>
+        <s-icon name="chevron-right" size="28" tone="muted" />
+      </view>
+
+      <!-- 楼层 -->
+      <block wx:for="{{floors}}" wx:key="id">
+        <!-- 轮播 Banner -->
+        <view wx:if="{{item.type === 0 && item.banners.length}}" class="home-floor">
+          <swiper
+            class="banner"
+            circular
+            autoplay
+            interval="5000"
+            duration="420"
+            indicator-dots="{{item.banners.length > 1}}"
+            indicator-color="rgba(255,255,255,0.55)"
+            indicator-active-color="#ffffff"
+          >
+            <swiper-item wx:for="{{item.banners}}" wx:for-item="banner" wx:key="id">
+              <view
+                class="banner__item banner__item--{{banner.tone}}"
+                data-link-type="{{banner.linkType}}"
+                data-link-value="{{banner.linkValue}}"
+                bindtap="onBannerTap"
+              >
+                <image
+                  wx:if="{{banner.image}}"
+                  class="banner__img"
+                  src="{{banner.image}}"
+                  mode="aspectFill"
+                />
+                <view wx:else class="banner__fallback">
+                  <text class="banner__fallback-title">{{banner.title || 'Sylvie 精选'}}</text>
+                </view>
+              </view>
+            </swiper-item>
+          </swiper>
+        </view>
+
+        <!-- 金刚区 -->
+        <view wx:elif="{{item.type === 1 && item.navItems.length}}" class="card nav-card">
+          <view class="nav-grid">
+            <view
+              wx:for="{{item.navItems}}"
+              wx:for-item="nav"
+              wx:key="title"
+              class="nav-grid__item"
+              hover-class="nav-grid__item--hover"
+              data-link-type="{{nav.linkType}}"
+              data-link-value="{{nav.linkValue}}"
+              bindtap="onNavTap"
+            >
+              <view class="nav-grid__icon">
+                <image wx:if="{{nav.hasIcon}}" class="nav-grid__img" src="{{nav.icon}}" mode="aspectFill" />
+                <s-icon wx:else name="grid" size="44" tone="brand" />
+              </view>
+              <text class="nav-grid__title ellipsis">{{nav.title}}</text>
+            </view>
+          </view>
+        </view>
+
+        <!-- 专题区 -->
+        <view wx:elif="{{item.type === 2 && item.topic}}" class="home-floor">
+          <view
+            class="topic-card {{item.topic.image ? '' : 'topic-card--fallback'}}"
+            data-code="{{item.topic.code}}"
+            bindtap="onTopicTap"
+          >
+            <image
+              wx:if="{{item.topic.image}}"
+              class="topic-card__img"
+              src="{{item.topic.image}}"
+              mode="aspectFill"
+              lazy-load
+            />
+            <view class="topic-card__overlay">
+              <view class="topic-card__content">
+                <text class="topic-card__title">{{item.topic.title}}</text>
+                <text wx:if="{{item.topic.subtitle}}" class="topic-card__subtitle">{{item.topic.subtitle}}</text>
+              </view>
+              <view class="topic-card__btn">
+                <text>进入专题</text>
+                <s-icon name="chevron-right" size="24" tone="white" />
+              </view>
+            </view>
+          </view>
+        </view>
+
+        <!-- 商品瀑布 -->
+        <view wx:elif="{{item.type === 3 && item.products.length}}" class="home-floor">
+          <view class="section-header">
+            <text class="section-title">{{item.title || item.name || '精选好物'}}</text>
+            <view
+              class="section-more"
+              data-sort="{{item.moreSort}}"
+              data-title="{{item.title || item.name || '精选好物'}}"
+              bindtap="onFloorMoreTap"
+            >
+              <text>{{item.moreLabel}}</text>
+              <s-icon name="chevron-right" size="26" tone="muted" />
+            </view>
+          </view>
+          <view class="grid-2">
+            <s-product-card
+              wx:for="{{item.products}}"
+              wx:for-item="product"
+              wx:key="id"
+              product="{{product}}"
+            />
+          </view>
+        </view>
+      </block>
+
+      <!-- 为你推荐 -->
+      <view wx:if="{{recommendations.length}}" class="home-floor home-recommend">
+        <view class="section-header">
+          <text class="section-title">为你推荐</text>
+          <view class="section-more" bindtap="onGoAll">
+            <text>查看更多</text>
+            <s-icon name="chevron-right" size="26" tone="muted" />
+          </view>
+        </view>
+        <view class="grid-2">
+          <s-product-card
+            wx:for="{{recommendations}}"
+            wx:key="id"
+            product="{{item}}"
+          />
+        </view>
+        <view class="list-footer">没有更多了</view>
+      </view>
+
+      <view wx:if="{{!floors.length && !recommendations.length}}" class="card">
+        <s-empty icon="package" title="商品正在上架中" actionText="去逛逛" bind:action="onGoAll" />
+      </view>
+    </view>
+  </block>
+</view>

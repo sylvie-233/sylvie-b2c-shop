@@ -1,0 +1,35 @@
+<view class="pc pc--{{size}}" hover-class="pc--hover" bindtap="onTap">
+  <view class="pc__media">
+    <image
+      wx:if="{{view.image}}"
+      class="pc__img {{view.soldOut ? 'pc__img--out' : ''}}"
+      src="{{view.image}}"
+      mode="aspectFill"
+      lazy-load
+    />
+    <view wx:else class="pc__placeholder">
+      <s-icon name="package" size="{{size === 'sm' ? 56 : 72}}" tone="muted" />
+    </view>
+
+    <view wx:if="{{view.tags.length}}" class="pc__tags">
+      <text wx:for="{{view.tags}}" wx:key="label" class="tag tag--{{item.tone}} pc__tag">{{item.label}}</text>
+    </view>
+
+    <view wx:if="{{view.soldOut}}" class="pc__soldout">
+      <text class="pc__soldout-text">已售罄</text>
+    </view>
+  </view>
+
+  <view class="pc__body">
+    <text class="pc__name">{{view.name}}</text>
+    <text wx:if="{{view.subtitle && size !== 'sm'}}" class="pc__subtitle">{{view.subtitle}}</text>
+    <view class="pc__meta">
+      <view class="pc__price">
+        <s-price value="{{view.priceMin}}" size="sm" />
+        <text wx:if="{{view.isRange}}" class="pc__from">起</text>
+        <text wx:if="{{view.marketPriceText}}" class="pc__market">{{view.marketPriceText}}</text>
+      </view>
+      <text class="pc__sales">已售 {{view.salesText}}</text>
+    </view>
+  </view>
+</view>

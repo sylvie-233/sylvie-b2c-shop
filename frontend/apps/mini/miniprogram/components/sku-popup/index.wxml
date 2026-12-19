@@ -1,0 +1,89 @@
+<view wx:if="{{visible}}" class="sku-root">
+  <view class="mask" bindtap="onMaskTap" />
+
+  <view class="sheet sku-sheet" catchtap="onSheetTap">
+    <view class="sku-head">
+      <view class="sku-head__media">
+        <image wx:if="{{image}}" class="sku-head__img" src="{{image}}" mode="aspectFill" />
+        <view wx:else class="sku-head__placeholder">
+          <s-icon name="image" size="52" tone="muted" />
+        </view>
+      </view>
+
+      <view class="sku-head__info">
+        <view class="sku-head__price-row">
+          <s-price value="{{price}}" size="lg" />
+          <text wx:if="{{marketPriceText}}" class="sku-head__market">{{marketPriceText}}</text>
+        </view>
+        <view class="sku-head__meta">
+          <text class="sku-head__stock sku-head__stock--{{stockTone}}">{{stockLabel}}</text>
+          <text wx:if="{{limitHints.length}}" class="sku-head__limit">{{limitHints[0]}}</text>
+        </view>
+        <text class="sku-head__selected ellipsis">已选：{{selectedSummary}}</text>
+      </view>
+
+      <view class="sku-head__close" bindtap="onClose">
+        <s-icon name="close" size="36" tone="muted" />
+      </view>
+    </view>
+
+    <view wx:if="{{activityText}}" class="sku-activity">
+      <text class="tag tag--brand">{{activityText}}</text>
+      <text wx:if="{{countdownText}}" class="sku-activity__time">距结束 {{countdownText}}</text>
+    </view>
+
+    <scroll-view class="sheet__body sku-body" scroll-y enhanced show-scrollbar="{{false}}">
+      <view wx:for="{{specsView}}" wx:key="name" class="sku-dim">
+        <view class="sku-dim__title">
+          <text>{{item.name}}</text>
+          <text wx:if="{{item.selectedValue}}" class="sku-dim__picked">{{item.selectedValue}}</text>
+        </view>
+        <view class="sku-dim__values">
+          <view
+            wx:for="{{item.values}}"
+            wx:for-item="opt"
+            wx:key="value"
+            class="sku-chip {{opt.selected ? 'sku-chip--selected' : ''}} {{!opt.available && !opt.selected ? 'sku-chip--disabled' : ''}}"
+            data-dim="{{item.name}}"
+            data-value="{{opt.value}}"
+            data-available="{{opt.available}}"
+            bindtap="onSelectValue"
+          >
+            <s-icon wx:if="{{opt.selected}}" name="check" size="24" tone="brand" />
+            <text>{{opt.value}}</text>
+          </view>
+        </view>
+      </view>
+
+      <view wx:if="{{!hasSpecs}}" class="sku-single-tip">
+        <text>规格：默认</text>
+        <text class="text-muted">库存 {{stockLabel}}</text>
+      </view>
+
+      <view class="sku-qty">
+        <view class="sku-qty__label">
+          <text class="text-bold">购买数量</text>
+          <text wx:if="{{limitHints.length}}" class="sku-qty__hint">{{limitHintText}}</text>
+        </view>
+        <s-stepper
+          value="{{quantity}}"
+          min="1"
+          max="{{maxQuantity}}"
+          disabled="{{offshelf || soldOut}}"
+          bind:change="onQuantityChange"
+        />
+      </view>
+    </scroll-view>
+
+    <view class="sheet__footer sku-footer">
+      <button
+        class="btn btn--primary btn--lg btn--block {{confirmDisabled ? 'btn--disabled' : ''}}"
+        hover-class="{{confirmDisabled ? '' : 'btn-hover'}}"
+        disabled="{{confirmDisabled}}"
+        bindtap="onConfirm"
+      >
+        {{confirmLabel}}
+      </button>
+    </view>
+  </view>
+</view>
