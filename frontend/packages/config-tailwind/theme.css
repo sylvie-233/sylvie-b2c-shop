@@ -1,0 +1,169 @@
+/*
+ * @sylvie/config-tailwind — 设计 token（Tailwind CSS 4 @theme）
+ *
+ * 使用方式（在 apps/web 与 apps/admin 的全局样式入口）：
+ *   @import "tailwindcss";
+ *   @import "@sylvie/config-tailwind/theme.css";
+ *   @source "../../../../packages/ui/src";
+ *
+ * 风格：清爽、现代、电商感；以暖橙品牌色 + 暖中性墨色为基底，同时服务前台与后台。
+ */
+
+@theme {
+  /* ---------- 品牌色：主色 #ff5a1f，hover #ea4a12，浅底 #fff4ee ---------- */
+  --color-brand-50: #fff4ee;
+  --color-brand-100: #ffe8d9;
+  --color-brand-200: #ffd0b5;
+  --color-brand-300: #ffb08a;
+  --color-brand-400: #ff8654;
+  --color-brand-500: #ff5a1f;
+  --color-brand-600: #ea4a12;
+  --color-brand-700: #c23a0e;
+  --color-brand-800: #9a3010;
+  --color-brand-900: #7c2b12;
+  --color-brand-950: #43140a;
+
+  /* ---------- 中性色 ink（暖灰，避免冷硬的后台感） ---------- */
+  --color-ink-50: #fafaf9;
+  --color-ink-100: #f5f5f4;
+  --color-ink-200: #e7e5e4;
+  --color-ink-300: #d6d3d1;
+  --color-ink-400: #a8a29e;
+  --color-ink-500: #78716c;
+  --color-ink-600: #57534e;
+  --color-ink-700: #44403c;
+  --color-ink-800: #292524;
+  --color-ink-900: #1c1917;
+  --color-ink-950: #0c0a09;
+
+  /* ---------- 语义表面 / 线 / 文字 ---------- */
+  --color-surface: #ffffff;
+  --color-surface-subtle: #fafaf9;
+  --color-surface-muted: #f5f5f4;
+  --color-surface-elevated: #ffffff;
+  --color-border: #e7e5e4;
+  --color-border-strong: #d6d3d1;
+  --color-text: #1c1917;
+  --color-text-secondary: #57534e;
+  --color-text-muted: #78716c;
+  --color-overlay: rgb(12 10 9 / 0.52);
+
+  /* ---------- 状态色：success / warning / danger / info ---------- */
+  --color-success-50: #ecfdf5;
+  --color-success-100: #d1fae5;
+  --color-success-200: #a7f3d0;
+  --color-success-500: #10b981;
+  --color-success-600: #059669;
+  --color-success-700: #047857;
+
+  --color-warning-50: #fffbeb;
+  --color-warning-100: #fef3c7;
+  --color-warning-200: #fde68a;
+  --color-warning-500: #f59e0b;
+  --color-warning-600: #d97706;
+  --color-warning-700: #b45309;
+
+  --color-danger-50: #fef2f2;
+  --color-danger-100: #fee2e2;
+  --color-danger-200: #fecaca;
+  --color-danger-500: #ef4444;
+  --color-danger-600: #dc2626;
+  --color-danger-700: #b91c1c;
+
+  --color-info-50: #eff6ff;
+  --color-info-100: #dbeafe;
+  --color-info-200: #bfdbfe;
+  --color-info-500: #3b82f6;
+  --color-info-600: #2563eb;
+  --color-info-700: #1d4ed8;
+
+  /* ---------- 字体栈（中文优先 PingFang / 微软雅黑，兜底 system-ui） ---------- */
+  --font-sans:
+    'Inter', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', system-ui,
+    -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-display:
+    'Inter', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', system-ui,
+    sans-serif;
+  --font-mono:
+    'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, ui-monospace, monospace;
+
+  /* ---------- 圆角 ---------- */
+  --radius-xs: 0.25rem;
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 0.875rem;
+  --radius-2xl: 1.125rem;
+  --radius-3xl: 1.5rem;
+
+  /* ---------- 阴影 ---------- */
+  --shadow-xs: 0 1px 2px 0 rgb(12 10 9 / 0.04);
+  --shadow-sm: 0 1px 3px 0 rgb(12 10 9 / 0.06), 0 1px 2px -1px rgb(12 10 9 / 0.06);
+  --shadow-card: 0 1px 2px 0 rgb(12 10 9 / 0.04), 0 8px 24px -12px rgb(12 10 9 / 0.14);
+  --shadow-popover: 0 4px 6px -2px rgb(12 10 9 / 0.06), 0 16px 32px -12px rgb(12 10 9 / 0.18);
+  --shadow-modal: 0 8px 16px -4px rgb(12 10 9 / 0.1), 0 28px 60px -16px rgb(12 10 9 / 0.28);
+  --shadow-focus: 0 0 0 3px rgb(255 90 31 / 0.25);
+  --shadow-brand: 0 8px 20px -8px rgb(255 90 31 / 0.5);
+
+  /* ---------- 布局尺寸 ---------- */
+  --container-shop: 75rem; /* 1200px，前台内容区最大宽 */
+  --container-admin: 90rem; /* 1440px，后台内容区最大宽 */
+
+  /* ---------- 动效 ---------- */
+  --animate-fade-in: fade-in 150ms ease-out both;
+  --animate-scale-in: scale-in 180ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  --animate-slide-in-right: slide-in-right 240ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  --animate-slide-in-bottom: slide-in-bottom 180ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  --animate-toast-in: toast-in 200ms cubic-bezier(0.16, 1, 0.3, 1) both;
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes scale-in {
+    from {
+      opacity: 0;
+      transform: scale(0.96);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  @keyframes slide-in-right {
+    from {
+      transform: translateX(100%);
+    }
+    to {
+      transform: translateX(0);
+    }
+  }
+
+  @keyframes slide-in-bottom {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes toast-in {
+    from {
+      opacity: 0;
+      transform: translateY(-8px) scale(0.98);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+}

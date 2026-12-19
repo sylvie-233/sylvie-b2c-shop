@@ -1,0 +1,37 @@
+{
+  "name": "@sylvie/web",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev -p 3000",
+    "build": "next build",
+    "start": "next start -p 3000",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@sylvie/api-client": "workspace:*",
+    "@sylvie/shared": "workspace:*",
+    "@sylvie/ui": "workspace:*",
+    "@tanstack/react-query": "^5.64.0",
+    "decimal.js": "^10.4.3",
+    "next": "^15.1.0",
+    "openapi-fetch": "^0.13.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "react-hook-form": "^7.54.0",
+    "zod": "^3.24.0",
+    "zustand": "^5.0.0"
+  },
+  "devDependencies": {
+    "@sylvie/config-eslint": "workspace:*",
+    "@sylvie/config-tailwind": "workspace:*",
+    "@sylvie/config-tsconfig": "workspace:*",
+    "@tailwindcss/postcss": "^4.1.0",
+    "@types/node": "^22.10.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "tailwindcss": "^4.1.0",
+    "typescript": "^5.7.0"
+  }
+}

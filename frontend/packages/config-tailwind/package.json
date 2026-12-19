@@ -1,0 +1,13 @@
+{
+  "name": "@sylvie/config-tailwind",
+  "version": "0.1.0",
+  "private": true,
+  "files": [
+    "theme.css"
+  ],
+  "exports": {
+    ".": "./theme.css",
+    "./theme.css": "./theme.css",
+    "./package.json": "./package.json"
+  }
+}
