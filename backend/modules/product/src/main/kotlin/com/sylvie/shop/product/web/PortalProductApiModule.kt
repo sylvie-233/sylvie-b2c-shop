@@ -7,6 +7,7 @@ import com.sylvie.shop.platform.web.portalGet
 import com.sylvie.shop.platform.web.portalPost
 import com.sylvie.shop.platform.web.publicGet
 import com.sylvie.shop.product.application.AnswerCreateRequest
+import com.sylvie.shop.product.application.CatalogAdminService
 import com.sylvie.shop.product.application.ProductQueryService
 import com.sylvie.shop.product.application.QuestionCreateRequest
 import com.sylvie.shop.product.application.ReviewAppendRequest
@@ -18,12 +19,19 @@ class PortalProductApiModule(
     private val queryService: ProductQueryService,
     private val reviewService: ReviewService,
     private val searchService: SearchService,
+    private val catalogService: CatalogAdminService,
 ) : ApiModule {
     override val basePath: String = "/api/portal"
 
     override fun Route.register() {
         publicGet("/categories/tree") {
             queryService.publicCategoryTree()
+        }
+        publicGet("/brands") {
+            catalogService.publicBrands()
+        }
+        publicGet("/categories/{id}/attributes") {
+            catalogService.publicFilterAttributes(longParam("id"))
         }
         publicGet("/products") {
             queryService.listProducts(

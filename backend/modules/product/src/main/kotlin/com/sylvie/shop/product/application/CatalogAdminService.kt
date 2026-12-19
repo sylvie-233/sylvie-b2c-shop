@@ -282,6 +282,22 @@ class CatalogAdminService {
         createdAt = TimeUtils.formatIso(row[PmsBrandTable.createdAt]) ?: "",
     )
 
+    // ==================== 前台公开查询 ====================
+
+    /** 前台品牌筛选选项：仅启用且未删除品牌，按 sort,id 排序。 */
+    suspend fun publicBrands(): List<BrandDto> = dbQuery {
+        PmsBrandTable.selectAll()
+            .where { (PmsBrandTable.status eq 0.toShort()) and PmsBrandTable.notDeleted() }
+            .orderBy(PmsBrandTable.sort to SortOrder.ASC, PmsBrandTable.id to SortOrder.ASC)
+            .map { toBrandDto(it) }
+    }
+
+    /** 前台类目筛选属性：仅启用且用于筛选的属性及其可选值。 */
+    suspend fun publicFilterAttributes(categoryId: Long): List<CategoryAttributeDto> {
+        if (categoryId <= 0) paramError("categoryId 不合法", "categoryId")
+        return listAttributes(categoryId).filter { it.status == 0 && it.isFilter }
+    }
+
     // ==================== 属性 ====================
 
     suspend fun listAttributes(categoryId: Long): List<CategoryAttributeDto> = dbQuery {

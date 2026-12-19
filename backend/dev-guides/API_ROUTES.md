@@ -72,6 +72,8 @@
 
 ### 前台 `/api/portal`
 - `GET /categories/tree`（public）：is_show=1 且未删除，按 sort,id 组成 3 级 `CategoryNodeDto {id, name, parentId, level, iconUrl, children}`。
+- `GET /brands`（public）：启用品牌列表 `BrandDto {id, name, logoUrl, description, sort, status, createdAt}`，按 sort,id 升序（前台筛选）。
+- `GET /categories/{id}/attributes`（public）：指定类目启用且 `isFilter=true` 的属性及可选值 `CategoryAttributeDto[]`（前台列表筛选）。
 - `GET /products`（public）query：`keyword`、`categoryId`（含所有后代类目）、`brandId`、`minPrice`、`maxPrice`、`sort`（default|sales|priceAsc|priceDesc|newest）、`attrs`（格式 `attributeId:value,attributeId:value`，同属性多值 OR、不同属性 AND）、`page`、`size` → `PageResult<ProductCardDto>`：
   `ProductCardDto {id, name, subtitle, mainImage, priceMin, priceMax, marketPrice, salesCount, stockTotal, tags: List<String>, soldOut: Boolean, isNew, isHot}`。
   - 仅 status=1 且未删除；keyword 模糊匹配商品名/副标题/品牌名/类目名；价格过滤 `price_min >= minPrice` / `price_max <= maxPrice`（若两者都填按区间重叠：`price_max >= min AND price_min <= max`）；attrs 过滤按 `pms_product_attribute`。

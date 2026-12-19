@@ -61,6 +61,6 @@ val productKoinModule = module {
     single { HotKeywordJob(getOrNull<CacheClient>()) }
     single<ScheduledJob>(named("product-scheduledjob-1")) { get<HotKeywordJob>() }
 
-    single<ApiModule>(named("product-apimodule-2")) { PortalProductApiModule(get(), get(), get()) }
+    single<ApiModule>(named("product-apimodule-2")) { PortalProductApiModule(get(), get(), get(), get()) }
     single<ApiModule>(named("product-apimodule-3")) { AdminProductApiModule(get(), get(), get()) }
 }
