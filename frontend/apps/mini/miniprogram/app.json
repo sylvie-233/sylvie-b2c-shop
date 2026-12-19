@@ -16,6 +16,20 @@
         "pages/reviews/index",
         "pages/questions/index"
       ]
+    },
+    {
+      "root": "pkg-order",
+      "name": "order",
+      "pages": [
+        "pages/checkout/index",
+        "pages/pay/index",
+        "pages/order-list/index",
+        "pages/order-detail/index",
+        "pages/after-sale-list/index",
+        "pages/after-sale-detail/index",
+        "pages/after-sale-apply/index",
+        "pages/review-create/index"
+      ]
     }
   ],
   "preloadRule": {
@@ -29,6 +43,12 @@
       "network": "all",
       "packages": [
         "product"
+      ]
+    },
+    "pages/cart/index": {
+      "network": "all",
+      "packages": [
+        "order"
       ]
     }
   },

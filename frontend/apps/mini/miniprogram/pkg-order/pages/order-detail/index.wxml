@@ -1,0 +1,541 @@
+<view class="page order-detail-page">
+  <!-- 未登录 -->
+  <view wx:if="{{needLogin}}" class="container detail-state">
+    <view class="card">
+      <s-empty icon="user" title="请先登录" actionText="去登录" bind:action="onGoLogin" />
+    </view>
+  </view>
+
+  <!-- 骨架 -->
+  <view wx:elif="{{loading}}" class="container detail-skeleton">
+    <view class="skeleton detail-skeleton__status" />
+    <view class="skeleton detail-skeleton__card" />
+    <view class="skeleton detail-skeleton__card detail-skeleton__card--tall" />
+    <view class="skeleton detail-skeleton__card" />
+  </view>
+
+  <!-- 不存在 -->
+  <view wx:elif="{{notFound}}" class="container detail-state">
+    <view class="card">
+      <s-empty icon="receipt" title="订单不存在或无权查看" actionText="返回我的订单" bind:action="onGoOrders" />
+      <view class="detail-state__extra">
+        <button class="btn btn--outline btn--sm" hover-class="btn-hover" bindtap="onGoHome">返回首页</button>
+      </view>
+    </view>
+  </view>
+
+  <!-- 失败 -->
+  <view wx:elif="{{error}}" class="container detail-state">
+    <view class="card">
+      <s-empty
+        icon="alert-circle"
+        title="订单详情加载失败"
+        description="{{error}}"
+        actionText="重新加载"
+        bind:action="onRetry"
+      />
+    </view>
+  </view>
+
+  <!-- 内容 -->
+  <block wx:elif="{{order && view}}">
+    <view class="container detail-body">
+      <!-- 状态头 -->
+      <view class="status-head status-head--{{view.statusTone}}">
+        <view class="status-head__top">
+          <view class="status-head__icon">
+            <s-icon name="{{view.statusIcon}}" size="48" tone="dark" />
+          </view>
+          <view class="status-head__info">
+            <view class="status-head__title-row">
+              <text class="status-head__title">{{view.statusLabel}}</text>
+              <text wx:if="{{view.payStatus === 2}}" class="tag tag--danger">已全额退款</text>
+              <text wx:elif="{{view.payStatus === 3}}" class="tag tag--warning">部分退款</text>
+            </view>
+            <view class="status-head__no-row" bindtap="onCopyOrderNo">
+              <text class="status-head__no">订单号 {{view.orderNo}}</text>
+              <s-icon name="copy" size="24" tone="muted" />
+            </view>
+          </view>
+          <view class="status-head__service" hover-class="status-head__service--hover" bindtap="onServiceTap">
+            <s-icon name="headset" size="30" tone="dark" />
+            <text>客服</text>
+          </view>
+        </view>
+
+        <view class="status-head__meta">
+          <text>下单时间：{{view.createdAtText}}</text>
+          <text wx:if="{{view.paidAtText}}">支付时间：{{view.paidAtText}}</text>
+        </view>
+
+        <view wx:if="{{view.orderStatus === 0}}" class="status-head__pay">
+          <view class="status-head__pay-amount">
+            <text class="status-head__pay-label">应付金额</text>
+            <s-price value="{{view.payAmount}}" size="lg" />
+          </view>
+          <text wx:if="{{countdownText}}" class="status-head__countdown">剩余 {{countdownText}}</text>
+        </view>
+
+        <view wx:if="{{view.orderStatus === 4 && view.cancelReason}}" class="status-head__cancel">
+          取消原因：{{view.cancelReason}}
+        </view>
+      </view>
+
+      <!-- 收货人 -->
+      <view wx:if="{{view.hasReceiver}}" class="card detail-card">
+        <view class="receiver">
+          <view class="receiver__icon">
+            <s-icon name="map-pin" size="36" tone="brand" />
+          </view>
+          <view class="receiver__body">
+            <view class="receiver__person">
+              <text class="receiver__name">{{view.receiverName}}</text>
+              <text class="receiver__phone">{{view.receiverPhone}}</text>
+            </view>
+            <text class="receiver__address">{{view.receiverFullAddress}}</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- 物流 -->
+      <view wx:if="{{view.deliveries.length || view.orderStatus === 1}}" class="card detail-card">
+        <view class="detail-card__head">
+          <text class="detail-card__title">物流信息</text>
+          <view wx:if="{{view.deliveries.length}}" class="section-more" bindtap="onLogisticsTap">
+            <text>查看物流</text>
+            <s-icon name="chevron-right" size="24" tone="muted" />
+          </view>
+        </view>
+        <block wx:if="{{view.deliveries.length}}">
+          <view wx:for="{{view.deliveries}}" wx:key="id" class="delivery-row">
+            <view class="delivery-row__main">
+              <text class="delivery-row__company">{{item.companyName}}</text>
+              <text class="delivery-row__no">{{item.trackingNo || '—'}}</text>
+              <text wx:if="{{item.deliveredAtText}}" class="delivery-row__time">发货时间：{{item.deliveredAtText}}</text>
+            </view>
+            <view
+              wx:if="{{item.trackingNo}}"
+              class="delivery-row__copy"
+              data-no="{{item.trackingNo}}"
+              bindtap="onCopyTracking"
+            >
+              <s-icon name="copy" size="26" tone="muted" />
+              <text>复制</text>
+            </view>
+          </view>
+        </block>
+        <view wx:else class="delivery-pending">
+          <s-icon name="package" size="36" tone="muted" />
+          <text>等待发货</text>
+        </view>
+      </view>
+
+      <!-- 售后记录 -->
+      <view wx:if="{{view.afterSales.length}}" class="card detail-card">
+        <view class="detail-card__head">
+          <text class="detail-card__title">售后记录</text>
+        </view>
+        <view class="aftersale-list">
+          <view
+            wx:for="{{view.afterSales}}"
+            wx:key="afterSaleNo"
+            class="aftersale-row"
+            hover-class="aftersale-row--hover"
+            data-no="{{item.afterSaleNo}}"
+            bindtap="onViewAfterSale"
+          >
+            <view class="aftersale-row__body">
+              <view class="aftersale-row__tags">
+                <text class="tag tag--{{item.typeTone}}">{{item.typeLabel}}</text>
+                <text class="tag tag--{{item.statusTone}}">{{item.statusLabel}}</text>
+              </view>
+              <text class="aftersale-row__name line-clamp-1">{{item.productName}}</text>
+              <text class="aftersale-row__meta">
+                {{item.createdAtText}} · 数量 {{item.quantity}} · 申请退款 {{item.applyAmountText}}
+              </text>
+            </view>
+            <s-icon name="chevron-right" size="28" tone="muted" />
+          </view>
+        </view>
+      </view>
+
+      <!-- 商品信息 -->
+      <view class="card detail-card">
+        <view class="detail-card__head">
+          <text class="detail-card__title">商品信息</text>
+          <text class="detail-card__sub">共 {{view.totalQuantity}} 件</text>
+        </view>
+        <view class="order-items">
+          <view wx:for="{{view.items}}" wx:key="id" class="order-item">
+            <view class="order-item__row">
+              <view
+                class="order-item__media"
+                data-product-id="{{item.productId}}"
+                bindtap="onProductTap"
+              >
+                <image wx:if="{{item.image}}" class="order-item__img" src="{{item.image}}" mode="aspectFill" />
+                <view wx:else class="order-item__placeholder">
+                  <s-icon name="image" size="36" tone="muted" />
+                </view>
+              </view>
+              <view class="order-item__body">
+                <text
+                  class="order-item__name line-clamp-2"
+                  data-product-id="{{item.productId}}"
+                  bindtap="onProductTap"
+                >{{item.productName}}</text>
+                <text wx:if="{{item.specText}}" class="order-item__spec ellipsis">{{item.specText}}</text>
+                <view class="order-item__price-row">
+                  <s-price value="{{item.price}}" size="sm" tone="ink" />
+                  <text class="order-item__qty">×{{item.quantity}}</text>
+                </view>
+                <text class="order-item__paid">实付 {{item.payAmountText}}</text>
+              </view>
+            </view>
+
+            <view
+              wx:if="{{item.reviewed || item.refundedQty > 0 || item.activeAfterSale || item.canAfterSale || item.canReview}}"
+              class="order-item__footer"
+            >
+              <view class="order-item__tags">
+                <text wx:if="{{item.activeAfterSale}}" class="tag tag--warning">售后中</text>
+                <text wx:if="{{item.reviewed}}" class="tag tag--neutral">已评价</text>
+                <text wx:if="{{item.refundedQty > 0}}" class="tag tag--danger">
+                  已退 {{item.refundedQty}} 件{{item.refundedAmountText ? ' · ' + item.refundedAmountText : ''}}
+                </text>
+              </view>
+              <view class="order-item__actions">
+                <button
+                  wx:if="{{item.activeAfterSale}}"
+                  class="btn btn--outline btn--xs"
+                  hover-class="btn-hover"
+                  catchtap="onGoAfterSaleList"
+                >
+                  查看售后
+                </button>
+                <button
+                  wx:if="{{item.canAfterSale}}"
+                  class="btn btn--outline btn--xs"
+                  hover-class="btn-hover"
+                  data-item-id="{{item.id}}"
+                  catchtap="onApplyAfterSale"
+                >
+                  申请售后
+                </button>
+                <button
+                  wx:if="{{item.canReview}}"
+                  class="btn btn--outline btn--xs"
+                  hover-class="btn-hover"
+                  data-item-id="{{item.id}}"
+                  catchtap="onCreateReview"
+                >
+                  评价商品
+                </button>
+              </view>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <!-- 金额明细 -->
+      <view class="card detail-card">
+        <view class="detail-card__head">
+          <text class="detail-card__title">金额明细</text>
+        </view>
+        <view class="amount-list">
+          <view class="amount-row">
+            <text class="amount-row__label">商品金额</text>
+            <text class="amount-row__value">{{view.goodsAmountText}}</text>
+          </view>
+          <view class="amount-row">
+            <text class="amount-row__label">运费</text>
+            <text class="amount-row__value">{{view.freightAmountText}}</text>
+          </view>
+          <view class="amount-row">
+            <text class="amount-row__label">优惠券</text>
+            <text class="amount-row__value text-brand">-{{view.couponAmountText}}</text>
+          </view>
+          <view class="amount-row">
+            <text class="amount-row__label">积分抵扣</text>
+            <text class="amount-row__value text-brand">-{{view.pointAmountText}}</text>
+          </view>
+          <view wx:if="{{view.extraDiscountText}}" class="amount-row">
+            <text class="amount-row__label">活动优惠</text>
+            <text class="amount-row__value text-brand">-{{view.extraDiscountText}}</text>
+          </view>
+          <view wx:if="{{view.refundedAmountText}}" class="amount-row">
+            <text class="amount-row__label">已退款</text>
+            <text class="amount-row__value text-danger">-{{view.refundedAmountText}}</text>
+          </view>
+          <view class="amount-row amount-row--total">
+            <text class="amount-row__label amount-row__label--total">实付金额</text>
+            <s-price value="{{view.payAmount}}" size="lg" />
+          </view>
+        </view>
+      </view>
+
+      <!-- 订单信息 -->
+      <view class="card detail-card">
+        <view class="detail-card__head">
+          <text class="detail-card__title">订单信息</text>
+        </view>
+        <view class="info-list">
+          <view class="info-row">
+            <text class="info-row__label">订单编号</text>
+            <view class="info-row__value info-row__value--copy" bindtap="onCopyOrderNo">
+              <text class="info-row__mono">{{view.orderNo}}</text>
+              <s-icon name="copy" size="24" tone="muted" />
+            </view>
+          </view>
+          <view class="info-row">
+            <text class="info-row__label">下单时间</text>
+            <text class="info-row__value">{{view.createdAtText}}</text>
+          </view>
+          <view wx:if="{{view.paidAtText}}" class="info-row">
+            <text class="info-row__label">支付时间</text>
+            <text class="info-row__value">{{view.paidAtText}}</text>
+          </view>
+          <view wx:if="{{view.payMethod > 0}}" class="info-row">
+            <text class="info-row__label">支付方式</text>
+            <text class="info-row__value">{{view.payMethodLabel}}</text>
+          </view>
+          <view wx:if="{{view.deliveredAtText}}" class="info-row">
+            <text class="info-row__label">发货时间</text>
+            <text class="info-row__value">{{view.deliveredAtText}}</text>
+          </view>
+          <view wx:if="{{view.receivedAtText}}" class="info-row">
+            <text class="info-row__label">收货时间</text>
+            <text class="info-row__value">{{view.receivedAtText}}</text>
+          </view>
+          <view wx:if="{{view.finishedAtText}}" class="info-row">
+            <text class="info-row__label">完成时间</text>
+            <text class="info-row__value">{{view.finishedAtText}}</text>
+          </view>
+          <view wx:if="{{view.cancelledAtText}}" class="info-row">
+            <text class="info-row__label">取消时间</text>
+            <text class="info-row__value">{{view.cancelledAtText}}</text>
+          </view>
+          <view wx:if="{{view.buyerRemark}}" class="info-row">
+            <text class="info-row__label">买家备注</text>
+            <text class="info-row__value">{{view.buyerRemark}}</text>
+          </view>
+        </view>
+
+        <view wx:if="{{view.hasInvoice && view.invoice}}" class="invoice-block">
+          <view class="invoice-block__head">
+            <text class="invoice-block__title">发票信息</text>
+            <text class="tag tag--{{view.invoice.statusTone}}">{{view.invoice.statusLabel}}</text>
+          </view>
+          <view class="invoice-block__rows">
+            <view class="info-row">
+              <text class="info-row__label">发票类型</text>
+              <text class="info-row__value">{{view.invoice.typeLabel}}</text>
+            </view>
+            <view class="info-row">
+              <text class="info-row__label">发票抬头</text>
+              <text class="info-row__value">{{view.invoice.title}}</text>
+            </view>
+            <view class="info-row">
+              <text class="info-row__label">开票金额</text>
+              <text class="info-row__value">{{view.invoice.amountText}}</text>
+            </view>
+            <view wx:if="{{view.invoice.email}}" class="info-row">
+              <text class="info-row__label">接收邮箱</text>
+              <text class="info-row__value">{{view.invoice.email}}</text>
+            </view>
+            <view wx:if="{{view.invoice.invoicedAtText}}" class="info-row">
+              <text class="info-row__label">开票时间</text>
+              <text class="info-row__value">{{view.invoice.invoicedAtText}}</text>
+            </view>
+          </view>
+        </view>
+
+        <view wx:elif="{{view.canApplyInvoice}}" class="invoice-apply">
+          <view class="invoice-apply__text">
+            <s-icon name="receipt" size="32" tone="brand" />
+            <text>发票</text>
+          </view>
+          <button class="btn btn--outline btn--xs" hover-class="btn-hover" bindtap="onInvoiceOpen">
+            申请发票
+          </button>
+        </view>
+      </view>
+
+      <!-- 订单进度 -->
+      <view wx:if="{{view.logs.length}}" class="card detail-card">
+        <view class="detail-card__head">
+          <text class="detail-card__title">订单进度</text>
+        </view>
+        <view class="log-list">
+          <view wx:for="{{view.logs}}" wx:key="key" class="log-item {{index === 0 ? 'log-item--latest' : ''}}">
+            <view class="log-item__axis">
+              <view class="log-item__dot" />
+              <view wx:if="{{index < view.logs.length - 1}}" class="log-item__line" />
+            </view>
+            <view class="log-item__content">
+              <text class="log-item__title">{{item.title}}</text>
+              <text wx:if="{{item.reason}}" class="log-item__reason">{{item.reason}}</text>
+              <text class="log-item__meta">{{item.timeText}}{{item.operator ? ' · ' + item.operator : ''}}</text>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <view wx:if="{{bottomBarVisible}}" class="bottom-spacer--safe" />
+      <view wx:else class="bottom-spacer" />
+    </view>
+
+    <!-- 底部操作栏 -->
+    <view wx:if="{{bottomBarVisible}}" class="detail-bar">
+      <block wx:if="{{view.orderStatus === 0}}">
+        <button class="btn btn--outline detail-bar__btn" hover-class="btn-hover" disabled="{{pendingKey !== ''}}" bindtap="onCancelTap">
+          取消订单
+        </button>
+        <button class="btn btn--primary detail-bar__btn" hover-class="btn-hover" bindtap="onPayTap">
+          去支付
+        </button>
+      </block>
+
+      <block wx:elif="{{view.orderStatus === 2}}">
+        <button
+          wx:if="{{view.deliveries.length}}"
+          class="btn btn--outline detail-bar__btn"
+          hover-class="btn-hover"
+          bindtap="onLogisticsTap"
+        >
+          查看物流
+        </button>
+        <button
+          wx:if="{{view.extendCount === 0}}"
+          class="btn btn--outline detail-bar__btn"
+          hover-class="btn-hover"
+          disabled="{{pendingKey !== ''}}"
+          bindtap="onExtendTap"
+        >
+          延长收货
+        </button>
+        <button
+          class="btn btn--primary detail-bar__btn"
+          hover-class="btn-hover"
+          disabled="{{pendingKey !== ''}}"
+          bindtap="onConfirmTap"
+        >
+          确认收货
+        </button>
+      </block>
+
+      <block wx:elif="{{view.orderStatus === 3 || view.orderStatus === 4}}">
+        <button
+          wx:if="{{view.items.length}}"
+          class="btn btn--primary detail-bar__btn"
+          hover-class="btn-hover"
+          disabled="{{pendingKey !== ''}}"
+          bindtap="onRebuyTap"
+        >
+          再次购买
+        </button>
+      </block>
+
+      <block wx:elif="{{view.orderStatus === 5}}">
+        <button
+          wx:if="{{view.deliveries.length}}"
+          class="btn btn--outline detail-bar__btn"
+          hover-class="btn-hover"
+          bindtap="onLogisticsTap"
+        >
+          查看物流
+        </button>
+        <button class="btn btn--primary detail-bar__btn" hover-class="btn-hover" bindtap="onGoAfterSaleList">
+          查看售后
+        </button>
+      </block>
+    </view>
+
+    <logistics-popup
+      visible="{{logisticsVisible}}"
+      order-no="{{orderNo}}"
+      bind:close="onLogisticsClose"
+    />
+
+    <!-- 申请发票弹层 -->
+    <view wx:if="{{invoiceVisible}}" class="sheet-root">
+      <view class="mask" bindtap="onInvoiceClose" />
+      <view class="sheet" catchtap="noop">
+        <view class="sheet__header">
+          <text class="sheet__title">申请发票</text>
+          <view class="sheet-close" bindtap="onInvoiceClose">
+            <s-icon name="close" size="36" tone="muted" />
+          </view>
+        </view>
+        <scroll-view class="sheet__body" scroll-y enhanced show-scrollbar="{{false}}">
+          <view class="invoice-amount">
+            <text class="text-muted">开票金额</text>
+            <text class="invoice-amount__value">{{view.payAmountText}}</text>
+          </view>
+          <view class="invoice-types">
+            <view
+              class="invoice-type {{invoiceType === 1 ? 'invoice-type--active' : ''}}"
+              data-type="1"
+              bindtap="onInvoiceTypeTap"
+            >
+              个人
+            </view>
+            <view
+              class="invoice-type {{invoiceType === 2 ? 'invoice-type--active' : ''}}"
+              data-type="2"
+              bindtap="onInvoiceTypeTap"
+            >
+              企业
+            </view>
+          </view>
+          <view class="field">
+            <text class="field__label">发票抬头 <text class="field__required">*</text></text>
+            <input
+              class="input"
+              value="{{invoiceTitle}}"
+              maxlength="128"
+              placeholder="{{invoiceType === 2 ? '请输入企业名称' : '请输入个人姓名'}}"
+              placeholder-class="input-placeholder"
+              bindinput="onInvoiceTitleInput"
+            />
+          </view>
+          <view wx:if="{{invoiceType === 2}}" class="field">
+            <text class="field__label">税号 <text class="field__required">*</text></text>
+            <input
+              class="input"
+              value="{{invoiceTaxNo}}"
+              maxlength="32"
+              placeholder="请输入纳税人识别号"
+              placeholder-class="input-placeholder"
+              bindinput="onInvoiceTaxInput"
+            />
+          </view>
+          <view class="field">
+            <text class="field__label">接收邮箱 <text class="field__required">*</text></text>
+            <input
+              class="input"
+              value="{{invoiceEmail}}"
+              maxlength="128"
+              placeholder="用于接收电子发票"
+              placeholder-class="input-placeholder"
+              bindinput="onInvoiceEmailInput"
+            />
+          </view>
+        </scroll-view>
+        <view class="sheet__footer invoice-footer">
+          <button class="btn btn--outline invoice-footer__btn" hover-class="btn-hover" disabled="{{invoiceSubmitting}}" bindtap="onInvoiceClose">
+            取消
+          </button>
+          <button
+            class="btn btn--primary invoice-footer__btn invoice-footer__btn--main {{invoiceSubmitting ? 'btn--disabled' : ''}}"
+            hover-class="{{invoiceSubmitting ? '' : 'btn-hover'}}"
+            disabled="{{invoiceSubmitting}}"
+            bindtap="onInvoiceSubmit"
+          >
+            {{invoiceSubmitting ? '提交中' : '提交申请'}}
+          </button>
+        </view>
+      </view>
+    </view>
+  </block>
+</view>

@@ -1,0 +1,306 @@
+<view class="page order-list-page">
+  <!-- 状态 Tab -->
+  <view wx:if="{{!needLogin}}" class="order-tabs">
+    <scroll-view class="order-tabs__scroll" scroll-x enhanced show-scrollbar="{{false}}">
+      <view class="order-tabs__row">
+        <view
+          wx:for="{{tabs}}"
+          wx:key="key"
+          class="order-tab {{activeKey === item.key ? 'order-tab--active' : ''}}"
+          data-key="{{item.key}}"
+          bindtap="onTabTap"
+        >
+          <text>{{item.label}}</text>
+          <text wx:if="{{item.key !== 'all' && item.count > 0}}" class="order-tab__badge">
+            {{item.count > 99 ? '99+' : item.count}}
+          </text>
+        </view>
+      </view>
+    </scroll-view>
+  </view>
+
+  <!-- 未登录 -->
+  <view wx:if="{{needLogin}}" class="container order-state">
+    <view class="card">
+      <s-empty icon="user" title="请先登录" actionText="去登录" bind:action="onGoLogin" />
+    </view>
+  </view>
+
+  <!-- 骨架 -->
+  <view wx:elif="{{loading}}" class="container order-skeleton">
+    <view wx:for="{{[1,2,3]}}" wx:key="*this" class="card order-skeleton__card">
+      <view class="order-skeleton__head">
+        <view class="skeleton order-skeleton__line order-skeleton__line--short" />
+        <view class="skeleton order-skeleton__tag" />
+      </view>
+      <view class="order-skeleton__item">
+        <view class="skeleton order-skeleton__img" />
+        <view class="order-skeleton__body">
+          <view class="skeleton order-skeleton__line" />
+          <view class="skeleton order-skeleton__line order-skeleton__line--mid" />
+        </view>
+      </view>
+      <view class="skeleton order-skeleton__footer" />
+    </view>
+  </view>
+
+  <!-- 失败 -->
+  <view wx:elif="{{error}}" class="container order-state">
+    <view class="card">
+      <s-empty
+        icon="alert-circle"
+        title="订单加载失败"
+        description="{{error}}"
+        actionText="重新加载"
+        bind:action="onRetry"
+      />
+    </view>
+  </view>
+
+  <!-- 空态 -->
+  <view wx:elif="{{!orders.length}}" class="container order-state">
+    <view class="card">
+      <s-empty
+        icon="receipt"
+        title="暂无订单"
+        actionText="{{activeKey === 'all' ? '去逛逛' : '查看全部订单'}}"
+        bind:action="onEmptyAction"
+      />
+    </view>
+  </view>
+
+  <!-- 订单列表 -->
+  <view wx:else class="container order-list">
+    <view
+      wx:for="{{orders}}"
+      wx:key="orderNo"
+      class="card order-card"
+      data-no="{{item.orderNo}}"
+      bindtap="onGoDetail"
+    >
+      <view class="order-card__head">
+        <text class="order-card__no ellipsis">订单号 {{item.orderNo}}</text>
+        <text class="tag tag--{{item.statusTone}}">{{item.statusLabel}}</text>
+      </view>
+      <text class="order-card__time">{{item.createdAtText}}</text>
+
+      <view class="order-card__items">
+        <view
+          wx:for="{{item.items}}"
+          wx:for-item="goods"
+          wx:key="key"
+          class="order-goods"
+        >
+          <view class="order-goods__media">
+            <image wx:if="{{goods.image}}" class="order-goods__img" src="{{goods.image}}" mode="aspectFill" lazy-load />
+            <view wx:else class="order-goods__placeholder">
+              <s-icon name="image" size="36" tone="muted" />
+            </view>
+          </view>
+          <view class="order-goods__body">
+            <text class="order-goods__name line-clamp-2">{{goods.productName}}</text>
+            <text wx:if="{{goods.specText}}" class="order-goods__spec ellipsis">{{goods.specText}}</text>
+            <view class="order-goods__price-row">
+              <s-price value="{{goods.price}}" size="sm" tone="ink" />
+              <text class="order-goods__qty">×{{goods.quantity}}</text>
+            </view>
+          </view>
+        </view>
+        <view wx:if="{{item.moreItemCount > 0}}" class="order-card__more">
+          另有 {{item.moreItemCount}} 种商品，共 {{item.totalQuantity}} 件
+        </view>
+      </view>
+
+      <view wx:if="{{item.cancelReason}}" class="order-card__cancel">取消原因：{{item.cancelReason}}</view>
+
+      <view class="order-card__total">
+        <text class="order-card__count">共 {{item.totalQuantity}} 件</text>
+        <view class="order-card__amount">
+          <text class="order-card__amount-label">实付</text>
+          <s-price value="{{item.payAmount}}" size="md" />
+        </view>
+      </view>
+
+      <view class="order-actions">
+        <block wx:if="{{item.orderStatus === 0}}">
+          <button
+            wx:if="{{item.actions.canCancel}}"
+            class="btn btn--outline btn--sm"
+            hover-class="btn-hover"
+            disabled="{{pendingKey !== ''}}"
+            data-no="{{item.orderNo}}"
+            catchtap="onCancelTap"
+          >
+            取消订单
+          </button>
+          <button
+            class="btn btn--primary btn--sm"
+            hover-class="btn-hover"
+            disabled="{{pendingKey !== ''}}"
+            data-no="{{item.orderNo}}"
+            catchtap="onPayTap"
+          >
+            去支付
+          </button>
+        </block>
+
+        <block wx:elif="{{item.orderStatus === 1}}">
+          <button
+            wx:if="{{item.actions.canAfterSale}}"
+            class="btn btn--outline btn--sm"
+            hover-class="btn-hover"
+            data-no="{{item.orderNo}}"
+            catchtap="onGoDetail"
+          >
+            申请售后
+          </button>
+          <button
+            class="btn {{item.actions.canAfterSale ? 'btn--outline' : 'btn--primary'}} btn--sm"
+            hover-class="btn-hover"
+            data-no="{{item.orderNo}}"
+            catchtap="onGoDetail"
+          >
+            查看详情
+          </button>
+        </block>
+
+        <block wx:elif="{{item.orderStatus === 2}}">
+          <button
+            class="btn btn--outline btn--sm"
+            hover-class="btn-hover"
+            data-no="{{item.orderNo}}"
+            catchtap="onLogisticsTap"
+          >
+            查看物流
+          </button>
+          <button
+            wx:if="{{item.actions.canExtend}}"
+            class="btn btn--outline btn--sm"
+            hover-class="btn-hover"
+            disabled="{{pendingKey !== ''}}"
+            data-no="{{item.orderNo}}"
+            catchtap="onExtendTap"
+          >
+            延长收货
+          </button>
+          <button
+            wx:if="{{item.actions.canAfterSale}}"
+            class="btn btn--outline btn--sm"
+            hover-class="btn-hover"
+            data-no="{{item.orderNo}}"
+            catchtap="onGoDetail"
+          >
+            申请售后
+          </button>
+          <button
+            class="btn btn--primary btn--sm"
+            hover-class="btn-hover"
+            disabled="{{pendingKey !== ''}}"
+            data-no="{{item.orderNo}}"
+            catchtap="onConfirmTap"
+          >
+            确认收货
+          </button>
+        </block>
+
+        <block wx:elif="{{item.orderStatus === 3}}">
+          <button
+            class="btn btn--outline btn--sm"
+            hover-class="btn-hover"
+            data-no="{{item.orderNo}}"
+            catchtap="onLogisticsTap"
+          >
+            查看物流
+          </button>
+          <button
+            wx:if="{{item.actions.canAfterSale}}"
+            class="btn btn--outline btn--sm"
+            hover-class="btn-hover"
+            data-no="{{item.orderNo}}"
+            catchtap="onGoDetail"
+          >
+            申请售后
+          </button>
+          <button
+            class="btn btn--outline btn--sm"
+            hover-class="btn-hover"
+            data-no="{{item.orderNo}}"
+            catchtap="onGoDetail"
+          >
+            评价晒单
+          </button>
+          <button
+            wx:if="{{item.actions.canRebuy}}"
+            class="btn btn--primary btn--sm"
+            hover-class="btn-hover"
+            disabled="{{pendingKey !== ''}}"
+            data-no="{{item.orderNo}}"
+            catchtap="onRebuyTap"
+          >
+            再次购买
+          </button>
+        </block>
+
+        <block wx:elif="{{item.orderStatus === 4}}">
+          <button
+            wx:if="{{item.actions.canRebuy}}"
+            class="btn btn--primary btn--sm"
+            hover-class="btn-hover"
+            disabled="{{pendingKey !== ''}}"
+            data-no="{{item.orderNo}}"
+            catchtap="onRebuyTap"
+          >
+            再次购买
+          </button>
+          <button
+            class="btn btn--outline btn--sm"
+            hover-class="btn-hover"
+            data-no="{{item.orderNo}}"
+            catchtap="onGoDetail"
+          >
+            查看详情
+          </button>
+        </block>
+
+        <block wx:elif="{{item.orderStatus === 5}}">
+          <button
+            class="btn btn--outline btn--sm"
+            hover-class="btn-hover"
+            data-no="{{item.orderNo}}"
+            catchtap="onLogisticsTap"
+          >
+            查看物流
+          </button>
+          <button
+            class="btn btn--outline btn--sm"
+            hover-class="btn-hover"
+            catchtap="onAfterSaleListTap"
+          >
+            查看售后
+          </button>
+          <button
+            class="btn btn--primary btn--sm"
+            hover-class="btn-hover"
+            data-no="{{item.orderNo}}"
+            catchtap="onGoDetail"
+          >
+            查看详情
+          </button>
+        </block>
+      </view>
+    </view>
+
+    <view wx:if="{{loadingMore}}" class="loading-block">
+      <view class="spinner" />
+      <text>加载中</text>
+    </view>
+    <view wx:elif="{{hasMore}}" class="list-footer">上拉加载更多</view>
+    <view wx:else class="list-footer">没有更多了</view>
+  </view>
+
+  <logistics-popup
+    visible="{{logisticsVisible}}"
+    order-no="{{logisticsOrderNo}}"
+    bind:close="onLogisticsClose"
+  />
+</view>

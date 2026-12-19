@@ -1,0 +1,9 @@
+{
+  "navigationBarTitleText": "收银台",
+  "enablePullDownRefresh": false,
+  "usingComponents": {
+    "s-icon": "/components/icon/index",
+    "s-price": "/components/price/index",
+    "s-empty": "/components/empty/index"
+  }
+}

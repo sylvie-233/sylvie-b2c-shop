@@ -1,0 +1,125 @@
+<view class="page review-create-page">
+  <view wx:if="{{needLogin}}" class="container review-state">
+    <view class="card">
+      <s-empty icon="user" title="请先登录" actionText="去登录" bind:action="onGoLogin" />
+    </view>
+  </view>
+
+  <view wx:elif="{{loading}}" class="container review-skeleton">
+    <view class="skeleton review-skeleton__item" />
+    <view class="skeleton review-skeleton__block" />
+    <view class="skeleton review-skeleton__block review-skeleton__block--tall" />
+  </view>
+
+  <view wx:elif="{{error}}" class="container review-state">
+    <view class="card">
+      <s-empty
+        icon="alert-circle"
+        title="订单信息加载失败"
+        description="{{error}}"
+        actionText="重新加载"
+        bind:action="onRetry"
+      />
+      <view class="review-state__extra">
+        <button class="btn btn--outline btn--sm" hover-class="btn-hover" bindtap="onBack">返回订单</button>
+      </view>
+    </view>
+  </view>
+
+  <view wx:elif="{{item && !item.eligible}}" class="container review-state">
+    <view class="card">
+      <s-empty
+        icon="star"
+        title="{{item.reviewed ? '该商品已评价' : '该商品暂不可评价'}}"
+        actionText="返回订单"
+        bind:action="onBack"
+      />
+    </view>
+  </view>
+
+  <block wx:elif="{{item}}">
+    <view class="container review-body">
+      <view class="card review-item">
+        <view class="review-item__media">
+          <image wx:if="{{item.image}}" class="review-item__img" src="{{item.image}}" mode="aspectFill" />
+          <view wx:else class="review-item__placeholder">
+            <s-icon name="image" size="40" tone="muted" />
+          </view>
+        </view>
+        <view class="review-item__info">
+          <text class="review-item__name line-clamp-2">{{item.productName}}</text>
+          <text wx:if="{{item.specText}}" class="review-item__spec ellipsis">{{item.specText}}</text>
+          <text class="review-item__qty">购买数量：{{item.quantity}} 件</text>
+        </view>
+      </view>
+
+      <view class="card review-card">
+        <text class="review-card__title">商品评分</text>
+        <view class="rating-row">
+          <view
+            wx:for="{{stars}}"
+            wx:key="value"
+            class="rating-star"
+            data-rating="{{item.value}}"
+            bindtap="onRatingTap"
+          >
+            <s-icon
+              name="{{item.active ? 'star-fill' : 'star'}}"
+              size="56"
+              tone="{{item.active ? 'brand' : 'muted'}}"
+            />
+          </view>
+          <text class="rating-label">{{ratingLabel}}</text>
+        </view>
+      </view>
+
+      <view class="card review-card">
+        <text class="review-card__title">评价内容</text>
+        <textarea
+          class="textarea review-textarea"
+          value="{{content}}"
+          maxlength="500"
+          placeholder="分享你的使用体验"
+          placeholder-class="input-placeholder"
+          bindinput="onContentInput"
+        />
+        <text class="review-count">{{content.length}}/500</text>
+
+        <text class="review-card__title review-card__title--sub">晒单图片</text>
+        <s-uploader
+          images="{{images}}"
+          max="9"
+          biz-type="review"
+          bind:change="onImagesChange"
+        />
+      </view>
+
+      <view class="card review-card review-anonymous">
+        <view class="review-anonymous__text">
+          <text class="review-card__title review-card__title--inline">匿名评价</text>
+        </view>
+        <view class="switch {{anonymous ? 'switch--on' : ''}}" bindtap="onAnonymousToggle">
+          <view class="switch__thumb" />
+        </view>
+      </view>
+
+      <view wx:if="{{formError}}" class="review-error">
+        <s-icon name="alert-circle" size="30" tone="danger" />
+        <text>{{formError}}</text>
+      </view>
+
+      <view class="bottom-spacer--safe" />
+    </view>
+
+    <view class="review-bar">
+      <button
+        class="btn btn--primary btn--lg btn--block {{submitting ? 'btn--disabled' : ''}}"
+        hover-class="{{submitting ? '' : 'btn-hover'}}"
+        disabled="{{submitting}}"
+        bindtap="onSubmit"
+      >
+        {{submitting ? '提交中' : '提交评价'}}
+      </button>
+    </view>
+  </block>
+</view>

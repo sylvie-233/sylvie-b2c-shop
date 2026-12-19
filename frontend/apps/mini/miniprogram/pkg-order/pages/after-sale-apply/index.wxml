@@ -1,0 +1,166 @@
+<view class="page aftersale-apply-page">
+  <view wx:if="{{needLogin}}" class="container apply-state">
+    <view class="card">
+      <s-empty icon="user" title="请先登录" actionText="去登录" bind:action="onGoLogin" />
+    </view>
+  </view>
+
+  <view wx:elif="{{loading}}" class="container apply-skeleton">
+    <view class="skeleton apply-skeleton__card" />
+    <view class="skeleton apply-skeleton__block" />
+    <view class="skeleton apply-skeleton__block apply-skeleton__block--tall" />
+  </view>
+
+  <view wx:elif="{{error}}" class="container apply-state">
+    <view class="card">
+      <s-empty
+        icon="alert-circle"
+        title="订单信息加载失败"
+        description="{{error}}"
+        actionText="重新加载"
+        bind:action="onRetry"
+      />
+    </view>
+  </view>
+
+  <view wx:elif="{{noEligibility}}" class="container apply-state">
+    <view class="card">
+      <s-empty icon="refresh" title="当前商品不支持申请售后" actionText="返回订单" bind:action="onBack" />
+    </view>
+  </view>
+
+  <block wx:elif="{{item}}">
+    <view class="container apply-body">
+      <!-- 商品信息 -->
+      <view class="card apply-item">
+        <view class="apply-item__media">
+          <image wx:if="{{item.image}}" class="apply-item__img" src="{{item.image}}" mode="aspectFill" />
+          <view wx:else class="apply-item__placeholder">
+            <s-icon name="image" size="40" tone="muted" />
+          </view>
+        </view>
+        <view class="apply-item__info">
+          <text class="apply-item__name line-clamp-2">{{item.productName}}</text>
+          <text wx:if="{{item.specText}}" class="apply-item__spec ellipsis">{{item.specText}}</text>
+          <view class="apply-item__meta">
+            <text>实付 {{item.payAmountText}}</text>
+            <text>共 {{item.quantity}} 件</text>
+          </view>
+          <text class="apply-item__max">最多可退 {{item.maxQty}} 件 · {{item.maxAmountText}}</text>
+        </view>
+      </view>
+
+      <!-- 售后类型 -->
+      <view class="card apply-card">
+        <view class="apply-card__head">
+          <text class="apply-card__title">售后类型</text>
+        </view>
+        <view class="type-options">
+          <view
+            wx:for="{{allowedTypes}}"
+            wx:key="value"
+            class="type-option {{selectedType === item.value ? 'type-option--active' : ''}}"
+            data-type="{{item.value}}"
+            bindtap="onTypeTap"
+          >
+            <text>{{item.label}}</text>
+            <view class="check {{selectedType === item.value ? 'check--checked' : ''}}">
+              <view wx:if="{{selectedType === item.value}}" class="check__mark" />
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <!-- 申请信息 -->
+      <view class="card apply-card">
+        <view class="apply-card__head">
+          <text class="apply-card__title">申请信息</text>
+        </view>
+
+        <view class="apply-field">
+          <text class="apply-field__label">售后原因 <text class="field__required">*</text></text>
+          <picker
+            mode="selector"
+            range="{{reasonLabels}}"
+            value="{{reasonIndex}}"
+            bindchange="onReasonChange"
+          >
+            <view class="picker-row {{selectedReasonLabel ? '' : 'picker-row--placeholder'}}">
+              <text class="ellipsis">{{selectedReasonLabel || '请选择售后原因'}}</text>
+              <s-icon name="chevron-right" size="28" tone="muted" />
+            </view>
+          </picker>
+        </view>
+
+        <view class="apply-field">
+          <view class="apply-field__row">
+            <text class="apply-field__label">申请数量</text>
+            <s-stepper
+              value="{{quantity}}"
+              min="1"
+              max="{{maxQty}}"
+              bind:change="onQuantityChange"
+            />
+          </view>
+        </view>
+
+        <view wx:if="{{amountEditable}}" class="apply-field">
+          <text class="apply-field__label">申请退款金额 <text class="field__required">*</text></text>
+          <view class="amount-input">
+            <text class="amount-input__symbol">¥</text>
+            <input
+              class="amount-input__field"
+              type="digit"
+              value="{{applyAmount}}"
+              placeholder="请输入退款金额"
+              placeholder-class="input-placeholder"
+              bindinput="onAmountInput"
+            />
+            <text class="amount-input__max">最多可退 {{maxAmountText}}</text>
+          </view>
+        </view>
+
+        <view class="apply-field">
+          <text class="apply-field__label">问题描述</text>
+          <textarea
+            class="textarea apply-textarea"
+            value="{{description}}"
+            maxlength="500"
+            placeholder="请描述商品问题"
+            placeholder-class="input-placeholder"
+            bindinput="onDescriptionInput"
+          />
+          <text class="apply-count">{{description.length}}/500</text>
+        </view>
+
+        <view class="apply-field">
+          <text class="apply-field__label">凭证图片</text>
+          <s-uploader
+            images="{{images}}"
+            max="5"
+            biz-type="aftersale"
+            bind:change="onImagesChange"
+          />
+        </view>
+      </view>
+
+      <view wx:if="{{formError}}" class="apply-error">
+        <s-icon name="alert-circle" size="30" tone="danger" />
+        <text>{{formError}}</text>
+      </view>
+
+      <view class="bottom-spacer--safe" />
+    </view>
+
+    <view class="apply-bar">
+      <button
+        class="btn btn--primary btn--lg btn--block {{submitting ? 'btn--disabled' : ''}}"
+        hover-class="{{submitting ? '' : 'btn-hover'}}"
+        disabled="{{submitting}}"
+        bindtap="onSubmit"
+      >
+        {{submitting ? '提交中' : '提交申请'}}
+      </button>
+    </view>
+  </block>
+</view>

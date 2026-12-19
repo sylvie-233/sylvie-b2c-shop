@@ -1,0 +1,315 @@
+<view class="page aftersale-detail-page">
+  <view wx:if="{{needLogin}}" class="container detail-state">
+    <view class="card">
+      <s-empty icon="user" title="请先登录" actionText="去登录" bind:action="onGoLogin" />
+    </view>
+  </view>
+
+  <view wx:elif="{{loading}}" class="container detail-skeleton">
+    <view class="skeleton detail-skeleton__status" />
+    <view class="skeleton detail-skeleton__card" />
+    <view class="skeleton detail-skeleton__card detail-skeleton__card--tall" />
+  </view>
+
+  <view wx:elif="{{notFound}}" class="container detail-state">
+    <view class="card">
+      <s-empty icon="refresh" title="售后单不存在" actionText="返回" bind:action="onBack" />
+    </view>
+  </view>
+
+  <view wx:elif="{{error}}" class="container detail-state">
+    <view class="card">
+      <s-empty
+        icon="alert-circle"
+        title="售后详情加载失败"
+        description="{{error}}"
+        actionText="重新加载"
+        bind:action="onRetry"
+      />
+    </view>
+  </view>
+
+  <block wx:elif="{{view}}">
+    <view class="container detail-body">
+      <!-- 状态头 -->
+      <view class="status-head status-head--{{view.statusTone}}">
+        <view class="status-head__top">
+          <view class="status-head__icon">
+            <s-icon name="refresh" size="46" tone="dark" />
+          </view>
+          <view class="status-head__info">
+            <view class="status-head__title-row">
+              <text class="status-head__title">{{view.statusLabel}}</text>
+              <text class="tag tag--{{view.typeTone}}">{{view.typeLabel}}</text>
+              <text wx:if="{{view.overdue}}" class="tag tag--danger">已超时</text>
+            </view>
+            <view class="status-head__no-row" bindtap="onCopyNo">
+              <text class="status-head__no">售后单号 {{view.afterSaleNo}}</text>
+              <s-icon name="copy" size="24" tone="muted" />
+            </view>
+          </view>
+        </view>
+
+        <view class="status-head__amounts">
+          <view class="status-head__amount">
+            <text class="status-head__amount-label">申请金额</text>
+            <s-price value="{{view.applyAmountText}}" size="md" />
+          </view>
+          <view wx:if="{{view.approvedAmountText}}" class="status-head__amount">
+            <text class="status-head__amount-label">审核金额</text>
+            <text class="status-head__amount-text">{{view.approvedAmountText}}</text>
+          </view>
+          <view wx:if="{{view.refundAmountText}}" class="status-head__amount">
+            <text class="status-head__amount-label">退款金额</text>
+            <text class="status-head__amount-text text-success">{{view.refundAmountText}}</text>
+          </view>
+        </view>
+
+        <view class="status-head__meta">
+          <text>申请时间：{{view.createdAtText}}</text>
+          <text wx:if="{{view.status === 0 && view.remainingHours > 0}}">商家处理剩余 {{view.remainingHours}} 小时</text>
+        </view>
+      </view>
+
+      <!-- 问题商品 -->
+      <view class="card detail-card">
+        <view class="detail-card__head">
+          <text class="detail-card__title">售后商品</text>
+          <text class="detail-card__sub">数量 ×{{view.quantity}}</text>
+        </view>
+        <view class="product-row">
+          <view class="product-row__media">
+            <image wx:if="{{view.image}}" class="product-row__img" src="{{view.image}}" mode="aspectFill" />
+            <view wx:else class="product-row__placeholder">
+              <s-icon name="image" size="40" tone="muted" />
+            </view>
+          </view>
+          <view class="product-row__body">
+            <text class="product-row__name line-clamp-2">{{view.productName}}</text>
+            <text wx:if="{{view.specText}}" class="product-row__spec ellipsis">{{view.specText}}</text>
+            <text class="product-row__price">{{view.priceText}} × {{view.quantity}}</text>
+          </view>
+        </view>
+
+        <view class="detail-rows">
+          <view class="detail-row">
+            <text class="detail-row__label">售后原因</text>
+            <text class="detail-row__value">{{view.reasonText || '—'}}</text>
+          </view>
+          <view wx:if="{{view.description}}" class="detail-row">
+            <text class="detail-row__label">问题描述</text>
+            <text class="detail-row__value">{{view.description}}</text>
+          </view>
+        </view>
+
+        <view wx:if="{{view.images.length}}" class="evidence">
+          <text class="evidence__label">凭证图片</text>
+          <view class="review-images">
+            <view
+              wx:for="{{view.images}}"
+              wx:key="*this"
+              class="review-images__item"
+              data-index="{{index}}"
+              bindtap="onPreviewImage"
+            >
+              <image class="review-images__img" src="{{item}}" mode="aspectFill" lazy-load />
+            </view>
+          </view>
+        </view>
+
+        <view wx:if="{{view.rejectReason}}" class="reason-box reason-box--danger">
+          <text class="reason-box__label">拒绝原因</text>
+          <text class="reason-box__text">{{view.rejectReason}}</text>
+        </view>
+        <view wx:if="{{view.closeReason}}" class="reason-box">
+          <text class="reason-box__label">关闭原因</text>
+          <text class="reason-box__text">{{view.closeReason}}</text>
+        </view>
+        <view wx:if="{{view.appealStatus === 1 && view.appealText}}" class="reason-box">
+          <text class="reason-box__label">申诉内容{{view.appealAtText ? ' · ' + view.appealAtText : ''}}</text>
+          <text class="reason-box__text">{{view.appealText}}</text>
+        </view>
+      </view>
+
+      <!-- 物流信息 -->
+      <view
+        wx:if="{{view.returnTrackingNo || view.exchangeTrackingNo}}"
+        class="card detail-card"
+      >
+        <view class="detail-card__head">
+          <text class="detail-card__title">物流信息</text>
+        </view>
+        <view wx:if="{{view.returnTrackingNo}}" class="logistics-line">
+          <view class="logistics-line__body">
+            <text class="logistics-line__label">退货物流</text>
+            <text class="logistics-line__value">{{view.returnCompanyName || '快递公司'}} · {{view.returnTrackingNo}}</text>
+            <text wx:if="{{view.returnShippedAtText}}" class="logistics-line__time">{{view.returnShippedAtText}}</text>
+          </view>
+          <view class="logistics-line__copy" data-no="{{view.returnTrackingNo}}" bindtap="onCopyTracking">
+            <s-icon name="copy" size="26" tone="muted" />
+          </view>
+        </view>
+        <view wx:if="{{view.exchangeTrackingNo}}" class="logistics-line">
+          <view class="logistics-line__body">
+            <text class="logistics-line__label">换货物流</text>
+            <text class="logistics-line__value">{{view.exchangeCompanyName || '快递公司'}} · {{view.exchangeTrackingNo}}</text>
+            <text wx:if="{{view.exchangeDeliveredAtText}}" class="logistics-line__time">{{view.exchangeDeliveredAtText}}</text>
+          </view>
+          <view class="logistics-line__copy" data-no="{{view.exchangeTrackingNo}}" bindtap="onCopyTracking">
+            <s-icon name="copy" size="26" tone="muted" />
+          </view>
+        </view>
+      </view>
+
+      <!-- 关联订单 -->
+      <view class="card detail-card order-brief" hover-class="order-brief--hover" bindtap="onGoOrder">
+        <view class="order-brief__main">
+          <text class="order-brief__label">关联订单</text>
+          <text class="order-brief__no">{{view.orderNo}}</text>
+          <text class="order-brief__amount">实付 {{view.orderPayAmountText}}</text>
+        </view>
+        <text class="tag tag--neutral">{{view.orderStatusLabel}}</text>
+        <s-icon name="chevron-right" size="28" tone="muted" />
+      </view>
+
+      <!-- 处理进度 -->
+      <view wx:if="{{view.logs.length}}" class="card detail-card">
+        <view class="detail-card__head">
+          <text class="detail-card__title">处理进度</text>
+        </view>
+        <view class="log-list">
+          <view wx:for="{{view.logs}}" wx:key="key" class="log-item {{index === 0 ? 'log-item--latest' : ''}}">
+            <view class="log-item__axis">
+              <view class="log-item__dot" />
+              <view wx:if="{{index < view.logs.length - 1}}" class="log-item__line" />
+            </view>
+            <view class="log-item__content">
+              <text class="log-item__title">{{item.title}}</text>
+              <text wx:if="{{item.remark}}" class="log-item__reason">{{item.remark}}</text>
+              <text class="log-item__meta">{{item.timeText}}{{item.operator ? ' · ' + item.operator : ''}}</text>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <view wx:if="{{view.canCancel || view.canShipBack || view.canAppeal}}" class="bottom-spacer--safe" />
+      <view wx:else class="bottom-spacer" />
+    </view>
+
+    <!-- 底部操作 -->
+    <view wx:if="{{view.canCancel || view.canShipBack || view.canAppeal}}" class="detail-bar">
+      <button
+        wx:if="{{view.canCancel}}"
+        class="btn btn--outline detail-bar__btn"
+        hover-class="btn-hover"
+        disabled="{{pendingKey !== ''}}"
+        bindtap="onCancelTap"
+      >
+        取消申请
+      </button>
+      <button
+        wx:if="{{view.canAppeal}}"
+        class="btn btn--primary detail-bar__btn"
+        hover-class="btn-hover"
+        bindtap="onOpenAppeal"
+      >
+        申诉
+      </button>
+      <button
+        wx:if="{{view.canShipBack}}"
+        class="btn btn--primary detail-bar__btn"
+        hover-class="btn-hover"
+        bindtap="onOpenShip"
+      >
+        填写退货物流
+      </button>
+    </view>
+
+    <!-- 退货物流弹层 -->
+    <view wx:if="{{shipVisible}}" class="sheet-root">
+      <view class="mask" bindtap="onCloseShip" />
+      <view class="sheet" catchtap="noop">
+        <view class="sheet__header">
+          <text class="sheet__title">填写退货物流</text>
+          <view class="sheet-close" bindtap="onCloseShip">
+            <s-icon name="close" size="36" tone="muted" />
+          </view>
+        </view>
+        <view class="sheet__body">
+          <view class="field">
+            <text class="field__label">快递公司 <text class="field__required">*</text></text>
+            <input
+              class="input"
+              value="{{shipCompany}}"
+              maxlength="32"
+              placeholder="请输入快递公司名称"
+              placeholder-class="input-placeholder"
+              bindinput="onShipCompanyInput"
+            />
+          </view>
+          <view class="field">
+            <text class="field__label">运单号 <text class="field__required">*</text></text>
+            <input
+              class="input"
+              value="{{shipTrackingNo}}"
+              maxlength="40"
+              placeholder="请输入退货运单号"
+              placeholder-class="input-placeholder"
+              bindinput="onShipTrackingInput"
+            />
+          </view>
+        </view>
+        <view class="sheet__footer sheet-footer">
+          <button class="btn btn--outline sheet-footer__btn" hover-class="btn-hover" disabled="{{submitting}}" bindtap="onCloseShip">
+            取消
+          </button>
+          <button
+            class="btn btn--primary sheet-footer__btn sheet-footer__btn--main {{submitting ? 'btn--disabled' : ''}}"
+            hover-class="{{submitting ? '' : 'btn-hover'}}"
+            disabled="{{submitting}}"
+            bindtap="onSubmitShip"
+          >
+            {{submitting ? '提交中' : '提交'}}
+          </button>
+        </view>
+      </view>
+    </view>
+
+    <!-- 申诉弹层 -->
+    <view wx:if="{{appealVisible}}" class="sheet-root">
+      <view class="mask" bindtap="onCloseAppeal" />
+      <view class="sheet" catchtap="noop">
+        <view class="sheet__header">
+          <text class="sheet__title">售后申诉</text>
+          <view class="sheet-close" bindtap="onCloseAppeal">
+            <s-icon name="close" size="36" tone="muted" />
+          </view>
+        </view>
+        <view class="sheet__body">
+          <textarea
+            class="textarea appeal-textarea"
+            value="{{appealReason}}"
+            maxlength="500"
+            placeholder="请填写申诉理由"
+            placeholder-class="input-placeholder"
+            bindinput="onAppealInput"
+          />
+          <text class="appeal-count">{{appealReason.length}}/500</text>
+        </view>
+        <view class="sheet__footer sheet-footer">
+          <button class="btn btn--outline sheet-footer__btn" hover-class="btn-hover" disabled="{{submitting}}" bindtap="onCloseAppeal">
+            取消
+          </button>
+          <button
+            class="btn btn--primary sheet-footer__btn sheet-footer__btn--main {{submitting ? 'btn--disabled' : ''}}"
+            hover-class="{{submitting ? '' : 'btn-hover'}}"
+            disabled="{{submitting}}"
+            bindtap="onSubmitAppeal"
+          >
+            {{submitting ? '提交中' : '提交申诉'}}
+          </button>
+        </view>
+      </view>
+    </view>
+  </block>
+</view>

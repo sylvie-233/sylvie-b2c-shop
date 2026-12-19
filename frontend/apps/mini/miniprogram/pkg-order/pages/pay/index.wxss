@@ -1,0 +1,294 @@
+.pay-page {
+  min-height: 100vh;
+}
+
+.pay-body {
+  padding-top: 24rpx;
+}
+
+.pay-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 44rpx 24rpx 40rpx;
+  border-radius: var(--radius-xl);
+  background: linear-gradient(155deg, #fff7f2 0%, #ffffff 62%);
+  border: 1rpx solid var(--brand-100);
+  box-shadow: var(--shadow-card);
+}
+
+.pay-hero__label {
+  font-size: 25rpx;
+  color: var(--ink-500);
+  margin-bottom: 16rpx;
+}
+
+.pay-hero__countdown {
+  display: inline-flex;
+  align-items: center;
+  gap: 8rpx;
+  margin-top: 22rpx;
+  height: 56rpx;
+  padding: 0 24rpx;
+  border-radius: var(--radius-full);
+  background: var(--brand-50);
+  font-size: 24rpx;
+  font-weight: 600;
+  color: var(--brand-700);
+  font-variant-numeric: tabular-nums;
+}
+
+.pay-hero__countdown--expired {
+  background: var(--danger-50);
+  color: var(--danger-600);
+}
+
+.pay-hero__paying {
+  display: inline-flex;
+  align-items: center;
+  gap: 10rpx;
+  margin-top: 16rpx;
+  font-size: 24rpx;
+  color: var(--ink-600);
+}
+
+.pay-hero__spinner {
+  width: 28rpx;
+  height: 28rpx;
+  border-width: 3rpx;
+}
+
+.pay-card {
+  margin-top: 20rpx;
+  padding: 24rpx 22rpx;
+}
+
+.pay-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16rpx;
+}
+
+.pay-card__title {
+  font-size: 30rpx;
+  font-weight: 700;
+  color: var(--ink-900);
+}
+
+.pay-card__sub {
+  font-size: 23rpx;
+  color: var(--ink-500);
+}
+
+.pay-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 6rpx;
+  height: 52rpx;
+  padding: 0 6rpx;
+  font-size: 23rpx;
+  color: var(--ink-500);
+}
+
+.pay-method {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  padding: 16rpx 4rpx 4rpx;
+}
+
+.pay-method__icon {
+  width: 64rpx;
+  height: 64rpx;
+  border-radius: 18rpx;
+  background: var(--success-50);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.pay-method__info {
+  flex: 1;
+  min-width: 0;
+}
+
+.pay-method__name {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: var(--ink-900);
+}
+
+.pay-items {
+  display: flex;
+  flex-direction: column;
+  gap: 16rpx;
+}
+
+.pay-item {
+  display: flex;
+  align-items: center;
+  gap: 14rpx;
+}
+
+.pay-item__media {
+  width: 104rpx;
+  height: 104rpx;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: var(--ink-50);
+  flex-shrink: 0;
+}
+
+.pay-item__img {
+  width: 100%;
+  height: 100%;
+}
+
+.pay-item__placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pay-item__body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6rpx;
+}
+
+.pay-item__name {
+  font-size: 25rpx;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--ink-900);
+}
+
+.pay-item__spec {
+  font-size: 21rpx;
+  color: var(--ink-400);
+}
+
+.pay-item__qty {
+  flex-shrink: 0;
+  font-size: 24rpx;
+  color: var(--ink-500);
+}
+
+.pay-info {
+  margin-top: 22rpx;
+  padding-top: 18rpx;
+  border-top: 1rpx solid var(--ink-100);
+  display: flex;
+  flex-direction: column;
+  gap: 16rpx;
+}
+
+.pay-info__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+  font-size: 25rpx;
+}
+
+.pay-info__label {
+  color: var(--ink-500);
+  flex-shrink: 0;
+}
+
+.pay-info__value {
+  display: inline-flex;
+  align-items: center;
+  gap: 8rpx;
+  color: var(--ink-800);
+  font-variant-numeric: tabular-nums;
+}
+
+.pay-info__mono {
+  font-family: 'JetBrains Mono', 'SFMono-Regular', Consolas, monospace;
+  font-weight: 600;
+  font-size: 24rpx;
+}
+
+.pay-card__footer {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 20rpx;
+  padding-top: 16rpx;
+  border-top: 1rpx solid var(--ink-100);
+}
+
+.pay-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+  min-height: 112rpx;
+  padding: 12rpx 24rpx;
+  padding-bottom: calc(12rpx + env(safe-area-inset-bottom));
+  background: rgba(255, 255, 255, 0.98);
+  box-sizing: border-box;
+  border-top: 1rpx solid var(--ink-200);
+  box-shadow: 0 -8rpx 24rpx -18rpx rgba(9, 9, 11, 0.25);
+}
+
+.pay-bar__total {
+  display: flex;
+  align-items: baseline;
+  gap: 8rpx;
+  min-width: 0;
+}
+
+.pay-bar__label {
+  font-size: 25rpx;
+  color: var(--ink-600);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.pay-bar__btn {
+  height: 84rpx;
+  min-width: 260rpx;
+  padding: 0 40rpx;
+  flex-shrink: 0;
+}
+
+/* 状态 / 骨架 */
+.pay-state {
+  padding-top: 40rpx;
+}
+
+.pay-state__extra {
+  display: flex;
+  justify-content: center;
+  padding: 0 32rpx 32rpx;
+}
+
+.pay-skeleton {
+  padding-top: 24rpx;
+}
+
+.pay-skeleton__hero {
+  height: 280rpx;
+  border-radius: var(--radius-xl);
+}
+
+.pay-skeleton__card {
+  height: 220rpx;
+  margin-top: 20rpx;
+}
+
+.pay-skeleton__card--tall {
+  height: 380rpx;
+}

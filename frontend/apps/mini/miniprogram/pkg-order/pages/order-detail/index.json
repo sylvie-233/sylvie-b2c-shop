@@ -1,0 +1,11 @@
+{
+  "navigationBarTitleText": "订单详情",
+  "enablePullDownRefresh": true,
+  "backgroundTextStyle": "dark",
+  "usingComponents": {
+    "logistics-popup": "/components/logistics-popup/index",
+    "s-icon": "/components/icon/index",
+    "s-price": "/components/price/index",
+    "s-empty": "/components/empty/index"
+  }
+}

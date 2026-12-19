@@ -1,0 +1,381 @@
+<view class="page checkout-page">
+  <!-- 未登录 -->
+  <view wx:if="{{needLogin}}" class="container checkout-state">
+    <view class="card">
+      <s-empty icon="user" title="请先登录" actionText="去登录" bind:action="onGoLogin" />
+    </view>
+  </view>
+
+  <!-- 骨架 -->
+  <view wx:elif="{{loading}}" class="container checkout-skeleton">
+    <view class="skeleton checkout-skeleton__address" />
+    <view class="skeleton checkout-skeleton__card" />
+    <view class="skeleton checkout-skeleton__card checkout-skeleton__card--tall" />
+    <view class="skeleton checkout-skeleton__card" />
+  </view>
+
+  <!-- 失败 -->
+  <view wx:elif="{{error}}" class="container checkout-state">
+    <view class="card">
+      <s-empty
+        icon="alert-circle"
+        title="订单信息加载失败"
+        description="{{error}}"
+        actionText="重新加载"
+        bind:action="onRetry"
+      />
+    </view>
+  </view>
+
+  <!-- 空 -->
+  <view wx:elif="{{emptyMessage}}" class="container checkout-state">
+    <view class="card">
+      <s-empty
+        icon="cart"
+        title="{{emptyMessage}}"
+        actionText="{{emptyMessage === '商品参数不正确' ? '去逛逛' : '返回购物车'}}"
+        bind:action="onEmptyAction"
+      />
+    </view>
+  </view>
+
+  <!-- 确认订单 -->
+  <block wx:else>
+    <view class="container checkout-body">
+      <!-- 收货地址 -->
+      <view class="card address-card" hover-class="address-card--hover" bindtap="onAddressTap">
+        <view class="address-card__icon">
+          <s-icon name="map-pin" size="40" tone="brand" />
+        </view>
+        <view wx:if="{{activeAddress}}" class="address-card__body">
+          <view class="address-card__person">
+            <text class="address-card__name">{{activeAddress.receiverName}}</text>
+            <text class="address-card__phone">{{activeAddress.receiverPhone}}</text>
+            <text wx:if="{{activeAddress.isDefault}}" class="tag tag--brand address-card__default">默认</text>
+            <text wx:if="{{activeAddress.tag}}" class="tag tag--neutral address-card__tag">{{activeAddress.tag}}</text>
+          </view>
+          <text class="address-card__detail">{{activeAddress.fullAddress}}</text>
+        </view>
+        <view wx:else class="address-card__body address-card__body--empty">
+          <text class="address-card__placeholder">请添加收货地址</text>
+        </view>
+        <s-icon name="chevron-right" size="30" tone="muted" />
+        <view class="address-card__stripe" />
+      </view>
+
+      <!-- 商品清单 -->
+      <view class="card checkout-card">
+        <view class="checkout-card__head">
+          <text class="checkout-card__title">商品清单</text>
+          <text class="checkout-card__sub">共 {{totalQuantity}} 件</text>
+        </view>
+        <view class="checkout-items">
+          <view
+            wx:for="{{items}}"
+            wx:key="lineKey"
+            class="checkout-item {{item.valid ? '' : 'checkout-item--invalid'}}"
+            data-product-id="{{item.productId}}"
+            bindtap="onItemTap"
+          >
+            <view class="checkout-item__media">
+              <image wx:if="{{item.image}}" class="checkout-item__img" src="{{item.image}}" mode="aspectFill" />
+              <view wx:else class="checkout-item__placeholder">
+                <s-icon name="image" size="40" tone="muted" />
+              </view>
+            </view>
+            <view class="checkout-item__body">
+              <text class="checkout-item__name line-clamp-2">{{item.productName}}</text>
+              <text wx:if="{{item.specText}}" class="checkout-item__spec ellipsis">{{item.specText}}</text>
+              <view wx:if="{{item.activityName}}" class="checkout-item__activity">
+                <text class="tag tag--brand">{{item.activityName}}</text>
+              </view>
+              <view class="checkout-item__price-row">
+                <s-price value="{{item.unitPrice}}" size="sm" />
+                <text class="checkout-item__qty">×{{item.quantity}}</text>
+              </view>
+              <text wx:if="{{!item.valid}}" class="checkout-item__invalid">{{item.invalidReason || '当前不可购买'}}</text>
+            </view>
+            <s-price value="{{item.lineAmount}}" size="sm" tone="ink" />
+          </view>
+        </view>
+      </view>
+
+      <!-- 优惠与备注 -->
+      <view class="card checkout-card">
+        <view class="checkout-cell" bindtap="onCouponOpen">
+          <view class="checkout-cell__icon"><s-icon name="ticket" size="36" tone="brand" /></view>
+          <text class="checkout-cell__label">优惠券</text>
+          <view class="checkout-cell__value">
+            <text wx:if="{{couponText}}" class="{{couponText === '不可用' ? 'text-danger' : 'text-brand checkout-cell__strong'}}">{{couponText}}</text>
+            <text class="checkout-cell__name ellipsis">{{couponName}}</text>
+          </view>
+          <s-icon name="chevron-right" size="28" tone="muted" />
+        </view>
+
+        <view class="checkout-cell checkout-cell--points">
+          <view class="checkout-cell__icon"><s-icon name="star" size="36" tone="brand" /></view>
+          <view class="checkout-cell__label-group">
+            <text class="checkout-cell__label">积分抵扣</text>
+            <text class="checkout-cell__hint">
+              {{pointsUsable ? '可用 ' + pointsBalance + ' 积分，最多抵 ' + pointsMaxDeductText : '暂无可用积分'}}
+            </text>
+            <text wx:if="{{usePoints && pointsUsed > 0}}" class="checkout-cell__hint text-brand">本单使用 {{pointsUsed}} 积分</text>
+          </view>
+          <view
+            class="switch {{usePoints ? 'switch--on' : ''}} {{pointsUsable ? '' : 'switch--disabled'}}"
+            bindtap="onPointsToggle"
+          >
+            <view class="switch__thumb" />
+          </view>
+        </view>
+
+        <view class="checkout-cell" bindtap="onInvoiceOpen">
+          <view class="checkout-cell__icon"><s-icon name="receipt" size="36" tone="brand" /></view>
+          <text class="checkout-cell__label">发票</text>
+          <view class="checkout-cell__value">
+            <text class="checkout-cell__name ellipsis">{{invoiceLabel}}</text>
+          </view>
+          <s-icon name="chevron-right" size="28" tone="muted" />
+        </view>
+
+        <view class="remark-block">
+          <text class="checkout-cell__label remark-block__label">订单备注</text>
+          <textarea
+            class="textarea remark-block__input"
+            value="{{remark}}"
+            maxlength="200"
+            auto-height
+            placeholder="选填，请填写备注信息"
+            placeholder-class="input-placeholder"
+            bindinput="onRemarkInput"
+          />
+          <text class="remark-block__count">{{remark.length}}/200</text>
+        </view>
+      </view>
+
+      <!-- 金额明细 -->
+      <view class="card checkout-card">
+        <view class="checkout-card__head">
+          <text class="checkout-card__title">金额明细</text>
+        </view>
+        <view class="amount-list">
+          <view class="amount-row">
+            <text class="amount-row__label">商品金额</text>
+            <text class="amount-row__value">{{goodsAmountText}}</text>
+          </view>
+          <view class="amount-row">
+            <text class="amount-row__label">运费</text>
+            <view class="amount-row__right">
+              <text wx:if="{{freeShippingReached}}" class="tag tag--success">包邮</text>
+              <text class="amount-row__value">{{freightAmountText}}</text>
+            </view>
+          </view>
+          <view wx:if="{{!freeShippingReached}}" class="amount-tip">
+            再买 <text class="text-brand text-bold">{{freeShippingGapText}}</text> 即可包邮（满 {{freeShippingThresholdText}}）
+          </view>
+          <view class="amount-row">
+            <text class="amount-row__label">优惠券</text>
+            <text class="amount-row__value {{couponAmountText !== '¥0.00' ? 'text-brand' : ''}}">-{{couponAmountText}}</text>
+          </view>
+          <view class="amount-row">
+            <text class="amount-row__label">积分抵扣</text>
+            <text class="amount-row__value {{pointAmountText !== '¥0.00' ? 'text-brand' : ''}}">-{{pointAmountText}}</text>
+          </view>
+          <view class="amount-row amount-row--total">
+            <text class="amount-row__label amount-row__label--total">实付金额</text>
+            <s-price value="{{payAmount}}" size="lg" />
+          </view>
+        </view>
+      </view>
+
+      <view wx:if="{{submitError}}" class="checkout-error">
+        <s-icon name="alert-circle" size="30" tone="danger" />
+        <text>{{submitError}}</text>
+      </view>
+
+      <view class="bottom-spacer--safe" />
+    </view>
+
+    <!-- 底部提交栏 -->
+    <view class="checkout-bar">
+      <view class="checkout-bar__total">
+        <text class="checkout-bar__label">合计</text>
+        <s-price value="{{payAmount}}" size="lg" />
+      </view>
+      <button
+        class="btn btn--primary checkout-bar__btn {{submitting || recalculating ? 'btn--disabled' : ''}}"
+        hover-class="{{submitting || recalculating ? '' : 'btn-hover'}}"
+        disabled="{{submitting || recalculating}}"
+        bindtap="onSubmit"
+      >
+        {{submitting ? '提交中' : recalculating ? '计算中' : '提交订单'}}
+      </button>
+    </view>
+
+    <!-- 优惠券弹层 -->
+    <view wx:if="{{couponVisible}}" class="sheet-root">
+      <view class="mask" bindtap="onCouponClose" />
+      <view class="sheet" catchtap="noop">
+        <view class="sheet__header">
+          <text class="sheet__title">选择优惠券</text>
+          <view class="sheet-close" bindtap="onCouponClose">
+            <s-icon name="close" size="36" tone="muted" />
+          </view>
+        </view>
+        <scroll-view class="sheet__body" scroll-y enhanced show-scrollbar="{{false}}">
+          <view
+            class="coupon-option {{effectiveCouponId === 0 ? 'coupon-option--selected' : ''}}"
+            data-record-id="0"
+            data-applicable="1"
+            bindtap="onCouponSelect"
+          >
+            <view class="coupon-option__main">
+              <text class="coupon-option__name">不使用优惠券</text>
+            </view>
+            <view class="check {{effectiveCouponId === 0 ? 'check--checked' : ''}}">
+              <view wx:if="{{effectiveCouponId === 0}}" class="check__mark" />
+            </view>
+          </view>
+
+          <view
+            wx:for="{{couponsApplicable}}"
+            wx:key="recordId"
+            class="coupon-option {{effectiveCouponId === item.recordId ? 'coupon-option--selected' : ''}}"
+            data-record-id="{{item.recordId}}"
+            data-applicable="1"
+            bindtap="onCouponSelect"
+          >
+            <view class="coupon-option__main">
+              <view class="coupon-option__top">
+                <text class="coupon-option__name">{{item.couponName}}</text>
+                <text wx:if="{{item.discountText}}" class="coupon-option__discount">{{item.discountText}}</text>
+              </view>
+              <text class="coupon-option__condition">{{item.conditionText}}</text>
+              <text wx:if="{{item.validEndText}}" class="coupon-option__expire">有效期至 {{item.validEndText}}</text>
+            </view>
+            <view class="check {{effectiveCouponId === item.recordId ? 'check--checked' : ''}}">
+              <view wx:if="{{effectiveCouponId === item.recordId}}" class="check__mark" />
+            </view>
+          </view>
+
+          <block wx:if="{{couponsUnavailable.length}}">
+            <text class="coupon-group-title">不可用优惠券</text>
+            <view
+              wx:for="{{couponsUnavailable}}"
+              wx:key="recordId"
+              class="coupon-option coupon-option--disabled"
+              data-record-id="{{item.recordId}}"
+              data-applicable="0"
+              data-reason="{{item.reason}}"
+              bindtap="onCouponSelect"
+            >
+              <view class="coupon-option__main">
+                <text class="coupon-option__name">{{item.couponName}}</text>
+                <text class="coupon-option__condition">{{item.conditionText}}</text>
+                <text wx:if="{{item.reason}}" class="coupon-option__reason">{{item.reason}}</text>
+              </view>
+              <text class="tag tag--neutral">不可用</text>
+            </view>
+          </block>
+
+          <view wx:if="{{!couponsApplicable.length && !couponsUnavailable.length}}" class="coupon-empty">
+            <text class="text-muted">暂无可用优惠券</text>
+          </view>
+          <view class="sheet-bottom-space" />
+        </scroll-view>
+      </view>
+    </view>
+
+    <!-- 发票弹层 -->
+    <view wx:if="{{invoiceVisible}}" class="sheet-root">
+      <view class="mask" bindtap="onInvoiceClose" />
+      <view class="sheet" catchtap="noop">
+        <view class="sheet__header">
+          <text class="sheet__title">发票信息</text>
+          <view class="sheet-close" bindtap="onInvoiceClose">
+            <s-icon name="close" size="36" tone="muted" />
+          </view>
+        </view>
+        <scroll-view class="sheet__body" scroll-y enhanced show-scrollbar="{{false}}">
+          <view class="invoice-types">
+            <view
+              class="invoice-type {{invoiceType === 0 ? 'invoice-type--active' : ''}}"
+              data-type="0"
+              bindtap="onInvoiceTypeTap"
+            >
+              <text>不开发票</text>
+            </view>
+            <view
+              class="invoice-type {{invoiceType === 1 ? 'invoice-type--active' : ''}}"
+              data-type="1"
+              bindtap="onInvoiceTypeTap"
+            >
+              <text>个人</text>
+            </view>
+            <view
+              class="invoice-type {{invoiceType === 2 ? 'invoice-type--active' : ''}}"
+              data-type="2"
+              bindtap="onInvoiceTypeTap"
+            >
+              <text>企业</text>
+            </view>
+          </view>
+
+          <block wx:if="{{invoiceType !== 0}}">
+            <view class="field">
+              <text class="field__label">发票抬头 <text class="field__required">*</text></text>
+              <input
+                class="input"
+                value="{{invoiceTitle}}"
+                maxlength="128"
+                placeholder="{{invoiceType === 2 ? '请输入企业名称' : '请输入个人姓名'}}"
+                placeholder-class="input-placeholder"
+                bindinput="onInvoiceTitleInput"
+              />
+            </view>
+            <view wx:if="{{invoiceType === 2}}" class="field">
+              <text class="field__label">税号 <text class="field__required">*</text></text>
+              <input
+                class="input"
+                value="{{invoiceTaxNo}}"
+                maxlength="32"
+                placeholder="请输入纳税人识别号"
+                placeholder-class="input-placeholder"
+                bindinput="onInvoiceTaxInput"
+              />
+            </view>
+            <view class="field">
+              <text class="field__label">接收邮箱 <text class="field__required">*</text></text>
+              <input
+                class="input"
+                type="text"
+                value="{{invoiceEmail}}"
+                maxlength="128"
+                placeholder="用于接收电子发票"
+                placeholder-class="input-placeholder"
+                bindinput="onInvoiceEmailInput"
+              />
+            </view>
+          </block>
+        </scroll-view>
+        <view class="sheet__footer invoice-footer">
+          <button
+            wx:if="{{invoiceType !== 0}}"
+            class="btn btn--outline invoice-footer__btn"
+            hover-class="btn-hover"
+            bindtap="onInvoiceClear"
+          >
+            清除
+          </button>
+          <button
+            class="btn btn--primary invoice-footer__btn invoice-footer__btn--main"
+            hover-class="btn-hover"
+            bindtap="onInvoiceConfirm"
+          >
+            完成
+          </button>
+        </view>
+      </view>
+    </view>
+  </block>
+</view>

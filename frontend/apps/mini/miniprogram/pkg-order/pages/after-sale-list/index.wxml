@@ -1,0 +1,114 @@
+<view class="page aftersale-list-page">
+  <view wx:if="{{!needLogin}}" class="aftersale-tabs">
+    <scroll-view class="aftersale-tabs__scroll" scroll-x enhanced show-scrollbar="{{false}}">
+      <view class="aftersale-tabs__row">
+        <view
+          wx:for="{{tabs}}"
+          wx:key="key"
+          class="aftersale-tab {{activeKey === item.key ? 'aftersale-tab--active' : ''}}"
+          data-key="{{item.key}}"
+          bindtap="onTabTap"
+        >
+          {{item.label}}
+        </view>
+      </view>
+    </scroll-view>
+  </view>
+
+  <view wx:if="{{needLogin}}" class="container aftersale-state">
+    <view class="card">
+      <s-empty icon="user" title="请先登录" actionText="去登录" bind:action="onGoLogin" />
+    </view>
+  </view>
+
+  <view wx:elif="{{loading}}" class="container aftersale-skeleton">
+    <view wx:for="{{[1,2,3]}}" wx:key="*this" class="card aftersale-skeleton__card">
+      <view class="skeleton aftersale-skeleton__line aftersale-skeleton__line--short" />
+      <view class="aftersale-skeleton__body">
+        <view class="skeleton aftersale-skeleton__img" />
+        <view class="aftersale-skeleton__text">
+          <view class="skeleton aftersale-skeleton__line" />
+          <view class="skeleton aftersale-skeleton__line aftersale-skeleton__line--mid" />
+          <view class="skeleton aftersale-skeleton__line aftersale-skeleton__line--short" />
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view wx:elif="{{error}}" class="container aftersale-state">
+    <view class="card">
+      <s-empty
+        icon="alert-circle"
+        title="售后记录加载失败"
+        description="{{error}}"
+        actionText="重新加载"
+        bind:action="onRetry"
+      />
+    </view>
+  </view>
+
+  <view wx:elif="{{!list.length}}" class="container aftersale-state">
+    <view class="card">
+      <s-empty
+        icon="refresh"
+        title="暂无售后记录"
+        actionText="{{activeKey === 'all' ? '查看我的订单' : '查看全部售后'}}"
+        bind:action="onEmptyAction"
+      />
+    </view>
+  </view>
+
+  <view wx:else class="container aftersale-list">
+    <view
+      wx:for="{{list}}"
+      wx:key="afterSaleNo"
+      class="card aftersale-card"
+      hover-class="aftersale-card--hover"
+      data-no="{{item.afterSaleNo}}"
+      bindtap="onItemTap"
+    >
+      <view class="aftersale-card__head">
+        <text class="aftersale-card__no ellipsis">售后单号 {{item.afterSaleNo}}</text>
+        <text class="tag tag--{{item.statusTone}}">{{item.statusLabel}}</text>
+      </view>
+
+      <view class="aftersale-card__item">
+        <view class="aftersale-card__media">
+          <image wx:if="{{item.image}}" class="aftersale-card__img" src="{{item.image}}" mode="aspectFill" lazy-load />
+          <view wx:else class="aftersale-card__placeholder">
+            <s-icon name="image" size="36" tone="muted" />
+          </view>
+        </view>
+        <view class="aftersale-card__info">
+          <text class="aftersale-card__name line-clamp-2">{{item.productName}}</text>
+          <text wx:if="{{item.skuName}}" class="aftersale-card__sku ellipsis">{{item.skuName}}</text>
+          <view class="aftersale-card__tags">
+            <text class="tag tag--{{item.typeTone}}">{{item.typeLabel}}</text>
+            <text wx:if="{{item.reasonText}}" class="aftersale-card__reason ellipsis">{{item.reasonText}}</text>
+          </view>
+        </view>
+      </view>
+
+      <view class="aftersale-card__meta">
+        <text>数量 ×{{item.quantity}}</text>
+        <text>申请退款 {{item.applyAmountText}}</text>
+        <text wx:if="{{item.refundAmountText}}" class="text-success">已退 {{item.refundAmountText}}</text>
+      </view>
+
+      <view class="aftersale-card__footer">
+        <text class="aftersale-card__time">{{item.createdAtText}}</text>
+        <view class="aftersale-card__more">
+          <text>查看详情</text>
+          <s-icon name="chevron-right" size="24" tone="muted" />
+        </view>
+      </view>
+    </view>
+
+    <view wx:if="{{loadingMore}}" class="loading-block">
+      <view class="spinner" />
+      <text>加载中</text>
+    </view>
+    <view wx:elif="{{hasMore}}" class="list-footer">上拉加载更多</view>
+    <view wx:else class="list-footer">没有更多了</view>
+  </view>
+</view>

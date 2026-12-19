@@ -1,0 +1,284 @@
+.order-list-page {
+  min-height: 100vh;
+  padding-bottom: 24rpx;
+}
+
+.order-tabs {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: rgba(255, 255, 255, 0.98);
+  border-bottom: 1rpx solid var(--ink-100);
+}
+
+.order-tabs__scroll {
+  width: 100%;
+  white-space: nowrap;
+}
+
+.order-tabs__row {
+  display: inline-flex;
+  align-items: center;
+  min-width: 100%;
+  padding: 0 8rpx;
+}
+
+.order-tab {
+  position: relative;
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4rpx;
+  min-width: 120rpx;
+  height: 84rpx;
+  padding: 0 16rpx;
+  font-size: 26rpx;
+  color: var(--ink-500);
+}
+
+.order-tab--active {
+  color: var(--ink-900);
+  font-weight: 700;
+}
+
+.order-tab--active::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 8rpx;
+  width: 40rpx;
+  height: 6rpx;
+  margin-left: -20rpx;
+  border-radius: 999rpx;
+  background: var(--brand-500);
+}
+
+.order-tab__badge {
+  min-width: 28rpx;
+  height: 28rpx;
+  padding: 0 6rpx;
+  border-radius: 999rpx;
+  background: var(--danger-500);
+  color: #ffffff;
+  font-size: 17rpx;
+  font-weight: 700;
+  line-height: 28rpx;
+  text-align: center;
+}
+
+.order-list {
+  padding-top: 20rpx;
+}
+
+.order-card {
+  padding: 22rpx 22rpx 20rpx;
+}
+
+.order-card + .order-card {
+  margin-top: 18rpx;
+}
+
+.order-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+}
+
+.order-card__no {
+  flex: 1;
+  min-width: 0;
+  font-size: 24rpx;
+  color: var(--ink-500);
+  font-family: 'JetBrains Mono', 'SFMono-Regular', Consolas, monospace;
+}
+
+.order-card__time {
+  display: block;
+  margin-top: 6rpx;
+  font-size: 21rpx;
+  color: var(--ink-400);
+  font-variant-numeric: tabular-nums;
+}
+
+.order-card__items {
+  margin-top: 18rpx;
+  padding-top: 18rpx;
+  border-top: 1rpx solid var(--ink-100);
+  display: flex;
+  flex-direction: column;
+  gap: 16rpx;
+}
+
+.order-goods {
+  display: flex;
+  align-items: flex-start;
+  gap: 14rpx;
+}
+
+.order-goods__media {
+  width: 116rpx;
+  height: 116rpx;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: var(--ink-50);
+  flex-shrink: 0;
+}
+
+.order-goods__img {
+  width: 100%;
+  height: 100%;
+}
+
+.order-goods__placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.order-goods__body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6rpx;
+}
+
+.order-goods__name {
+  font-size: 25rpx;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--ink-900);
+}
+
+.order-goods__spec {
+  font-size: 21rpx;
+  color: var(--ink-400);
+}
+
+.order-goods__price-row {
+  display: flex;
+  align-items: baseline;
+  gap: 10rpx;
+}
+
+.order-goods__qty {
+  font-size: 22rpx;
+  color: var(--ink-500);
+}
+
+.order-card__more {
+  font-size: 22rpx;
+  color: var(--ink-400);
+  padding-left: 130rpx;
+}
+
+.order-card__cancel {
+  margin-top: 14rpx;
+  font-size: 22rpx;
+  color: var(--ink-500);
+}
+
+.order-card__total {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 18rpx;
+  padding-top: 16rpx;
+  border-top: 1rpx solid var(--ink-100);
+}
+
+.order-card__count {
+  font-size: 23rpx;
+  color: var(--ink-500);
+}
+
+.order-card__amount {
+  display: flex;
+  align-items: baseline;
+  gap: 8rpx;
+}
+
+.order-card__amount-label {
+  font-size: 23rpx;
+  color: var(--ink-600);
+}
+
+.order-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 12rpx;
+  margin-top: 18rpx;
+}
+
+.order-actions .btn {
+  margin: 0;
+}
+
+/* 状态 / 骨架 */
+.order-state {
+  padding-top: 24rpx;
+}
+
+.order-skeleton {
+  padding-top: 20rpx;
+}
+
+.order-skeleton__card {
+  padding: 24rpx 22rpx;
+  margin-bottom: 18rpx;
+}
+
+.order-skeleton__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.order-skeleton__line {
+  height: 26rpx;
+  width: 70%;
+}
+
+.order-skeleton__line--short {
+  width: 42%;
+}
+
+.order-skeleton__line--mid {
+  width: 54%;
+}
+
+.order-skeleton__tag {
+  width: 84rpx;
+  height: 36rpx;
+  border-radius: 8rpx;
+}
+
+.order-skeleton__item {
+  display: flex;
+  gap: 14rpx;
+  margin-top: 22rpx;
+}
+
+.order-skeleton__img {
+  width: 116rpx;
+  height: 116rpx;
+  border-radius: var(--radius-md);
+}
+
+.order-skeleton__body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 14rpx;
+  padding-top: 6rpx;
+}
+
+.order-skeleton__footer {
+  height: 56rpx;
+  margin-top: 22rpx;
+}

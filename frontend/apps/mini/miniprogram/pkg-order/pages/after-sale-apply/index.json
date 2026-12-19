@@ -1,0 +1,10 @@
+{
+  "navigationBarTitleText": "申请售后",
+  "enablePullDownRefresh": false,
+  "usingComponents": {
+    "s-stepper": "/components/stepper/index",
+    "s-uploader": "/components/uploader/index",
+    "s-icon": "/components/icon/index",
+    "s-empty": "/components/empty/index"
+  }
+}
