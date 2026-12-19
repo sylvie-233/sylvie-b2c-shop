@@ -1,10 +1,11 @@
 import type { Metadata } from 'next';
-import { PagePlaceholder } from '@/components/common/PagePlaceholder';
+import { SecurityView } from '@/components/member/SecurityView';
 
 export const metadata: Metadata = {
-  title: '账号安全',
+  title: '账户安全',
+  description: '修改登录密码、换绑手机号与注销账户。',
 };
 
 export default function MemberSecurityPage() {
-  return <PagePlaceholder label="账号安全" icon="shield" />;
+  return <SecurityView />;
 }
