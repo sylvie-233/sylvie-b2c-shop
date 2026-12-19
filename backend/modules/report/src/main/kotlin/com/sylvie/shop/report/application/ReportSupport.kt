@@ -138,6 +138,15 @@ internal fun percentRate(current: BigDecimal, previous: BigDecimal): String {
         .toPlainString()
 }
 
+/** 转化率类占比：上限 100.00%，避免埋点样本不足时出现超过 100% 的数值。 */
+internal fun percentCapped(numerator: BigDecimal, denominator: BigDecimal): String {
+    if (denominator.signum() == 0) return "0.00"
+    val value = numerator.multiply(BigDecimal(100))
+        .divide(denominator, 2, RoundingMode.HALF_UP)
+        .min(BigDecimal(100))
+    return value.toPlainString()
+}
+
 /** 占比（百分比数值，保留两位，分母为 0 返回 0.00）。 */
 internal fun percentOf(numerator: BigDecimal, denominator: BigDecimal): String {
     if (denominator.signum() == 0) return "0.00"

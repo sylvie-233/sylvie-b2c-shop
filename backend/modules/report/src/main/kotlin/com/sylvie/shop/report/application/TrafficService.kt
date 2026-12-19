@@ -149,8 +149,8 @@ class TrafficReportService {
             pv = pv,
             orderCount = orderNos.size,
             paidCount = paidNos.size,
-            orderConversionRate = percentOf(BigDecimal(orderNos.size), BigDecimal(uv)),
-            payConversionRate = percentOf(BigDecimal(paidNos.size), BigDecimal(uv)),
+            orderConversionRate = percentCapped(BigDecimal(orderNos.size), BigDecimal(uv)),
+            payConversionRate = percentCapped(BigDecimal(paidNos.size), BigDecimal(uv)),
         )
     }
 
@@ -169,8 +169,8 @@ class TrafficReportService {
             pv = pv,
             orderCount = orderNos.size,
             paidCount = paidNos.size,
-            orderConversionRate = percentOf(BigDecimal(orderNos.size), BigDecimal(uv)),
-            payConversionRate = percentOf(BigDecimal(paidNos.size), BigDecimal(uv)),
+            orderConversionRate = percentCapped(BigDecimal(orderNos.size), BigDecimal(uv)),
+            payConversionRate = percentCapped(BigDecimal(paidNos.size), BigDecimal(uv)),
         )
     }
 }

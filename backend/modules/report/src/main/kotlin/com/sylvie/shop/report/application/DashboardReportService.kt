@@ -100,8 +100,8 @@ class DashboardReportService(
                 lowStockCount = inventoryCommand.allStocks().count { it.available <= it.lowStockThreshold },
                 pendingAfterSaleCount = allOrders.count { it.orderStatus == ORDER_STATUS_AFTER_SALE },
                 productUv = productUv,
-                orderConversionRate = percentOf(BigDecimal(currentOrders.size), BigDecimal(productUv)),
-                payConversionRate = percentOf(BigDecimal(currentPaidOrders.size), BigDecimal(productUv)),
+                orderConversionRate = percentCapped(BigDecimal(currentOrders.size), BigDecimal(productUv)),
+                payConversionRate = percentCapped(BigDecimal(currentPaidOrders.size), BigDecimal(productUv)),
             )
 
             DashboardDto(
