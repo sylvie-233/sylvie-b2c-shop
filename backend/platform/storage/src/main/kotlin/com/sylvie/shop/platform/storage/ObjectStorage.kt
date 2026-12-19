@@ -36,6 +36,11 @@ data class StorageConfig(
     val publicRead: Boolean = true,
     /** 允许浏览器直传（预签名 PUT）的来源；开发环境默认放行，生产按域名配置 */
     val corsAllowedOrigins: List<String> = listOf("*"),
+    /**
+     * 浏览器访问对象存储的地址（用于生成预签名 URL）。
+     * 容器内网与浏览器可达地址不同时必须显式配置（如容器内 http://rustfs:9000、浏览器 http://localhost:9000）。
+     */
+    val publicEndpoint: String = endpoint,
 )
 
 data class PresignResult(
@@ -94,9 +99,12 @@ class S3ObjectStorage(private val config: StorageConfig) : ObjectStorage {
     private val presigner: S3Presigner
     @Volatile
     private var bucketReady = false
+    @Volatile
+    private var corsReady = false
 
     init {
         val endpoint = URI.create(config.endpoint)
+        val publicEndpoint = URI.create(config.publicEndpoint.trimEnd('/'))
         s3Client = S3Client.builder()
             .endpointOverride(endpoint)
             .credentialsProvider(credentials)
@@ -104,7 +112,7 @@ class S3ObjectStorage(private val config: StorageConfig) : ObjectStorage {
             .forcePathStyle(true)
             .build()
         presigner = S3Presigner.builder()
-            .endpointOverride(endpoint)
+            .endpointOverride(publicEndpoint)
             .credentialsProvider(credentials)
             .region(region)
             .serviceConfiguration(software.amazon.awssdk.services.s3.S3Configuration.builder().pathStyleAccessEnabled(true).build())
@@ -113,15 +121,26 @@ class S3ObjectStorage(private val config: StorageConfig) : ObjectStorage {
 
     @Synchronized
     override fun ensureBucket() {
-        if (bucketReady) return
-        try {
-            s3Client.headBucket(HeadBucketRequest.builder().bucket(config.bucket).build())
-        } catch (e: Exception) {
-            try {
+        if (bucketReady) {
+            // CORS 可能在上次启动时因存储未就绪而失败，后续调用时继续重试
+            if (!corsReady) applyCorsRule()
+            return
+        }
+        val head = HeadBucketRequest.builder().bucket(config.bucket).build()
+        val exists = runCatching { s3Client.headBucket(head) }.isSuccess
+        if (!exists) {
+            val created = runCatching {
                 s3Client.createBucket(CreateBucketRequest.builder().bucket(config.bucket).build())
+            }
+            if (created.isSuccess) {
                 log.info("已创建对象存储 bucket: {}", config.bucket)
-            } catch (e2: Exception) {
-                log.warn("创建 bucket 失败（可能已存在）: {}", e2.message)
+            } else {
+                // 并发创建时可能由其他实例先建好，再探测一次
+                val existsNow = runCatching { s3Client.headBucket(head) }.isSuccess
+                if (!existsNow) {
+                    log.warn("对象存储 bucket 不可用（{}）: {}", config.bucket, created.exceptionOrNull()?.message)
+                    throw BizException(ErrorCodes.STORAGE_ERROR, "对象存储暂不可用，请稍后重试")
+                }
             }
         }
         if (config.publicRead) {
@@ -131,7 +150,7 @@ class S3ObjectStorage(private val config: StorageConfig) : ObjectStorage {
         bucketReady = true
     }
 
-    /** 配置 bucket CORS，使浏览器可直传预签名 PUT 并读取响应。 */
+    /** 配置 bucket CORS，使浏览器可直传预签名 PUT 并读取响应；失败时保持未就绪，下次调用重试。 */
     private fun applyCorsRule() {
         val origins = config.corsAllowedOrigins.map { it.trim() }.filter { it.isNotEmpty() }.ifEmpty { listOf("*") }
         val rule = CORSRule.builder()
@@ -148,8 +167,12 @@ class S3ObjectStorage(private val config: StorageConfig) : ObjectStorage {
                     .corsConfiguration(CORSConfiguration.builder().corsRules(rule).build())
                     .build()
             )
+        }.onSuccess {
+            corsReady = true
             log.info("已配置对象存储 CORS: {}", origins)
-        }.onFailure { log.warn("设置对象存储 CORS 失败（浏览器直传可能被拦截）: {}", it.message) }
+        }.onFailure {
+            log.warn("设置对象存储 CORS 失败（浏览器直传可能被拦截，将在后续请求重试）: {}", it.message)
+        }
     }
 
     private fun applyPublicReadPolicy() {
