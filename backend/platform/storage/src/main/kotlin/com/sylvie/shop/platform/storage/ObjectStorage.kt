@@ -9,10 +9,13 @@ import software.amazon.awssdk.auth.credentials.StaticCredentialsProvider
 import software.amazon.awssdk.core.sync.RequestBody
 import software.amazon.awssdk.regions.Region
 import software.amazon.awssdk.services.s3.S3Client
+import software.amazon.awssdk.services.s3.model.CORSConfiguration
+import software.amazon.awssdk.services.s3.model.CORSRule
 import software.amazon.awssdk.services.s3.model.CreateBucketRequest
 import software.amazon.awssdk.services.s3.model.DeleteObjectRequest
 import software.amazon.awssdk.services.s3.model.GetObjectRequest
 import software.amazon.awssdk.services.s3.model.HeadBucketRequest
+import software.amazon.awssdk.services.s3.model.PutBucketCorsRequest
 import software.amazon.awssdk.services.s3.model.PutBucketPolicyRequest
 import software.amazon.awssdk.services.s3.model.PutObjectRequest
 import software.amazon.awssdk.services.s3.model.PutObjectResponse
@@ -31,6 +34,8 @@ data class StorageConfig(
     val publicBaseUrl: String = "http://127.0.0.1:9000/sylvie-shop-dev",
     val region: String = "us-east-1",
     val publicRead: Boolean = true,
+    /** 允许浏览器直传（预签名 PUT）的来源；开发环境默认放行，生产按域名配置 */
+    val corsAllowedOrigins: List<String> = listOf("*"),
 )
 
 data class PresignResult(
@@ -122,7 +127,29 @@ class S3ObjectStorage(private val config: StorageConfig) : ObjectStorage {
         if (config.publicRead) {
             applyPublicReadPolicy()
         }
+        applyCorsRule()
         bucketReady = true
+    }
+
+    /** 配置 bucket CORS，使浏览器可直传预签名 PUT 并读取响应。 */
+    private fun applyCorsRule() {
+        val origins = config.corsAllowedOrigins.map { it.trim() }.filter { it.isNotEmpty() }.ifEmpty { listOf("*") }
+        val rule = CORSRule.builder()
+            .allowedOrigins(origins)
+            .allowedMethods("GET", "PUT", "HEAD")
+            .allowedHeaders("*")
+            .exposeHeaders("ETag")
+            .maxAgeSeconds(3600)
+            .build()
+        runCatching {
+            s3Client.putBucketCors(
+                PutBucketCorsRequest.builder()
+                    .bucket(config.bucket)
+                    .corsConfiguration(CORSConfiguration.builder().corsRules(rule).build())
+                    .build()
+            )
+            log.info("已配置对象存储 CORS: {}", origins)
+        }.onFailure { log.warn("设置对象存储 CORS 失败（浏览器直传可能被拦截）: {}", it.message) }
     }
 
     private fun applyPublicReadPolicy() {

@@ -59,6 +59,7 @@ fun loadAppConfig(): AppConfig {
             bucket = env("STORAGE_BUCKET", "sylvie-shop-dev"),
             publicBaseUrl = env("STORAGE_PUBLIC_BASE_URL", "http://127.0.0.1:9000/sylvie-shop-dev"),
             publicRead = env("STORAGE_PUBLIC_READ", "true").toBoolean(),
+            corsAllowedOrigins = env("STORAGE_CORS_ALLOWED_ORIGINS", "*").split(","),
         ),
         support = SupportConfig(
             smsProvider = env("SMS_PROVIDER", "mock"),
