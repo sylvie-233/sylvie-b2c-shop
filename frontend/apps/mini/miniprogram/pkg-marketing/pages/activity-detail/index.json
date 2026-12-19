@@ -1,0 +1,10 @@
+{
+  "navigationBarTitleText": "活动详情",
+  "enablePullDownRefresh": true,
+  "backgroundTextStyle": "dark",
+  "usingComponents": {
+    "s-icon": "/components/icon/index",
+    "s-price": "/components/price/index",
+    "s-empty": "/components/empty/index"
+  }
+}

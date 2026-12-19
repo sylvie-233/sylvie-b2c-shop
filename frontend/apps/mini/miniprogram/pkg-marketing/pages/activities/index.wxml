@@ -1,0 +1,109 @@
+<view class="page activities-page">
+  <view class="activities-tabs">
+    <scroll-view scroll-x enhanced show-scrollbar="{{false}}" class="activities-tabs__scroll">
+      <view class="activities-tabs__row">
+        <view
+          wx:for="{{tabs}}"
+          wx:key="key"
+          class="activity-tab {{activeKey === item.key ? 'activity-tab--active' : ''}}"
+          data-key="{{item.key}}"
+          bindtap="onTabTap"
+        >
+          {{item.label}}
+        </view>
+      </view>
+    </scroll-view>
+  </view>
+
+  <view class="container activities-body">
+    <view wx:if="{{loading}}" class="activities-skeleton">
+      <view wx:for="{{[1,2,3]}}" wx:key="*this" class="card activities-skeleton__card">
+        <view class="skeleton activities-skeleton__cover" />
+        <view class="activities-skeleton__info">
+          <view class="skeleton activities-skeleton__line" />
+          <view class="skeleton activities-skeleton__line activities-skeleton__line--short" />
+          <view class="skeleton activities-skeleton__line activities-skeleton__line--mid" />
+        </view>
+      </view>
+    </view>
+
+    <view wx:elif="{{error}}" class="card activities-state">
+      <s-empty
+        icon="alert-circle"
+        title="活动加载失败"
+        description="{{error}}"
+        actionText="重新加载"
+        bind:action="onRetry"
+      />
+    </view>
+
+    <view wx:elif="{{!activities.length}}" class="card activities-state">
+      <s-empty
+        icon="zap"
+        title="暂无活动"
+        actionText="{{activeKey === 'all' ? '去逛逛' : '查看全部'}}"
+        bind:action="onEmptyAction"
+      />
+    </view>
+
+    <view wx:else class="activity-list">
+      <view
+        wx:for="{{activities}}"
+        wx:key="id"
+        class="card activity-card"
+        hover-class="activity-card--hover"
+        data-id="{{item.id}}"
+        bindtap="onActivityTap"
+      >
+        <view class="activity-card__cover activity-card__cover--{{item.type}}">
+          <image
+            wx:if="{{item.hasCover}}"
+            class="activity-card__cover-img"
+            src="{{item.cover}}"
+            mode="aspectFill"
+            lazy-load
+          />
+          <view wx:else class="activity-card__cover-fallback">
+            <view class="activity-card__cover-icon">
+              <s-icon
+                name="{{item.type === 2 ? 'gift' : item.type === 3 ? 'zap' : item.type === 4 ? 'star' : 'clock'}}"
+                size="46"
+                tone="white"
+              />
+            </view>
+            <text class="activity-card__cover-type">{{item.typeLabel}}</text>
+          </view>
+          <view class="activity-card__badge">
+            <text class="tag tag--solid tag--brand">{{item.typeLabel}}</text>
+          </view>
+        </view>
+
+        <view class="activity-card__body">
+          <text class="activity-card__name line-clamp-2">{{item.name}}</text>
+          <view class="activity-card__meta">
+            <s-icon name="clock" size="26" tone="muted" />
+            <text class="activity-card__time">{{item.startText}} 至 {{item.endText}}</text>
+          </view>
+          <view class="activity-card__foot">
+            <view class="activity-card__thumbs">
+              <image
+                wx:for="{{item.itemImages}}"
+                wx:for-item="img"
+                wx:key="*this"
+                class="activity-card__thumb"
+                src="{{img}}"
+                mode="aspectFill"
+                lazy-load
+              />
+              <text class="activity-card__count">{{item.itemCount}} 件商品</text>
+            </view>
+            <view class="activity-card__cta">
+              <text>查看活动</text>
+              <s-icon name="chevron-right" size="24" tone="white" />
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>

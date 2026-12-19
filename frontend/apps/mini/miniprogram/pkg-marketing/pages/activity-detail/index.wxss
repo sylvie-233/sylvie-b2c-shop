@@ -1,0 +1,363 @@
+.activity-detail-page {
+  min-height: 100vh;
+}
+
+.activity-hero {
+  position: relative;
+  height: 440rpx;
+  background: linear-gradient(135deg, #ff8654, #ea4a12 58%, #9a3010);
+  overflow: hidden;
+}
+
+.activity-hero--1 {
+  background: linear-gradient(135deg, #f87171, #dc2626 58%, #991b1b);
+}
+
+.activity-hero--2 {
+  background: linear-gradient(135deg, #34d399, #059669 55%, #2563eb);
+}
+
+.activity-hero--3 {
+  background: linear-gradient(135deg, #fbbf24, #ff5a1f 55%, #dc2626);
+}
+
+.activity-hero--4 {
+  background: linear-gradient(135deg, #60a5fa, #2563eb 55%, #ea4a12);
+}
+
+.activity-hero__img {
+  width: 100%;
+  height: 100%;
+}
+
+.activity-hero__fallback {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14rpx;
+  color: #ffffff;
+}
+
+.activity-hero__icon {
+  width: 112rpx;
+  height: 112rpx;
+  border-radius: 32rpx;
+  background: rgba(255, 255, 255, 0.18);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.activity-hero__type {
+  font-size: 38rpx;
+  font-weight: 700;
+}
+
+.activity-hero__shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(9, 9, 11, 0.06) 0%, rgba(9, 9, 11, 0.12) 40%, rgba(9, 9, 11, 0.72) 100%);
+}
+
+.activity-hero__share {
+  position: absolute;
+  top: 24rpx;
+  right: 24rpx;
+  z-index: 2;
+  width: 68rpx;
+  height: 68rpx;
+  border-radius: 50%;
+  background: rgba(9, 9, 11, 0.34);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.activity-hero__overlay {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1;
+  padding: 28rpx 24rpx 32rpx;
+  display: flex;
+  flex-direction: column;
+  gap: 10rpx;
+}
+
+.activity-hero__tags {
+  display: flex;
+  gap: 8rpx;
+}
+
+.activity-hero__name {
+  font-size: 38rpx;
+  font-weight: 700;
+  line-height: 1.3;
+  color: #ffffff;
+}
+
+.activity-hero__time-row {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+}
+
+.activity-hero__time {
+  font-size: 22rpx;
+  color: rgba(255, 255, 255, 0.86);
+  font-variant-numeric: tabular-nums;
+}
+
+.activity-hero__countdown {
+  align-self: flex-start;
+  margin-top: 4rpx;
+  padding: 8rpx 18rpx;
+  border-radius: var(--radius-full);
+  background: rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(6px);
+  border: 1rpx solid rgba(255, 255, 255, 0.28);
+  font-size: 23rpx;
+  font-weight: 600;
+  color: #ffffff;
+  font-variant-numeric: tabular-nums;
+}
+
+.activity-body {
+  position: relative;
+  margin-top: -24rpx;
+  padding-top: 0;
+}
+
+.activity-card {
+  padding: 24rpx 22rpx;
+}
+
+.activity-card__head {
+  margin-bottom: 16rpx;
+}
+
+.activity-card__title {
+  font-size: 30rpx;
+  font-weight: 700;
+  color: var(--ink-900);
+}
+
+.activity-info {
+  display: flex;
+  flex-direction: column;
+  gap: 14rpx;
+}
+
+.activity-info__row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20rpx;
+  font-size: 24rpx;
+}
+
+.activity-info__label {
+  color: var(--ink-500);
+  flex-shrink: 0;
+}
+
+.activity-info__value {
+  color: var(--ink-800);
+  text-align: right;
+}
+
+.activity-desc {
+  display: block;
+  margin-top: 18rpx;
+  padding-top: 16rpx;
+  border-top: 1rpx solid var(--ink-100);
+  font-size: 25rpx;
+  line-height: 1.65;
+  color: var(--ink-600);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.activity-goods-head {
+  margin: 28rpx 4rpx 16rpx;
+}
+
+.activity-item {
+  display: flex;
+  gap: 16rpx;
+  padding: 18rpx;
+}
+
+.activity-item + .activity-item {
+  margin-top: 16rpx;
+}
+
+.activity-item--soldout .activity-item__img {
+  opacity: 0.55;
+}
+
+.activity-item__media {
+  position: relative;
+  width: 176rpx;
+  height: 176rpx;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: var(--ink-50);
+  flex-shrink: 0;
+}
+
+.activity-item__img {
+  width: 100%;
+  height: 100%;
+}
+
+.activity-item__placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.activity-item__soldout {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(9, 9, 11, 0.42);
+  color: #ffffff;
+  font-size: 23rpx;
+  font-weight: 600;
+}
+
+.activity-item__body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8rpx;
+}
+
+.activity-item__name {
+  font-size: 26rpx;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--ink-900);
+}
+
+.activity-item__sku {
+  font-size: 21rpx;
+  color: var(--ink-400);
+}
+
+.activity-item__price-row {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8rpx;
+}
+
+.activity-item__original {
+  font-size: 21rpx;
+  color: var(--ink-400);
+  text-decoration: line-through;
+}
+
+.activity-item__limit {
+  padding: 2rpx 8rpx;
+  border-radius: 6rpx;
+  background: var(--brand-50);
+  color: var(--brand-700);
+  font-size: 19rpx;
+  font-weight: 600;
+}
+
+.activity-item__stock {
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+  margin-top: 2rpx;
+}
+
+.activity-item__track {
+  flex: 1;
+  max-width: 200rpx;
+  height: 10rpx;
+  border-radius: 999rpx;
+  background: var(--brand-100);
+  overflow: hidden;
+}
+
+.activity-item__fill {
+  height: 100%;
+  border-radius: 999rpx;
+  background: linear-gradient(90deg, #ff8654, #ff5a1f);
+}
+
+.activity-item__stock-text {
+  font-size: 19rpx;
+  color: var(--brand-600);
+  white-space: nowrap;
+}
+
+.activity-item__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12rpx;
+  margin-top: 4rpx;
+}
+
+.activity-item__remain {
+  font-size: 21rpx;
+  color: var(--ink-400);
+}
+
+.activity-item__btn {
+  min-width: 136rpx;
+  margin: 0;
+}
+
+.activity-state {
+  padding-top: 40rpx;
+}
+
+.activity-skeleton__cover {
+  height: 440rpx;
+  border-radius: 0;
+}
+
+.activity-skeleton__info {
+  margin-top: -32rpx;
+  position: relative;
+  padding: 32rpx 24rpx 12rpx;
+  background: var(--surface-subtle);
+  border-radius: 24rpx 24rpx 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16rpx;
+}
+
+.activity-skeleton__title {
+  width: 72%;
+  height: 44rpx;
+}
+
+.activity-skeleton__line {
+  width: 90%;
+  height: 28rpx;
+}
+
+.activity-skeleton__line--short {
+  width: 54%;
+}
+
+.activity-skeleton__card {
+  height: 240rpx;
+  margin-top: 20rpx;
+}

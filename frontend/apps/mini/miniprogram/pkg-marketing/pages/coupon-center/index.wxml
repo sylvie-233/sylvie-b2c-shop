@@ -1,0 +1,111 @@
+<view class="page coupon-center-page">
+  <view class="coupon-hero">
+    <view class="coupon-hero__circle coupon-hero__circle--a" />
+    <view class="coupon-hero__circle coupon-hero__circle--b" />
+    <view class="coupon-hero__content">
+      <view class="coupon-hero__brand">
+        <s-icon name="ticket" size="40" tone="white" />
+        <text class="coupon-hero__title">领券中心</text>
+      </view>
+      <text class="coupon-hero__sub">Sylvie 商城</text>
+    </view>
+  </view>
+
+  <view class="container coupon-body">
+    <scroll-view class="coupon-filters" scroll-x enhanced show-scrollbar="{{false}}">
+      <view class="coupon-filters__row">
+        <view
+          wx:for="{{filters}}"
+          wx:key="key"
+          class="filter-chip {{activeKey === item.key ? 'filter-chip--active' : ''}}"
+          data-key="{{item.key}}"
+          bindtap="onFilterTap"
+        >
+          {{item.label}}
+        </view>
+      </view>
+    </scroll-view>
+
+    <!-- 骨架 -->
+    <view wx:if="{{loading}}" class="coupon-skeleton">
+      <view wx:for="{{[1,2,3]}}" wx:key="*this" class="card coupon-skeleton__card">
+        <view class="skeleton coupon-skeleton__left" />
+        <view class="coupon-skeleton__right">
+          <view class="skeleton coupon-skeleton__line" />
+          <view class="skeleton coupon-skeleton__line coupon-skeleton__line--short" />
+          <view class="skeleton coupon-skeleton__btn" />
+        </view>
+      </view>
+    </view>
+
+    <!-- 失败 -->
+    <view wx:elif="{{error}}" class="card coupon-state">
+      <s-empty
+        icon="alert-circle"
+        title="优惠券加载失败"
+        description="{{error}}"
+        actionText="重新加载"
+        bind:action="onRetry"
+      />
+    </view>
+
+    <!-- 空态 -->
+    <view wx:elif="{{!filtered.length}}" class="card coupon-state">
+      <s-empty
+        icon="ticket"
+        title="暂无可领取优惠券"
+        actionText="{{activeKey === 'all' ? '去逛逛' : '查看全部'}}"
+        bind:action="onEmptyAction"
+      />
+    </view>
+
+    <!-- 券列表 -->
+    <view wx:else class="coupon-list">
+      <view
+        wx:for="{{filtered}}"
+        wx:key="id"
+        class="coupon-card {{item.canClaim ? '' : 'coupon-card--dim'}}"
+      >
+        <view class="coupon-card__left">
+          <view class="coupon-card__value">
+            <text wx:if="{{item.valuePrefix}}" class="coupon-card__symbol">{{item.valuePrefix}}</text>
+            <text>{{item.valueText}}</text>
+          </view>
+          <text class="coupon-card__condition">{{item.conditionText}}</text>
+        </view>
+
+        <view class="coupon-card__right">
+          <view class="coupon-card__head">
+            <text class="coupon-card__type">{{item.typeLabel}}</text>
+            <text class="tag tag--neutral">{{item.scopeText}}</text>
+          </view>
+          <text class="coupon-card__name line-clamp-2">{{item.couponName}}</text>
+          <text class="coupon-card__validity">{{item.validityText}}</text>
+
+          <view class="coupon-card__progress-row">
+            <view wx:if="{{item.totalLimited}}" class="coupon-progress">
+              <view class="coupon-progress__track">
+                <view class="coupon-progress__fill" style="width: {{item.progress}}%;" />
+              </view>
+              <text class="coupon-progress__text">已领 {{item.receivedCount}} / {{item.totalCount}}</text>
+            </view>
+            <text wx:else class="coupon-progress__text">已领 {{item.receivedCount}} 张</text>
+            <text wx:if="{{item.claimedOnce && !item.reachedLimit}}" class="coupon-card__claimed">
+              已领 {{item.claimedCount}}/{{item.perUserLimit}}
+            </text>
+          </view>
+
+          <button
+            class="btn btn--primary btn--xs coupon-card__btn {{!item.canClaim || claimingId === item.id ? 'btn--disabled' : ''}}"
+            hover-class="{{!item.canClaim ? '' : 'btn-hover'}}"
+            disabled="{{!item.canClaim || claimingId === item.id}}"
+            data-id="{{item.id}}"
+            bindtap="onClaimTap"
+          >
+            {{claimingId === item.id ? '领取中' : item.buttonLabel}}
+          </button>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>

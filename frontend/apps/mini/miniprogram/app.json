@@ -45,6 +45,15 @@
         "pages/messages/index",
         "pages/security/index"
       ]
+    },
+    {
+      "root": "pkg-marketing",
+      "name": "marketing",
+      "pages": [
+        "pages/coupon-center/index",
+        "pages/activities/index",
+        "pages/activity-detail/index"
+      ]
     }
   ],
   "preloadRule": {
@@ -69,7 +78,8 @@
     "pages/mine/index": {
       "network": "all",
       "packages": [
-        "member"
+        "member",
+        "marketing"
       ]
     }
   },

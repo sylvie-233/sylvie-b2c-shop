@@ -1,0 +1,156 @@
+<view class="page activity-detail-page">
+  <view wx:if="{{loading}}" class="activity-skeleton">
+    <view class="skeleton activity-skeleton__cover" />
+    <view class="activity-skeleton__info">
+      <view class="skeleton activity-skeleton__title" />
+      <view class="skeleton activity-skeleton__line" />
+      <view class="skeleton activity-skeleton__line activity-skeleton__line--short" />
+    </view>
+    <view class="container">
+      <view class="skeleton activity-skeleton__card" />
+      <view class="skeleton activity-skeleton__card" />
+    </view>
+  </view>
+
+  <view wx:elif="{{notFound}}" class="container activity-state">
+    <view class="card">
+      <s-empty icon="zap" title="活动不存在或已结束" actionText="返回首页" bind:action="onGoHome" />
+    </view>
+  </view>
+
+  <view wx:elif="{{error}}" class="container activity-state">
+    <view class="card">
+      <s-empty
+        icon="alert-circle"
+        title="活动加载失败"
+        description="{{error}}"
+        actionText="重新加载"
+        bind:action="onRetry"
+      />
+    </view>
+  </view>
+
+  <block wx:elif="{{view}}">
+    <!-- 头图 -->
+    <view class="activity-hero activity-hero--{{view.type}}">
+      <image wx:if="{{view.hasCover}}" class="activity-hero__img" src="{{view.cover}}" mode="aspectFill" />
+      <view wx:else class="activity-hero__fallback">
+        <view class="activity-hero__icon">
+          <s-icon
+            name="{{view.type === 2 ? 'gift' : view.type === 3 ? 'zap' : view.type === 4 ? 'star' : 'clock'}}"
+            size="60"
+            tone="white"
+          />
+        </view>
+        <text class="activity-hero__type">{{view.typeLabel}}</text>
+      </view>
+      <view class="activity-hero__shade" />
+      <button class="activity-hero__share" open-type="share">
+        <s-icon name="share" size="34" tone="white" />
+      </button>
+      <view class="activity-hero__overlay">
+        <view class="activity-hero__tags">
+          <text class="tag tag--solid tag--brand">{{view.typeLabel}}</text>
+          <text class="tag tag--solid tag--info">{{statusText}}</text>
+        </view>
+        <text class="activity-hero__name">{{view.name}}</text>
+        <view class="activity-hero__time-row">
+          <s-icon name="clock" size="28" tone="white" />
+          <text class="activity-hero__time">{{view.startText}} 至 {{view.endText}}</text>
+        </view>
+        <view wx:if="{{countdownText}}" class="activity-hero__countdown">
+          <text>{{countdownText}}</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="container activity-body">
+      <!-- 活动说明 -->
+      <view class="card activity-card">
+        <view class="activity-card__head">
+          <text class="activity-card__title">活动信息</text>
+        </view>
+        <view class="activity-info">
+          <view class="activity-info__row">
+            <text class="activity-info__label">活动类型</text>
+            <text class="activity-info__value">{{view.typeLabel}}</text>
+          </view>
+          <view class="activity-info__row">
+            <text class="activity-info__label">活动时间</text>
+            <text class="activity-info__value">{{view.startText}} 至 {{view.endText}}</text>
+          </view>
+          <view wx:if="{{view.limitPerUser > 0}}" class="activity-info__row">
+            <text class="activity-info__label">限购规则</text>
+            <text class="activity-info__value">每人限购 {{view.limitPerUser}} 件</text>
+          </view>
+        </view>
+        <text wx:if="{{view.description}}" class="activity-desc">{{view.description}}</text>
+      </view>
+
+      <!-- 活动商品 -->
+      <view class="activity-goods-head">
+        <text class="section-title">活动商品（{{view.itemCount}}）</text>
+      </view>
+
+      <view wx:if="{{!view.items.length}}" class="card activity-card">
+        <s-empty icon="package" title="暂无活动商品" size="sm" />
+      </view>
+
+      <view wx:else class="activity-items">
+        <view
+          wx:for="{{view.items}}"
+          wx:key="id"
+          class="card activity-item {{item.soldOut ? 'activity-item--soldout' : ''}}"
+          data-product-id="{{item.productId}}"
+          bindtap="onActivityItemTap"
+        >
+          <view class="activity-item__media">
+            <image wx:if="{{item.image}}" class="activity-item__img" src="{{item.image}}" mode="aspectFill" lazy-load />
+            <view wx:else class="activity-item__placeholder">
+              <s-icon name="image" size="44" tone="muted" />
+            </view>
+            <text wx:if="{{item.soldOut}}" class="activity-item__soldout">已售罄</text>
+          </view>
+
+          <view class="activity-item__body">
+            <text class="activity-item__name line-clamp-2">{{item.productName}}</text>
+            <text wx:if="{{item.skuName}}" class="activity-item__sku ellipsis">{{item.skuName}}</text>
+
+            <view class="activity-item__price-row">
+              <s-price value="{{item.activityPrice}}" size="md" />
+              <text wx:if="{{item.originalPriceText}}" class="activity-item__original">{{item.originalPriceText}}</text>
+              <text wx:if="{{item.limitPerUser > 0}}" class="activity-item__limit">限购 {{item.limitPerUser}} 件</text>
+            </view>
+
+            <view class="activity-item__stock">
+              <view class="activity-item__track">
+                <view class="activity-item__fill" style="width: {{item.progressPercent}}%;" />
+              </view>
+              <text class="activity-item__stock-text">
+                {{item.soldOut ? '已抢光' : '已抢 ' + item.progressPercent + '%'}}
+              </text>
+            </view>
+
+            <view class="activity-item__foot">
+              <text class="activity-item__remain">
+                {{item.soldOut ? '库存 0 件' : '剩余 ' + item.stockAvailable + ' 件'}}
+              </text>
+              <button
+                class="btn btn--primary btn--xs activity-item__btn {{item.soldOut || activityStatus !== 'ongoing' ? 'btn--disabled' : ''}}"
+                hover-class="{{item.soldOut || activityStatus !== 'ongoing' ? '' : 'btn-hover'}}"
+                disabled="{{item.soldOut || activityStatus !== 'ongoing'}}"
+                data-product-id="{{item.productId}}"
+                data-sold-out="{{item.soldOut}}"
+                catchtap="onBuyTap"
+              >
+                {{item.soldOut ? '已售罄' : activityStatus === 'upcoming' ? '即将开始' : activityStatus === 'ended' ? '已结束' : view.type === 3 ? '立即抢购' : '立即购买'}}
+              </button>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <view class="bottom-spacer" />
+    </view>
+  </block>
+</view>
