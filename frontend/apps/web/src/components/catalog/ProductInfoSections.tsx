@@ -19,6 +19,12 @@ export function ProductInfoSections({ product }: ProductInfoSectionsProps) {
     if (attr.name && attr.value) rows.push({ name: attr.name, value: attr.value });
   }
 
+  const packingList = (product.attributes ?? [])
+    .filter((attr) => attr.name.includes('包装'))
+    .flatMap((attr) => attr.value.split(/[、,，\n]/))
+    .map((item) => item.trim())
+    .filter(Boolean);
+
   const detailImages = (product.detailImages ?? []).filter((url) => Boolean(url && url.trim()));
   const hasDetailHtml = Boolean(product.detailHtml && product.detailHtml.trim());
   const hasDetail = hasDetailHtml || detailImages.length > 0;
@@ -54,6 +60,32 @@ export function ProductInfoSections({ product }: ProductInfoSectionsProps) {
         ) : (
           <p className="mt-4 text-sm text-ink-500">暂无规格参数</p>
         )}
+      </section>
+
+      {/* 包装清单 */}
+      <section
+        id="packing"
+        aria-labelledby="product-packing-title"
+        className="scroll-mt-24 rounded-2xl border border-ink-200/70 bg-surface p-4 shadow-xs sm:p-6"
+      >
+        <h2
+          id="product-packing-title"
+          className="flex items-center gap-2 text-lg font-bold tracking-tight text-ink-900"
+        >
+          <span aria-hidden="true" className="h-5 w-1 shrink-0 rounded-full bg-brand-500" />
+          包装清单
+        </h2>
+        <ul className="mt-4 grid gap-2 text-sm text-ink-700 sm:grid-cols-2">
+          {(packingList.length > 0
+            ? packingList
+            : ['商品主体 × 1', '配件 × 1', '使用说明 × 1', '包装 × 1']
+          ).map((item, index) => (
+            <li key={`${item}-${index}`} className="flex items-center gap-2 rounded-lg bg-ink-50/70 px-3 py-2">
+              <Icon name="check-circle" size={15} className="shrink-0 text-success-600" />
+              <span>{item}</span>
+            </li>
+          ))}
+        </ul>
       </section>
 
       {/* 图文详情 */}

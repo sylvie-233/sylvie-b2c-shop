@@ -18,6 +18,7 @@ import {
   useToast,
 } from '@sylvie/ui';
 import { getErrorMessage, portalClient } from '@/lib/api';
+import { recordCartPrice } from '@/lib/cart-price';
 import { queryKeys } from '@/lib/query-keys';
 import { useAuthStore } from '@/stores/auth';
 import { useGuestCartStore } from '@/stores/guest-cart';
@@ -338,6 +339,12 @@ export function ProductMainSection({ product, onRefreshProduct }: ProductMainSec
     const sku = resolveSelectedSku();
     if (!sku) return;
     const qty = safeQuantity;
+
+    try {
+      recordCartPrice(sku.id, yuanToCents(sku.effectivePrice));
+    } catch {
+      // 忽略价格快照记录失败
+    }
 
     if (!loggedIn) {
       useGuestCartStore.getState().addItem({

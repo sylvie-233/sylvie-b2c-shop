@@ -10,6 +10,7 @@ import { queryKeys } from '@/lib/query-keys';
 import { ProductInfoSections } from './ProductInfoSections';
 import { ProductMainSection } from './ProductMainSection';
 import { ProductQuestions } from './ProductQuestions';
+import { ProductRecommendations } from './ProductRecommendations';
 import { ProductReviews } from './ProductReviews';
 
 function parseProductId(raw: string): number | null {
@@ -229,6 +230,8 @@ export function ProductDetailClient({ productId }: ProductDetailClientProps) {
       <ProductReviews key={`reviews-${product.id}`} productId={product.id} />
 
       <ProductQuestions key={`questions-${product.id}`} productId={product.id} />
+
+      <ProductRecommendations productId={product.id} />
     </div>
   );
 }

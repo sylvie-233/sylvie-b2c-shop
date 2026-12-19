@@ -2,13 +2,52 @@
 
 import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
+import { useState } from 'react';
 import { apiCall, ApiError } from '@sylvie/api-client';
-import { Icon, Skeleton } from '@sylvie/ui';
+import { Icon, Skeleton, useToast } from '@sylvie/ui';
 import { EmptyBlock } from '@/components/common/EmptyBlock';
 import { FloorRenderer } from '@/components/home/FloorRenderer';
 import { getErrorMessage, portalClient } from '@/lib/api';
 import { queryKeys } from '@/lib/query-keys';
 import { ContentMissing, ContentQueryError } from './ui';
+
+
+function TopicShareButton({ title, description }: { title: string; description?: string }) {
+  const toast = useToast();
+  const [busy, setBusy] = useState(false);
+  const handleShare = async () => {
+    if (busy) return;
+    const url = typeof window !== 'undefined' ? window.location.href : '';
+    try {
+      if (typeof navigator !== 'undefined' && navigator.share) {
+        await navigator.share({ title, text: description, url });
+        return;
+      }
+      setBusy(true);
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(url);
+        toast.success('专题链接已复制，快去分享吧');
+      } else {
+        toast.info('请复制浏览器地址栏链接分享给好友');
+      }
+    } catch {
+      // 用户取消系统分享时忽略
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <button
+      type="button"
+      onClick={() => void handleShare()}
+      disabled={busy}
+      className="absolute top-4 right-4 z-10 inline-flex h-9 items-center gap-1.5 rounded-lg bg-white/15 px-3 text-xs font-medium text-white backdrop-blur-sm transition-colors hover:bg-white/25 disabled:opacity-60"
+    >
+      <Icon name="copy" size={14} />
+      分享专题
+    </button>
+  );
+}
 
 function TopicSkeleton() {
   return (
@@ -166,6 +205,7 @@ export function TopicView({ code }: TopicViewProps) {
           className="pointer-events-none absolute -bottom-20 left-1/4 h-56 w-56 rounded-full bg-brand-400/25 blur-3xl"
         />
 
+        <TopicShareButton title={title} description={subtitle} />
         <div className="relative flex min-h-[220px] flex-col justify-end p-5 sm:min-h-[280px] sm:p-8 lg:p-10">
           <div className="max-w-2xl">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-[11px] font-semibold tracking-wider text-white/90 uppercase backdrop-blur-sm">

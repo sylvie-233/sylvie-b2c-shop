@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { apiCall } from '@sylvie/api-client';
-import { cn, formatMoney, yuanToCents } from '@sylvie/shared';
+import { cn, formatMoney, yuanToCents, centsToYuan} from '@sylvie/shared';
 import {
   Button,
   Checkbox,
@@ -19,6 +19,7 @@ import {
 } from '@sylvie/ui';
 import { EmptyBlock } from '@/components/common/EmptyBlock';
 import { getErrorMessage, portalClient } from '@/lib/api';
+import { getCartRecordedPrice } from '@/lib/cart-price';
 import { queryKeys } from '@/lib/query-keys';
 import { useAuthStore } from '@/stores/auth';
 import {
@@ -922,6 +923,22 @@ export function CartPageClient() {
                                 活动价
                               </span>
                             ) : null}
+                            {(() => {
+                              if (!line.valid) return null;
+                              const recorded = getCartRecordedPrice(line.skuId);
+                              if (recorded === null) return null;
+                              try {
+                                const drop = recorded - yuanToCents(line.price);
+                                if (drop <= 0) return null;
+                                return (
+                                  <span className="inline-flex items-center gap-0.5 rounded-md bg-danger-50 px-2 py-0.5 text-[11px] leading-4 font-medium text-danger-700">
+                                    降价 {formatMoney(centsToYuan(drop))}
+                                  </span>
+                                );
+                              } catch {
+                                return null;
+                              }
+                            })()}
                           </div>
                           {!line.valid ? (
                             <p className="mt-2 inline-flex items-center gap-1 rounded-md bg-danger-50 px-2 py-1 text-xs leading-4 text-danger-700">
