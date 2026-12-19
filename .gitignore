@@ -30,6 +30,9 @@ frontend/**/.vite/
 frontend/**/coverage/
 frontend/pnpm-debug.log*
 
+# TypeScript
+*.tsbuildinfo
+
 # Generated local data
 backend/data/
 deploy/mysql/data/
