@@ -1,0 +1,10 @@
+{
+  "navigationBarTitleText": "客服中心",
+  "enablePullDownRefresh": true,
+  "backgroundTextStyle": "dark",
+  "usingComponents": {
+    "s-uploader": "/components/uploader/index",
+    "s-icon": "/components/icon/index",
+    "s-empty": "/components/empty/index"
+  }
+}

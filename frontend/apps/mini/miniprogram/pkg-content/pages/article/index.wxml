@@ -1,0 +1,39 @@
+<view class="page article-page">
+  <view wx:if="{{loading}}" class="container detail-skeleton">
+    <view class="skeleton detail-skeleton__title" />
+    <view class="skeleton detail-skeleton__line" />
+    <view class="skeleton detail-skeleton__block" />
+  </view>
+
+  <view wx:elif="{{notFound}}" class="container detail-state">
+    <view class="card">
+      <s-empty icon="book" title="文章不存在" actionText="返回" bind:action="onBack" />
+    </view>
+  </view>
+
+  <view wx:elif="{{error}}" class="container detail-state">
+    <view class="card">
+      <s-empty
+        icon="alert-circle"
+        title="文章加载失败"
+        description="{{error}}"
+        actionText="重新加载"
+        bind:action="onRetry"
+      />
+    </view>
+  </view>
+
+  <view wx:elif="{{view}}" class="container detail-body">
+    <view class="card article-card">
+      <text class="article-card__title">{{view.title}}</text>
+      <view class="article-card__meta">
+        <text wx:if="{{view.categoryName}}" class="tag tag--neutral">{{view.categoryName}}</text>
+        <text wx:if="{{view.dateText}}" class="article-card__meta-text">{{view.dateText}}</text>
+        <text class="article-card__meta-text">阅读 {{view.viewCount}}</text>
+      </view>
+      <image wx:if="{{view.cover}}" class="article-card__cover" src="{{view.cover}}" mode="widthFix" />
+      <rich-text wx:if="{{view.contentHtml}}" class="article-content" nodes="{{view.contentHtml}}" />
+      <text wx:else class="text-muted">暂无内容</text>
+    </view>
+  </view>
+</view>

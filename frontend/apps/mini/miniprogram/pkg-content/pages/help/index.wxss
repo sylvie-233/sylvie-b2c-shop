@@ -1,0 +1,158 @@
+.help-page {
+  min-height: 100vh;
+  padding-bottom: 24rpx;
+}
+
+.help-top {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  padding: 16rpx 24rpx 8rpx;
+  background: rgba(255, 255, 255, 0.98);
+  border-bottom: 1rpx solid var(--ink-100);
+}
+
+.help-search {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  height: 72rpx;
+  padding: 0 18rpx 0 24rpx;
+  border-radius: var(--radius-full);
+  background: var(--ink-50);
+  border: 1rpx solid var(--ink-200);
+}
+
+.help-search__input {
+  flex: 1;
+  min-width: 0;
+  height: 68rpx;
+  font-size: 26rpx;
+  color: var(--ink-900);
+}
+
+.help-search__clear {
+  width: 44rpx;
+  height: 44rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.help-categories {
+  width: 100%;
+  white-space: nowrap;
+  margin-top: 14rpx;
+}
+
+.help-categories__row {
+  display: inline-flex;
+  gap: 12rpx;
+  padding: 2rpx 0 8rpx;
+}
+
+.category-chip {
+  height: 54rpx;
+  padding: 0 22rpx;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-full);
+  background: var(--ink-50);
+  border: 1rpx solid transparent;
+  font-size: 24rpx;
+  color: var(--ink-600);
+  flex-shrink: 0;
+}
+
+.category-chip--active {
+  background: var(--brand-50);
+  border-color: var(--brand-200);
+  color: var(--brand-700);
+  font-weight: 600;
+}
+
+.help-body {
+  padding-top: 18rpx;
+}
+
+.help-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 16rpx;
+  padding: 22rpx;
+}
+
+.help-card + .help-card {
+  margin-top: 14rpx;
+}
+
+.help-card--hover {
+  opacity: 0.86;
+}
+
+.help-card__body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8rpx;
+}
+
+.help-card__title {
+  font-size: 28rpx;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--ink-900);
+}
+
+.help-card__summary {
+  font-size: 23rpx;
+  line-height: 1.55;
+  color: var(--ink-500);
+}
+
+.help-card__meta {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  margin-top: 4rpx;
+}
+
+.help-card__date {
+  font-size: 21rpx;
+  color: var(--ink-400);
+}
+
+.help-card__cover {
+  width: 152rpx;
+  height: 116rpx;
+  border-radius: var(--radius-md);
+  background: var(--ink-100);
+  flex-shrink: 0;
+}
+
+.help-skeleton__card {
+  padding: 22rpx;
+  margin-bottom: 14rpx;
+}
+
+.help-skeleton__text {
+  display: flex;
+  flex-direction: column;
+  gap: 12rpx;
+}
+
+.help-skeleton__title {
+  height: 32rpx;
+  width: 76%;
+}
+
+.help-skeleton__line {
+  height: 24rpx;
+  width: 100%;
+}
+
+.help-skeleton__line--short {
+  width: 48%;
+}

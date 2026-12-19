@@ -1,0 +1,46 @@
+<view class="page announcements-page">
+  <view class="container announcements-body">
+    <view wx:if="{{loading}}" class="announcements-skeleton">
+      <view wx:for="{{[1,2,3,4]}}" wx:key="*this" class="card announcements-skeleton__card">
+        <view class="skeleton announcements-skeleton__title" />
+        <view class="skeleton announcements-skeleton__line" />
+        <view class="skeleton announcements-skeleton__line announcements-skeleton__line--short" />
+      </view>
+    </view>
+
+    <view wx:elif="{{error}}" class="card">
+      <s-empty
+        icon="alert-circle"
+        title="公告加载失败"
+        description="{{error}}"
+        actionText="重新加载"
+        bind:action="onRetry"
+      />
+    </view>
+
+    <view wx:elif="{{!list.length}}" class="card">
+      <s-empty icon="megaphone" title="暂无公告" actionText="去逛逛" bind:action="onGoHome" />
+    </view>
+
+    <view wx:else class="announcement-list">
+      <view
+        wx:for="{{list}}"
+        wx:key="id"
+        class="card announcement-card"
+        hover-class="announcement-card--hover"
+        data-id="{{item.id}}"
+        bindtap="onItemTap"
+      >
+        <view class="announcement-card__head">
+          <view class="announcement-card__title-row">
+            <text wx:if="{{item.isTop}}" class="tag tag--brand">置顶</text>
+            <text class="announcement-card__title line-clamp-2">{{item.title}}</text>
+          </view>
+          <s-icon name="chevron-right" size="28" tone="muted" />
+        </view>
+        <text wx:if="{{item.summary}}" class="announcement-card__summary line-clamp-2">{{item.summary}}</text>
+        <text class="announcement-card__date">{{item.dateText}}</text>
+      </view>
+    </view>
+  </view>
+</view>

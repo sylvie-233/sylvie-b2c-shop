@@ -1,0 +1,199 @@
+<view class="page service-page">
+  <view class="container service-body">
+    <!-- 客服联系方式 -->
+    <view class="service-hero">
+      <view class="service-hero__circle" />
+      <view class="service-hero__row">
+        <view class="service-hero__icon">
+          <s-icon name="headset" size="44" tone="white" />
+        </view>
+        <view class="service-hero__info">
+          <text class="service-hero__title">联系客服</text>
+          <text wx:if="{{config && config.serviceHours}}" class="service-hero__hours">{{config.serviceHours}}</text>
+        </view>
+        <button class="service-hero__contact" open-type="contact" hover-class="btn-hover">
+          在线客服
+        </button>
+      </view>
+      <view wx:if="{{orderNo}}" class="service-hero__order" bindtap="onCopyOrderNo">
+        <text class="service-hero__order-label">关联订单</text>
+        <text class="service-hero__order-no">{{orderNo}}</text>
+        <s-icon name="copy" size="24" tone="white" />
+      </view>
+    </view>
+
+    <view wx:if="{{configLoading}}" class="service-loading">
+      <view class="spinner" />
+    </view>
+    <view wx:elif="{{configError}}" class="card service-config-error">
+      <text>{{configError}}</text>
+      <text class="text-brand" bindtap="onRetryConfig">重试</text>
+    </view>
+
+    <view class="card service-contact-card">
+      <view wx:if="{{config && config.servicePhone}}" class="service-row" bindtap="onCallPhone">
+        <view class="service-row__icon"><s-icon name="phone" size="34" tone="brand" /></view>
+        <view class="service-row__body">
+          <text class="service-row__label">客服电话</text>
+          <text class="service-row__value">{{config.servicePhone}}</text>
+        </view>
+        <view class="service-row__action">拨打</view>
+      </view>
+      <view class="service-row" bindtap="onGoHelp">
+        <view class="service-row__icon"><s-icon name="book" size="34" tone="brand" /></view>
+        <view class="service-row__body">
+          <text class="service-row__label">帮助中心</text>
+        </view>
+        <s-icon name="chevron-right" size="28" tone="muted" />
+      </view>
+    </view>
+
+    <!-- 投诉与建议 -->
+    <view class="service-section-head">
+      <text class="section-title">投诉与建议</text>
+      <button class="btn btn--primary btn--xs" hover-class="btn-hover" bindtap="onOpenCreate">
+        新建工单
+      </button>
+    </view>
+
+    <view wx:if="{{!loggedIn}}" class="card service-login-card">
+      <button class="btn btn--outline btn--sm btn--block" hover-class="btn-hover" bindtap="onGoLogin">
+        登录查看我的工单
+      </button>
+    </view>
+
+    <block wx:else>
+      <view wx:if="{{ticketsLoading}}" class="card service-tickets-loading">
+        <view class="loading-block">
+          <view class="spinner" />
+        </view>
+      </view>
+
+      <view wx:elif="{{ticketsError}}" class="card service-config-error">
+        <text>{{ticketsError}}</text>
+        <text class="text-brand" bindtap="onRetryTickets">重试</text>
+      </view>
+
+      <view wx:elif="{{!tickets.length}}" class="card">
+        <s-empty icon="message" title="暂无工单" size="sm" />
+      </view>
+
+      <view wx:else class="ticket-list">
+        <view
+          wx:for="{{tickets}}"
+          wx:key="ticketNo"
+          class="card ticket-card"
+          hover-class="ticket-card--hover"
+          data-no="{{item.ticketNo}}"
+          bindtap="onTicketTap"
+        >
+          <view class="ticket-card__head">
+            <text class="ticket-card__no ellipsis">工单 {{item.ticketNo}}</text>
+            <view class="ticket-card__tags">
+              <text class="tag tag--neutral">{{item.typeText}}</text>
+              <text class="tag tag--{{item.status === 0 ? 'warning' : item.status === 1 ? 'info' : item.status === 2 ? 'success' : 'neutral'}}">
+                {{item.statusText}}
+              </text>
+            </view>
+          </view>
+          <text class="ticket-card__desc line-clamp-2">{{item.description}}</text>
+          <view class="ticket-card__foot">
+            <text class="ticket-card__time">{{item.createdAtText}}</text>
+            <view class="ticket-card__more">
+              <text>查看</text>
+              <s-icon name="chevron-right" size="24" tone="muted" />
+            </view>
+          </view>
+        </view>
+      </view>
+    </block>
+
+    <view class="bottom-spacer" />
+  </view>
+
+  <!-- 新建工单弹层 -->
+  <view wx:if="{{createVisible}}" class="sheet-root">
+    <view class="mask" bindtap="onCloseCreate" />
+    <view class="sheet create-sheet" catchtap="noop">
+      <view class="sheet__header">
+        <text class="sheet__title">新建工单</text>
+        <view class="sheet-close" bindtap="onCloseCreate">
+          <s-icon name="close" size="36" tone="muted" />
+        </view>
+      </view>
+      <scroll-view class="sheet__body" scroll-y enhanced show-scrollbar="{{false}}">
+        <view class="field">
+          <text class="field__label">工单类型 <text class="field__required">*</text></text>
+          <view class="type-options">
+            <view
+              wx:for="{{ticketTypes}}"
+              wx:key="value"
+              class="type-option {{ticketType === item.value ? 'type-option--active' : ''}}"
+              data-type="{{item.value}}"
+              bindtap="onTypeTap"
+            >
+              {{item.label}}
+            </view>
+          </view>
+        </view>
+
+        <view class="field">
+          <text class="field__label">关联订单号</text>
+          <input
+            class="input"
+            value="{{ticketOrderNo}}"
+            maxlength="32"
+            placeholder="选填"
+            placeholder-class="input-placeholder"
+            bindinput="onOrderNoInput"
+          />
+        </view>
+
+        <view class="field">
+          <text class="field__label">问题描述 <text class="field__required">*</text></text>
+          <textarea
+            class="textarea create-textarea"
+            value="{{description}}"
+            maxlength="500"
+            placeholder="请描述遇到的问题或建议"
+            placeholder-class="input-placeholder"
+            bindinput="onDescriptionInput"
+          />
+          <text class="create-count">{{description.length}}/500</text>
+        </view>
+
+        <view class="field">
+          <text class="field__label">联系方式 <text class="field__required">*</text></text>
+          <input
+            class="input"
+            value="{{contact}}"
+            maxlength="64"
+            placeholder="手机号 / 邮箱 / 微信号"
+            placeholder-class="input-placeholder"
+            bindinput="onContactInput"
+          />
+        </view>
+
+        <view class="field">
+          <text class="field__label">图片凭证</text>
+          <s-uploader images="{{images}}" max="5" biz-type="ticket" bind:change="onImagesChange" />
+        </view>
+
+        <view wx:if="{{formError}}" class="create-error">
+          <s-icon name="alert-circle" size="28" tone="danger" />
+          <text>{{formError}}</text>
+        </view>
+      </scroll-view>
+      <view class="sheet__footer">
+        <button
+          class="btn btn--primary btn--lg btn--block {{submitting ? 'btn--disabled' : ''}}"
+          hover-class="{{submitting ? '' : 'btn-hover'}}"
+          disabled="{{submitting}}"
+          bindtap="onCreateSubmit"
+        >
+          {{submitting ? '提交中' : '提交工单'}}
+        </button>
+      </view>
+    </view>
+  </view>
+</view>

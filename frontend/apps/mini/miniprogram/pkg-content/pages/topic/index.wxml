@@ -1,0 +1,129 @@
+<view class="page topic-page">
+  <view wx:if="{{loading}}" class="topic-skeleton">
+    <view class="skeleton topic-skeleton__cover" />
+    <view class="container">
+      <view class="skeleton topic-skeleton__banner" />
+      <view class="topic-skeleton__grid">
+        <view wx:for="{{[1,2,3,4]}}" wx:key="*this" class="skeleton topic-skeleton__card" />
+      </view>
+    </view>
+  </view>
+
+  <view wx:elif="{{notFound}}" class="container topic-state">
+    <view class="card">
+      <s-empty icon="sparkles" title="专题不存在" actionText="去逛逛" bind:action="onGoAll" />
+    </view>
+  </view>
+
+  <view wx:elif="{{error}}" class="container topic-state">
+    <view class="card">
+      <s-empty
+        icon="alert-circle"
+        title="专题加载失败"
+        description="{{error}}"
+        actionText="重新加载"
+        bind:action="onRetry"
+      />
+    </view>
+  </view>
+
+  <block wx:elif="{{view}}">
+    <!-- 头图 -->
+    <view class="topic-hero {{view.hasCover ? '' : 'topic-hero--fallback'}}">
+      <image wx:if="{{view.hasCover}}" class="topic-hero__img" src="{{view.cover}}" mode="aspectFill" />
+      <view class="topic-hero__shade" />
+      <view class="topic-hero__content">
+        <text class="topic-hero__label">SYLVIE TOPIC</text>
+        <text class="topic-hero__title">{{view.title}}</text>
+        <text wx:if="{{view.shareDesc}}" class="topic-hero__desc">{{view.shareDesc}}</text>
+      </view>
+    </view>
+
+    <view class="container topic-body">
+      <block wx:for="{{view.floors}}" wx:key="id">
+        <!-- 轮播 -->
+        <view wx:if="{{item.type === 0 && item.banners.length}}" class="topic-floor">
+          <swiper
+            class="topic-banner"
+            circular
+            autoplay
+            interval="5000"
+            indicator-dots="{{item.banners.length > 1}}"
+            indicator-color="rgba(255,255,255,0.55)"
+            indicator-active-color="#ffffff"
+          >
+            <swiper-item wx:for="{{item.banners}}" wx:for-item="banner" wx:key="id">
+              <view
+                class="topic-banner__item"
+                data-link-type="{{banner.linkType}}"
+                data-link-value="{{banner.linkValue}}"
+                bindtap="onBannerTap"
+              >
+                <image wx:if="{{banner.image}}" class="topic-banner__img" src="{{banner.image}}" mode="aspectFill" />
+                <view wx:else class="topic-banner__fallback">
+                  <text>{{banner.title || 'Sylvie 精选'}}</text>
+                </view>
+              </view>
+            </swiper-item>
+          </swiper>
+        </view>
+
+        <!-- 金刚区 -->
+        <view wx:elif="{{item.type === 1 && item.navItems.length}}" class="card topic-nav">
+          <view class="topic-nav__grid">
+            <view
+              wx:for="{{item.navItems}}"
+              wx:for-item="nav"
+              wx:key="title"
+              class="topic-nav__item"
+              data-link-type="{{nav.linkType}}"
+              data-link-value="{{nav.linkValue}}"
+              bindtap="onNavTap"
+            >
+              <view class="topic-nav__icon">
+                <image wx:if="{{nav.hasIcon}}" class="topic-nav__img" src="{{nav.icon}}" mode="aspectFill" />
+                <s-icon wx:else name="grid" size="44" tone="brand" />
+              </view>
+              <text class="topic-nav__title ellipsis">{{nav.title}}</text>
+            </view>
+          </view>
+        </view>
+
+        <!-- 公告 -->
+        <view wx:elif="{{item.type === 4 && item.announcements.length}}" class="card topic-notices">
+          <view class="section-header">
+            <text class="section-title">{{item.title || '商城公告'}}</text>
+          </view>
+          <view
+            wx:for="{{item.announcements}}"
+            wx:for-item="notice"
+            wx:key="id"
+            class="topic-notice"
+            data-id="{{notice.id}}"
+            bindtap="onAnnouncementTap"
+          >
+            <s-icon name="megaphone" size="28" tone="brand" />
+            <text class="topic-notice__title ellipsis">{{notice.title}}</text>
+            <s-icon name="chevron-right" size="24" tone="muted" />
+          </view>
+        </view>
+
+        <!-- 商品 -->
+        <view wx:elif="{{item.type === 3 && item.products.length}}" class="topic-floor">
+          <view class="section-header">
+            <text class="section-title">{{item.title || item.name || '精选好物'}}</text>
+            <view class="section-more" bindtap="onFloorMoreTap">
+              <text>查看更多</text>
+              <s-icon name="chevron-right" size="24" tone="muted" />
+            </view>
+          </view>
+          <view class="topic-grid">
+            <s-product-card wx:for="{{item.products}}" wx:for-item="product" wx:key="id" product="{{product}}" />
+          </view>
+        </view>
+      </block>
+
+      <view class="bottom-spacer" />
+    </view>
+  </block>
+</view>

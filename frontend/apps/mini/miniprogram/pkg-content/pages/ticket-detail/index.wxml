@@ -1,0 +1,141 @@
+<view class="page ticket-detail-page">
+  <view wx:if="{{needLogin}}" class="container ticket-state">
+    <view class="card">
+      <s-empty icon="user" title="请先登录" actionText="去登录" bind:action="onGoLogin" />
+    </view>
+  </view>
+
+  <view wx:elif="{{loading}}" class="container ticket-skeleton">
+    <view class="skeleton ticket-skeleton__head" />
+    <view class="skeleton ticket-skeleton__card" />
+    <view class="skeleton ticket-skeleton__card ticket-skeleton__card--tall" />
+  </view>
+
+  <view wx:elif="{{notFound}}" class="container ticket-state">
+    <view class="card">
+      <s-empty icon="message" title="工单不存在" actionText="返回" bind:action="onBack" />
+    </view>
+  </view>
+
+  <view wx:elif="{{error}}" class="container ticket-state">
+    <view class="card">
+      <s-empty
+        icon="alert-circle"
+        title="工单加载失败"
+        description="{{error}}"
+        actionText="重新加载"
+        bind:action="onRetry"
+      />
+    </view>
+  </view>
+
+  <block wx:elif="{{ticket}}">
+    <view class="container ticket-body">
+      <!-- 状态头 -->
+      <view class="ticket-head ticket-head--{{ticket.statusTone}}">
+        <view class="ticket-head__top">
+          <view class="ticket-head__title-row">
+            <text class="ticket-head__status">{{ticket.statusText}}</text>
+            <text class="tag tag--neutral">{{ticket.typeText}}</text>
+          </view>
+          <view class="ticket-head__no-row" bindtap="onCopyNo">
+            <text class="ticket-head__no">工单号 {{ticket.ticketNo}}</text>
+            <s-icon name="copy" size="24" tone="muted" />
+          </view>
+        </view>
+        <view class="ticket-head__meta">
+          <text>提交时间：{{ticket.createdAtText}}</text>
+          <text wx:if="{{ticket.closedAtText}}">关闭时间：{{ticket.closedAtText}}</text>
+        </view>
+        <view wx:if="{{ticket.status !== 3}}" class="ticket-head__actions">
+          <button
+            class="btn btn--outline btn--xs"
+            hover-class="btn-hover"
+            disabled="{{closing}}"
+            bindtap="onCloseTicket"
+          >
+            {{closing ? '关闭中' : '关闭工单'}}
+          </button>
+        </view>
+      </view>
+
+      <!-- 问题信息 -->
+      <view class="card ticket-card">
+        <view class="detail-rows">
+          <view wx:if="{{ticket.orderNo}}" class="detail-row">
+            <text class="detail-row__label">关联订单</text>
+            <text class="detail-row__value mono">{{ticket.orderNo}}</text>
+          </view>
+          <view class="detail-row">
+            <text class="detail-row__label">联系方式</text>
+            <text class="detail-row__value">{{ticket.contact}}</text>
+          </view>
+        </view>
+        <view class="ticket-desc">
+          <text class="ticket-desc__label">问题描述</text>
+          <text class="ticket-desc__text">{{ticket.description}}</text>
+        </view>
+        <view wx:if="{{ticket.images.length}}" class="ticket-images">
+          <view
+            wx:for="{{ticket.images}}"
+            wx:key="*this"
+            class="ticket-images__item"
+            data-index="{{index}}"
+            bindtap="onPreviewImage"
+          >
+            <image class="ticket-images__img" src="{{item}}" mode="aspectFill" lazy-load />
+          </view>
+        </view>
+      </view>
+
+      <!-- 沟通记录 -->
+      <view class="card ticket-card">
+        <view class="ticket-card__head">
+          <text class="ticket-card__title">沟通记录</text>
+        </view>
+        <view wx:if="{{logs.length}}" class="chat-list">
+          <view
+            wx:for="{{logs}}"
+            wx:key="key"
+            class="chat-item {{item.isUser ? 'chat-item--user' : ''}}"
+          >
+            <view class="chat-item__meta-row">
+              <text class="chat-item__name">{{item.operatorName}}</text>
+              <text wx:if="{{item.actionText}}" class="chat-item__action">{{item.actionText}}</text>
+              <text class="chat-item__time">{{item.timeText}}</text>
+            </view>
+            <view class="chat-item__bubble">
+              <text wx:if="{{item.content}}">{{item.content}}</text>
+              <text wx:else class="text-muted">—</text>
+            </view>
+          </view>
+        </view>
+        <view wx:else class="text-muted ticket-empty">暂无沟通记录</view>
+      </view>
+
+      <view wx:if="{{ticket.status !== 3}}" class="bottom-spacer--safe" />
+      <view wx:else class="bottom-spacer" />
+    </view>
+
+    <!-- 回复栏 -->
+    <view wx:if="{{ticket.status !== 3}}" class="ticket-bar">
+      <textarea
+        class="ticket-bar__input"
+        value="{{replyText}}"
+        maxlength="500"
+        auto-height
+        placeholder="请输入回复内容"
+        placeholder-class="input-placeholder"
+        bindinput="onReplyInput"
+      />
+      <button
+        class="btn btn--primary btn--sm ticket-bar__btn {{sending || !replyText ? 'btn--disabled' : ''}}"
+        hover-class="{{sending || !replyText ? '' : 'btn-hover'}}"
+        disabled="{{sending || !replyText}}"
+        bindtap="onSendReply"
+      >
+        {{sending ? '发送中' : '发送'}}
+      </button>
+    </view>
+  </block>
+</view>

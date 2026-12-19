@@ -1,0 +1,323 @@
+.service-page {
+  min-height: 100vh;
+}
+
+.service-body {
+  padding-top: 20rpx;
+}
+
+.service-hero {
+  position: relative;
+  padding: 28rpx 24rpx;
+  border-radius: var(--radius-xl);
+  background: linear-gradient(135deg, #ff8654 0%, #ff5a1f 55%, #e2450f 100%);
+  color: #ffffff;
+  overflow: hidden;
+  box-shadow: var(--shadow-brand);
+}
+
+.service-hero__circle {
+  position: absolute;
+  width: 240rpx;
+  height: 240rpx;
+  right: -70rpx;
+  top: -100rpx;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.service-hero__row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+}
+
+.service-hero__icon {
+  width: 78rpx;
+  height: 78rpx;
+  border-radius: 22rpx;
+  background: rgba(255, 255, 255, 0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.service-hero__info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4rpx;
+}
+
+.service-hero__title {
+  font-size: 34rpx;
+  font-weight: 700;
+}
+
+.service-hero__hours {
+  font-size: 22rpx;
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.service-hero__contact {
+  flex-shrink: 0;
+  height: 64rpx;
+  padding: 0 26rpx;
+  border-radius: var(--radius-full);
+  background: #ffffff;
+  color: var(--brand-600);
+  font-size: 25rpx;
+  font-weight: 700;
+  line-height: 64rpx;
+}
+
+.service-hero__order {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+  margin-top: 20rpx;
+  padding-top: 18rpx;
+  border-top: 1rpx solid rgba(255, 255, 255, 0.22);
+}
+
+.service-hero__order-label {
+  font-size: 22rpx;
+  color: rgba(255, 255, 255, 0.78);
+  flex-shrink: 0;
+}
+
+.service-hero__order-no {
+  flex: 1;
+  min-width: 0;
+  font-size: 24rpx;
+  font-weight: 600;
+  font-family: 'JetBrains Mono', 'SFMono-Regular', Consolas, monospace;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.service-contact-card {
+  margin-top: 20rpx;
+  padding: 4rpx 22rpx;
+}
+
+.service-row {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  min-height: 96rpx;
+  padding: 14rpx 0;
+}
+
+.service-row + .service-row {
+  border-top: 1rpx solid var(--ink-100);
+}
+
+.service-row__icon {
+  width: 60rpx;
+  height: 60rpx;
+  border-radius: 16rpx;
+  background: var(--brand-50);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.service-row__body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4rpx;
+}
+
+.service-row__label {
+  font-size: 26rpx;
+  font-weight: 500;
+  color: var(--ink-900);
+}
+
+.service-row__value {
+  font-size: 25rpx;
+  font-weight: 600;
+  color: var(--brand-600);
+  font-variant-numeric: tabular-nums;
+}
+
+.service-row__action {
+  height: 52rpx;
+  padding: 0 20rpx;
+  line-height: 52rpx;
+  border-radius: var(--radius-full);
+  background: var(--brand-50);
+  color: var(--brand-700);
+  font-size: 23rpx;
+  font-weight: 600;
+}
+
+.service-loading {
+  display: flex;
+  justify-content: center;
+  padding: 24rpx 0;
+}
+
+.service-config-error {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 16rpx;
+  padding: 20rpx 22rpx;
+  font-size: 24rpx;
+  color: var(--ink-600);
+}
+
+.service-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 32rpx 4rpx 16rpx;
+}
+
+.service-login-card {
+  padding: 22rpx;
+}
+
+.service-tickets-loading {
+  padding: 12rpx;
+}
+
+.ticket-card {
+  padding: 22rpx;
+}
+
+.ticket-card + .ticket-card {
+  margin-top: 14rpx;
+}
+
+.ticket-card--hover {
+  opacity: 0.85;
+}
+
+.ticket-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12rpx;
+}
+
+.ticket-card__no {
+  flex: 1;
+  min-width: 0;
+  font-size: 23rpx;
+  color: var(--ink-500);
+  font-family: 'JetBrains Mono', 'SFMono-Regular', Consolas, monospace;
+}
+
+.ticket-card__tags {
+  display: flex;
+  gap: 6rpx;
+  flex-shrink: 0;
+}
+
+.ticket-card__desc {
+  display: block;
+  margin-top: 14rpx;
+  font-size: 26rpx;
+  line-height: 1.55;
+  color: var(--ink-800);
+}
+
+.ticket-card__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 16rpx;
+  padding-top: 14rpx;
+  border-top: 1rpx solid var(--ink-100);
+}
+
+.ticket-card__time {
+  font-size: 21rpx;
+  color: var(--ink-400);
+}
+
+.ticket-card__more {
+  display: inline-flex;
+  align-items: center;
+  gap: 2rpx;
+  font-size: 23rpx;
+  color: var(--ink-500);
+}
+
+/* 弹层 */
+.sheet-root {
+  position: relative;
+  z-index: 100;
+}
+
+.create-sheet {
+  max-height: 88vh;
+}
+
+.sheet-close {
+  width: 56rpx;
+  height: 56rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.type-options {
+  display: flex;
+  gap: 14rpx;
+}
+
+.type-option {
+  flex: 1;
+  height: 76rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-md);
+  background: var(--ink-50);
+  border: 1rpx solid var(--ink-200);
+  font-size: 26rpx;
+  color: var(--ink-700);
+}
+
+.type-option--active {
+  background: var(--brand-50);
+  border-color: var(--brand-500);
+  color: var(--brand-700);
+  font-weight: 600;
+}
+
+.create-textarea {
+  height: 200rpx;
+}
+
+.create-count {
+  display: block;
+  margin-top: 8rpx;
+  text-align: right;
+  font-size: 21rpx;
+  color: var(--ink-400);
+}
+
+.create-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 10rpx;
+  margin: 20rpx 0 8rpx;
+  padding: 16rpx 18rpx;
+  border-radius: var(--radius-md);
+  background: var(--danger-50);
+  font-size: 23rpx;
+  color: var(--danger-600);
+}

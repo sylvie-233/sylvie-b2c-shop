@@ -54,6 +54,19 @@
         "pages/activities/index",
         "pages/activity-detail/index"
       ]
+    },
+    {
+      "root": "pkg-content",
+      "name": "content",
+      "pages": [
+        "pages/announcements/index",
+        "pages/announcement-detail/index",
+        "pages/help/index",
+        "pages/article/index",
+        "pages/topic/index",
+        "pages/service/index",
+        "pages/ticket-detail/index"
+      ]
     }
   ],
   "preloadRule": {
@@ -79,7 +92,8 @@
       "network": "all",
       "packages": [
         "member",
-        "marketing"
+        "marketing",
+        "content"
       ]
     }
   },

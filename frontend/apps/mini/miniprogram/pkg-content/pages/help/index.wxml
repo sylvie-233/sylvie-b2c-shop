@@ -1,0 +1,98 @@
+<view class="page help-page">
+  <view class="help-top">
+    <view class="help-search">
+      <s-icon name="search" size="32" tone="muted" />
+      <input
+        class="help-search__input"
+        value="{{keyword}}"
+        maxlength="50"
+        confirm-type="search"
+        placeholder="搜索帮助文章"
+        placeholder-class="input-placeholder"
+        bindinput="onKeywordInput"
+        bindconfirm="onKeywordConfirm"
+      />
+      <view wx:if="{{keyword}}" class="help-search__clear" bindtap="onKeywordClear">
+        <s-icon name="close" size="26" tone="muted" />
+      </view>
+    </view>
+    <scroll-view class="help-categories" scroll-x enhanced show-scrollbar="{{false}}">
+      <view class="help-categories__row">
+        <view
+          wx:for="{{categories}}"
+          wx:key="key"
+          class="category-chip {{activeKey === item.key ? 'category-chip--active' : ''}}"
+          data-key="{{item.key}}"
+          bindtap="onCategoryTap"
+        >
+          {{item.label}}
+        </view>
+      </view>
+    </scroll-view>
+  </view>
+
+  <view class="container help-body">
+    <view wx:if="{{loading}}" class="help-skeleton">
+      <view wx:for="{{[1,2,3,4]}}" wx:key="*this" class="card help-skeleton__card">
+        <view class="help-skeleton__text">
+          <view class="skeleton help-skeleton__title" />
+          <view class="skeleton help-skeleton__line" />
+          <view class="skeleton help-skeleton__line help-skeleton__line--short" />
+        </view>
+      </view>
+    </view>
+
+    <view wx:elif="{{error}}" class="card">
+      <s-empty
+        icon="alert-circle"
+        title="帮助内容加载失败"
+        description="{{error}}"
+        actionText="重新加载"
+        bind:action="onRetry"
+      />
+    </view>
+
+    <view wx:elif="{{!articles.length}}" class="card">
+      <s-empty
+        icon="book"
+        title="暂无帮助文章"
+        actionText="{{keyword || activeKey !== 'all' ? '重置筛选' : '去逛逛'}}"
+        bind:action="onEmptyAction"
+      />
+    </view>
+
+    <view wx:else class="help-list">
+      <view
+        wx:for="{{articles}}"
+        wx:key="id"
+        class="card help-card"
+        hover-class="help-card--hover"
+        data-id="{{item.id}}"
+        bindtap="onArticleTap"
+      >
+        <view class="help-card__body">
+          <text class="help-card__title line-clamp-2">{{item.title}}</text>
+          <text wx:if="{{item.summary}}" class="help-card__summary line-clamp-2">{{item.summary}}</text>
+          <view class="help-card__meta">
+            <text wx:if="{{item.categoryName}}" class="tag tag--neutral">{{item.categoryName}}</text>
+            <text wx:if="{{item.dateText}}" class="help-card__date">{{item.dateText}}</text>
+          </view>
+        </view>
+        <image
+          wx:if="{{item.hasCover}}"
+          class="help-card__cover"
+          src="{{item.cover}}"
+          mode="aspectFill"
+          lazy-load
+        />
+      </view>
+
+      <view wx:if="{{loadingMore}}" class="loading-block">
+        <view class="spinner" />
+        <text>加载中</text>
+      </view>
+      <view wx:elif="{{hasMore}}" class="list-footer">上拉加载更多</view>
+      <view wx:else class="list-footer">没有更多了</view>
+    </view>
+  </view>
+</view>
