@@ -9887,6 +9887,422 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ApiError'
+  /api/portal/products/{id}/arrival-subscribe:
+    post:
+      tags:
+      - portal-product
+      summary: 订阅到货提醒
+      operationId: portalArrivalSubscribe
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ArrivalSubscribeRequest'
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ArrivalSubscribeResultDto'
+        default:
+          description: 错误响应（HTTP 状态码表达协议层，响应体为统一 ApiError）
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /api/portal/member/arrival-subscribes:
+    get:
+      tags:
+      - portal-member
+      summary: 我的到货提醒订阅
+      operationId: portalArrivalList
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ArrivalSubscribeDto'
+        default:
+          description: 错误响应（HTTP 状态码表达协议层，响应体为统一 ApiError）
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /api/portal/member/arrival-subscribes/{id}:
+    delete:
+      tags:
+      - portal-member
+      summary: 取消到货提醒订阅
+      operationId: portalArrivalCancel
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        '200':
+          description: 成功
+        default:
+          description: 错误响应（HTTP 状态码表达协议层，响应体为统一 ApiError）
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /api/admin/hot-keywords:
+    get:
+      tags:
+      - admin-product
+      summary: 热搜词列表
+      operationId: adminHotKeywordList
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: keyword
+        in: query
+        required: false
+        description: 热词关键词
+        schema:
+          type: string
+      - name: page
+        in: query
+        required: false
+        description: 页码，从 1 开始
+        schema:
+          type: integer
+          format: int32
+      - name: size
+        in: query
+        required: false
+        description: 每页条数，上限 100
+        schema:
+          type: integer
+          format: int32
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PageHotKeywordDto'
+        default:
+          description: 错误响应（HTTP 状态码表达协议层，响应体为统一 ApiError）
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+    post:
+      tags:
+      - admin-product
+      summary: 新增热搜词
+      operationId: adminHotKeywordCreate
+      security:
+      - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HotKeywordSaveRequest'
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HotKeywordDto'
+        default:
+          description: 错误响应（HTTP 状态码表达协议层，响应体为统一 ApiError）
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /api/admin/hot-keywords/{id}:
+    put:
+      tags:
+      - admin-product
+      summary: 修改热搜词
+      operationId: adminHotKeywordUpdate
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HotKeywordSaveRequest'
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HotKeywordDto'
+        default:
+          description: 错误响应（HTTP 状态码表达协议层，响应体为统一 ApiError）
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+    delete:
+      tags:
+      - admin-product
+      summary: 删除热搜词
+      operationId: adminHotKeywordDelete
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        '200':
+          description: 成功
+        default:
+          description: 错误响应（HTTP 状态码表达协议层，响应体为统一 ApiError）
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /api/admin/inventory/stock-orders:
+    get:
+      tags:
+      - admin-inventory
+      summary: 入库/出库单列表
+      operationId: adminStockOrderList
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: type
+        in: query
+        required: false
+        description: 类型：0入库单 1出库单
+        schema:
+          type: integer
+          format: int32
+      - name: status
+        in: query
+        required: false
+        description: 状态：0待确认 1已确认 2已取消
+        schema:
+          type: integer
+          format: int32
+      - name: keyword
+        in: query
+        required: false
+        description: 单据编号/备注关键词
+        schema:
+          type: string
+      - name: page
+        in: query
+        required: false
+        description: 页码，从 1 开始
+        schema:
+          type: integer
+          format: int32
+      - name: size
+        in: query
+        required: false
+        description: 每页条数，上限 100
+        schema:
+          type: integer
+          format: int32
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PageStockOrderDto'
+        default:
+          description: 错误响应（HTTP 状态码表达协议层，响应体为统一 ApiError）
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+    post:
+      tags:
+      - admin-inventory
+      summary: 创建入库/出库单
+      operationId: adminStockOrderCreate
+      security:
+      - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StockOrderCreateRequest'
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StockOrderDetailDto'
+        default:
+          description: 错误响应（HTTP 状态码表达协议层，响应体为统一 ApiError）
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /api/admin/inventory/stock-orders/{id}:
+    get:
+      tags:
+      - admin-inventory
+      summary: 入库/出库单详情
+      operationId: adminStockOrderDetail
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StockOrderDetailDto'
+        default:
+          description: 错误响应（HTTP 状态码表达协议层，响应体为统一 ApiError）
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /api/admin/inventory/stock-orders/{id}/confirm:
+    post:
+      tags:
+      - admin-inventory
+      summary: 确认入库/出库单
+      operationId: adminStockOrderConfirm
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StockOrderDetailDto'
+        default:
+          description: 错误响应（HTTP 状态码表达协议层，响应体为统一 ApiError）
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /api/admin/inventory/stock-orders/{id}/cancel:
+    post:
+      tags:
+      - admin-inventory
+      summary: 取消入库/出库单
+      operationId: adminStockOrderCancel
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StockOrderDetailDto'
+        default:
+          description: 错误响应（HTTP 状态码表达协议层，响应体为统一 ApiError）
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /api/admin/products/export:
+    get:
+      tags:
+      - admin-product
+      summary: 导出商品与 SKU CSV
+      operationId: adminProductExport
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: 商品 CSV 文件流
+          content:
+            text/csv; charset=utf-8:
+              schema:
+                type: string
+                format: binary
+        default:
+          description: 错误响应
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /api/admin/sensitive-words/export:
+    get:
+      tags:
+      - admin-review
+      summary: 导出敏感词 CSV
+      operationId: adminSensitiveWordExport
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: 敏感词 CSV 文件流
+          content:
+            text/csv; charset=utf-8:
+              schema:
+                type: string
+                format: binary
+        default:
+          description: 错误响应
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
 components:
   securitySchemes:
     bearerAuth:
@@ -20606,3 +21022,346 @@ components:
             type: integer
             format: int64
           description: 标签 ID 列表（仅手动标签）
+    ArrivalSubscribeRequest:
+      type: object
+      description: 到货提醒订阅请求
+      properties:
+        skuId:
+          type: integer
+          format: int64
+          description: SKU ID
+    ArrivalSubscribeResultDto:
+      type: object
+      description: 到货提醒订阅结果
+      properties:
+        subscribed:
+          type: boolean
+          description: 是否订阅成功
+        message:
+          type: string
+          description: 提示信息
+      required:
+      - subscribed
+      - message
+    ArrivalSubscribeDto:
+      type: object
+      description: 到货提醒订阅记录
+      properties:
+        id:
+          type: integer
+          format: int64
+        productId:
+          type: integer
+          format: int64
+        skuId:
+          type: integer
+          format: int64
+        productName:
+          type: string
+          description: 商品名称
+        skuName:
+          type: string
+          description: 规格名称
+        skuCode:
+          type: string
+          description: SKU 编码
+        imageUrl:
+          type: string
+          description: 图片地址
+        status:
+          type: integer
+          format: int32
+          description: 状态：0待通知 1已通知 2已取消
+        statusText:
+          type: string
+          description: 状态文案
+        notifiedAt:
+          type: string
+          nullable: true
+          description: 通知时间
+        createdAt:
+          type: string
+          description: 订阅时间
+      required:
+      - id
+      - productId
+      - skuId
+      - productName
+      - skuName
+      - skuCode
+      - imageUrl
+      - status
+      - statusText
+      - notifiedAt
+      - createdAt
+    HotKeywordDto:
+      type: object
+      description: 后台热搜词
+      properties:
+        id:
+          type: integer
+          format: int64
+        keyword:
+          type: string
+          description: 热词
+        sort:
+          type: integer
+          format: int32
+        status:
+          type: integer
+          format: int32
+          description: 状态：0停用 1启用
+        remark:
+          type: string
+          description: 备注
+        searchCount7d:
+          type: integer
+          format: int32
+          description: 近 7 天搜索次数
+        createdAt:
+          type: string
+          description: 创建时间
+      required:
+      - id
+      - keyword
+      - sort
+      - status
+      - remark
+      - searchCount7d
+      - createdAt
+    HotKeywordSaveRequest:
+      type: object
+      description: 热搜词保存请求
+      properties:
+        keyword:
+          type: string
+          description: 热词（1-32 字）
+        sort:
+          type: integer
+          format: int32
+        status:
+          type: integer
+          format: int32
+          description: 状态：0停用 1启用
+        remark:
+          type: string
+          description: 备注
+    PageHotKeywordDto:
+      type: object
+      description: HotKeywordDto 分页结果
+      properties:
+        list:
+          type: array
+          items:
+            $ref: '#/components/schemas/HotKeywordDto'
+        total:
+          type: integer
+          format: int64
+        page:
+          type: integer
+          format: int32
+        size:
+          type: integer
+          format: int32
+      required:
+      - list
+      - total
+      - page
+      - size
+    StockOrderItemInput:
+      type: object
+      description: 入库/出库单明细输入
+      properties:
+        skuId:
+          type: integer
+          format: int64
+        quantity:
+          type: integer
+          format: int32
+    StockOrderCreateRequest:
+      type: object
+      description: 创建入库/出库单请求
+      properties:
+        type:
+          type: integer
+          format: int32
+          description: 类型：0入库单 1出库单
+        remark:
+          type: string
+          description: 备注
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/StockOrderItemInput'
+    StockOrderDto:
+      type: object
+      description: 入库/出库单
+      properties:
+        id:
+          type: integer
+          format: int64
+        orderNo:
+          type: string
+          description: 单据编号
+        type:
+          type: integer
+          format: int32
+          description: 类型：0入库单 1出库单
+        typeText:
+          type: string
+          description: 类型文案
+        status:
+          type: integer
+          format: int32
+          description: 状态：0待确认 1已确认 2已取消
+        statusText:
+          type: string
+          description: 状态文案
+        remark:
+          type: string
+          description: 备注
+        operatorId:
+          type: integer
+          format: int64
+        itemCount:
+          type: integer
+          format: int32
+        totalQuantity:
+          type: integer
+          format: int32
+        createdAt:
+          type: string
+          description: 创建时间
+        confirmedAt:
+          type: string
+          nullable: true
+          description: 确认时间
+      required:
+      - id
+      - orderNo
+      - type
+      - typeText
+      - status
+      - statusText
+      - remark
+      - operatorId
+      - itemCount
+      - totalQuantity
+      - createdAt
+      - confirmedAt
+    StockOrderItemDto:
+      type: object
+      description: 入库/出库单明细
+      properties:
+        id:
+          type: integer
+          format: int64
+        skuId:
+          type: integer
+          format: int64
+        productId:
+          type: integer
+          format: int64
+        skuCode:
+          type: string
+          description: SKU 编码
+        productName:
+          type: string
+          description: 商品名称
+        skuName:
+          type: string
+          description: 规格名称
+        quantity:
+          type: integer
+          format: int32
+      required:
+      - id
+      - skuId
+      - productId
+      - skuCode
+      - productName
+      - skuName
+      - quantity
+    StockOrderDetailDto:
+      type: object
+      description: 入库/出库单详情
+      properties:
+        id:
+          type: integer
+          format: int64
+        orderNo:
+          type: string
+          description: 单据编号
+        type:
+          type: integer
+          format: int32
+          description: 类型：0入库单 1出库单
+        typeText:
+          type: string
+          description: 类型文案
+        status:
+          type: integer
+          format: int32
+          description: 状态：0待确认 1已确认 2已取消
+        statusText:
+          type: string
+          description: 状态文案
+        remark:
+          type: string
+          description: 备注
+        operatorId:
+          type: integer
+          format: int64
+        itemCount:
+          type: integer
+          format: int32
+        totalQuantity:
+          type: integer
+          format: int32
+        createdAt:
+          type: string
+          description: 创建时间
+        confirmedAt:
+          type: string
+          nullable: true
+          description: 确认时间
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/StockOrderItemDto'
+      required:
+      - id
+      - orderNo
+      - type
+      - typeText
+      - status
+      - statusText
+      - remark
+      - operatorId
+      - itemCount
+      - totalQuantity
+      - createdAt
+      - confirmedAt
+      - items
+    PageStockOrderDto:
+      type: object
+      description: StockOrderDto 分页结果
+      properties:
+        list:
+          type: array
+          items:
+            $ref: '#/components/schemas/StockOrderDto'
+        total:
+          type: integer
+          format: int64
+        page:
+          type: integer
+          format: int32
+        size:
+          type: integer
+          format: int32
+      required:
+      - list
+      - total
+      - page
+      - size

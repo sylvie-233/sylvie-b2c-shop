@@ -4610,6 +4610,196 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/portal/products/{id}/arrival-subscribe": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** 订阅到货提醒 */
+        post: operations["portalArrivalSubscribe"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/portal/member/arrival-subscribes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 我的到货提醒订阅 */
+        get: operations["portalArrivalList"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/portal/member/arrival-subscribes/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** 取消到货提醒订阅 */
+        delete: operations["portalArrivalCancel"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/hot-keywords": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 热搜词列表 */
+        get: operations["adminHotKeywordList"];
+        put?: never;
+        /** 新增热搜词 */
+        post: operations["adminHotKeywordCreate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/hot-keywords/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** 修改热搜词 */
+        put: operations["adminHotKeywordUpdate"];
+        post?: never;
+        /** 删除热搜词 */
+        delete: operations["adminHotKeywordDelete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/inventory/stock-orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 入库/出库单列表 */
+        get: operations["adminStockOrderList"];
+        put?: never;
+        /** 创建入库/出库单 */
+        post: operations["adminStockOrderCreate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/inventory/stock-orders/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 入库/出库单详情 */
+        get: operations["adminStockOrderDetail"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/inventory/stock-orders/{id}/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** 确认入库/出库单 */
+        post: operations["adminStockOrderConfirm"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/inventory/stock-orders/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** 取消入库/出库单 */
+        post: operations["adminStockOrderCancel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/products/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 导出商品与 SKU CSV */
+        get: operations["adminProductExport"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/sensitive-words/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 导出敏感词 CSV */
+        get: operations["adminSensitiveWordExport"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -12807,6 +12997,208 @@ export interface components {
         MemberTagsAssignRequest: {
             /** @description 标签 ID 列表（仅手动标签） */
             tagIds?: number[];
+        };
+        /** @description 到货提醒订阅请求 */
+        ArrivalSubscribeRequest: {
+            /**
+             * Format: int64
+             * @description SKU ID
+             */
+            skuId?: number;
+        };
+        /** @description 到货提醒订阅结果 */
+        ArrivalSubscribeResultDto: {
+            /** @description 是否订阅成功 */
+            subscribed: boolean;
+            /** @description 提示信息 */
+            message: string;
+        };
+        /** @description 到货提醒订阅记录 */
+        ArrivalSubscribeDto: {
+            /** Format: int64 */
+            id: number;
+            /** Format: int64 */
+            productId: number;
+            /** Format: int64 */
+            skuId: number;
+            /** @description 商品名称 */
+            productName: string;
+            /** @description 规格名称 */
+            skuName: string;
+            /** @description SKU 编码 */
+            skuCode: string;
+            /** @description 图片地址 */
+            imageUrl: string;
+            /**
+             * Format: int32
+             * @description 状态：0待通知 1已通知 2已取消
+             */
+            status: number;
+            /** @description 状态文案 */
+            statusText: string;
+            /** @description 通知时间 */
+            notifiedAt: string | null;
+            /** @description 订阅时间 */
+            createdAt: string;
+        };
+        /** @description 后台热搜词 */
+        HotKeywordDto: {
+            /** Format: int64 */
+            id: number;
+            /** @description 热词 */
+            keyword: string;
+            /** Format: int32 */
+            sort: number;
+            /**
+             * Format: int32
+             * @description 状态：0停用 1启用
+             */
+            status: number;
+            /** @description 备注 */
+            remark: string;
+            /**
+             * Format: int32
+             * @description 近 7 天搜索次数
+             */
+            searchCount7d: number;
+            /** @description 创建时间 */
+            createdAt: string;
+        };
+        /** @description 热搜词保存请求 */
+        HotKeywordSaveRequest: {
+            /** @description 热词（1-32 字） */
+            keyword?: string;
+            /** Format: int32 */
+            sort?: number;
+            /**
+             * Format: int32
+             * @description 状态：0停用 1启用
+             */
+            status?: number;
+            /** @description 备注 */
+            remark?: string;
+        };
+        /** @description HotKeywordDto 分页结果 */
+        PageHotKeywordDto: {
+            list: components["schemas"]["HotKeywordDto"][];
+            /** Format: int64 */
+            total: number;
+            /** Format: int32 */
+            page: number;
+            /** Format: int32 */
+            size: number;
+        };
+        /** @description 入库/出库单明细输入 */
+        StockOrderItemInput: {
+            /** Format: int64 */
+            skuId?: number;
+            /** Format: int32 */
+            quantity?: number;
+        };
+        /** @description 创建入库/出库单请求 */
+        StockOrderCreateRequest: {
+            /**
+             * Format: int32
+             * @description 类型：0入库单 1出库单
+             */
+            type?: number;
+            /** @description 备注 */
+            remark?: string;
+            items?: components["schemas"]["StockOrderItemInput"][];
+        };
+        /** @description 入库/出库单 */
+        StockOrderDto: {
+            /** Format: int64 */
+            id: number;
+            /** @description 单据编号 */
+            orderNo: string;
+            /**
+             * Format: int32
+             * @description 类型：0入库单 1出库单
+             */
+            type: number;
+            /** @description 类型文案 */
+            typeText: string;
+            /**
+             * Format: int32
+             * @description 状态：0待确认 1已确认 2已取消
+             */
+            status: number;
+            /** @description 状态文案 */
+            statusText: string;
+            /** @description 备注 */
+            remark: string;
+            /** Format: int64 */
+            operatorId: number;
+            /** Format: int32 */
+            itemCount: number;
+            /** Format: int32 */
+            totalQuantity: number;
+            /** @description 创建时间 */
+            createdAt: string;
+            /** @description 确认时间 */
+            confirmedAt: string | null;
+        };
+        /** @description 入库/出库单明细 */
+        StockOrderItemDto: {
+            /** Format: int64 */
+            id: number;
+            /** Format: int64 */
+            skuId: number;
+            /** Format: int64 */
+            productId: number;
+            /** @description SKU 编码 */
+            skuCode: string;
+            /** @description 商品名称 */
+            productName: string;
+            /** @description 规格名称 */
+            skuName: string;
+            /** Format: int32 */
+            quantity: number;
+        };
+        /** @description 入库/出库单详情 */
+        StockOrderDetailDto: {
+            /** Format: int64 */
+            id: number;
+            /** @description 单据编号 */
+            orderNo: string;
+            /**
+             * Format: int32
+             * @description 类型：0入库单 1出库单
+             */
+            type: number;
+            /** @description 类型文案 */
+            typeText: string;
+            /**
+             * Format: int32
+             * @description 状态：0待确认 1已确认 2已取消
+             */
+            status: number;
+            /** @description 状态文案 */
+            statusText: string;
+            /** @description 备注 */
+            remark: string;
+            /** Format: int64 */
+            operatorId: number;
+            /** Format: int32 */
+            itemCount: number;
+            /** Format: int32 */
+            totalQuantity: number;
+            /** @description 创建时间 */
+            createdAt: string;
+            /** @description 确认时间 */
+            confirmedAt: string | null;
+            items: components["schemas"]["StockOrderItemDto"][];
+        };
+        /** @description StockOrderDto 分页结果 */
+        PageStockOrderDto: {
+            list: components["schemas"]["StockOrderDto"][];
+            /** Format: int64 */
+            total: number;
+            /** Format: int32 */
+            page: number;
+            /** Format: int32 */
+            size: number;
         };
     };
     responses: never;
@@ -22369,6 +22761,456 @@ export interface operations {
                 };
             };
             /** @description 错误响应（HTTP 状态码表达协议层，响应体为统一 ApiError） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    portalArrivalSubscribe: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ArrivalSubscribeRequest"];
+            };
+        };
+        responses: {
+            /** @description 成功 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ArrivalSubscribeResultDto"];
+                };
+            };
+            /** @description 错误响应（HTTP 状态码表达协议层，响应体为统一 ApiError） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    portalArrivalList: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 成功 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ArrivalSubscribeDto"][];
+                };
+            };
+            /** @description 错误响应（HTTP 状态码表达协议层，响应体为统一 ApiError） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    portalArrivalCancel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 成功 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description 错误响应（HTTP 状态码表达协议层，响应体为统一 ApiError） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    adminHotKeywordList: {
+        parameters: {
+            query?: {
+                /** @description 热词关键词 */
+                keyword?: string;
+                /** @description 页码，从 1 开始 */
+                page?: number;
+                /** @description 每页条数，上限 100 */
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 成功 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageHotKeywordDto"];
+                };
+            };
+            /** @description 错误响应（HTTP 状态码表达协议层，响应体为统一 ApiError） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    adminHotKeywordCreate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HotKeywordSaveRequest"];
+            };
+        };
+        responses: {
+            /** @description 成功 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HotKeywordDto"];
+                };
+            };
+            /** @description 错误响应（HTTP 状态码表达协议层，响应体为统一 ApiError） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    adminHotKeywordUpdate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HotKeywordSaveRequest"];
+            };
+        };
+        responses: {
+            /** @description 成功 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HotKeywordDto"];
+                };
+            };
+            /** @description 错误响应（HTTP 状态码表达协议层，响应体为统一 ApiError） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    adminHotKeywordDelete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 成功 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description 错误响应（HTTP 状态码表达协议层，响应体为统一 ApiError） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    adminStockOrderList: {
+        parameters: {
+            query?: {
+                /** @description 类型：0入库单 1出库单 */
+                type?: number;
+                /** @description 状态：0待确认 1已确认 2已取消 */
+                status?: number;
+                /** @description 单据编号/备注关键词 */
+                keyword?: string;
+                /** @description 页码，从 1 开始 */
+                page?: number;
+                /** @description 每页条数，上限 100 */
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 成功 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageStockOrderDto"];
+                };
+            };
+            /** @description 错误响应（HTTP 状态码表达协议层，响应体为统一 ApiError） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    adminStockOrderCreate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StockOrderCreateRequest"];
+            };
+        };
+        responses: {
+            /** @description 成功 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StockOrderDetailDto"];
+                };
+            };
+            /** @description 错误响应（HTTP 状态码表达协议层，响应体为统一 ApiError） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    adminStockOrderDetail: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 成功 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StockOrderDetailDto"];
+                };
+            };
+            /** @description 错误响应（HTTP 状态码表达协议层，响应体为统一 ApiError） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    adminStockOrderConfirm: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 成功 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StockOrderDetailDto"];
+                };
+            };
+            /** @description 错误响应（HTTP 状态码表达协议层，响应体为统一 ApiError） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    adminStockOrderCancel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 成功 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StockOrderDetailDto"];
+                };
+            };
+            /** @description 错误响应（HTTP 状态码表达协议层，响应体为统一 ApiError） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    adminProductExport: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 商品 CSV 文件流 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv; charset=utf-8": string;
+                };
+            };
+            /** @description 错误响应 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    adminSensitiveWordExport: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 敏感词 CSV 文件流 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv; charset=utf-8": string;
+                };
+            };
+            /** @description 错误响应 */
             default: {
                 headers: {
                     [name: string]: unknown;

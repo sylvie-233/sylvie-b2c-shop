@@ -3,6 +3,7 @@ package com.sylvie.shop.inventory.web
 import com.sylvie.shop.inventory.application.InventoryAdminService
 import com.sylvie.shop.inventory.application.InventoryChangeTypes
 import com.sylvie.shop.inventory.application.StockAdjustRequest
+import com.sylvie.shop.inventory.application.StockOrderCreateRequest
 import com.sylvie.shop.inventory.application.StocktakeCreateRequest
 import com.sylvie.shop.inventory.application.StocktakeFinishRequest
 import com.sylvie.shop.inventory.application.StocktakeUpdateItemsRequest
@@ -24,6 +25,7 @@ class AdminInventoryApiModule(
         registerStocks()
         registerLogs()
         registerStocktakes()
+        registerStockOrders()
     }
 
     private fun Route.registerStocks() {
@@ -111,6 +113,40 @@ class AdminInventoryApiModule(
         }
     }
 
+        private fun Route.registerStockOrders() {
+            adminGet("/stock-orders", "inventory:order", "库存管理") {
+                service.listStockOrders(
+                    type = queryInt("type"),
+                    status = queryInt("status"),
+                    keyword = query("keyword"),
+                    query = queryPage(),
+                )
+            }
+            adminPost("/stock-orders", "inventory:order", "库存管理", "创建入库/出库单") {
+                val req = body<StockOrderCreateRequest>()
+                val created = service.createStockOrder(req, adminPrincipal().adminId)
+                opObjectId = created.id.toString()
+                opSummary = "创建${created.typeText} ${created.orderNo}，明细 ${created.itemCount} 条，共 ${created.totalQuantity} 件"
+                created
+            }
+            adminGet("/stock-orders/{id}", "inventory:order", "库存管理") {
+                service.getStockOrderDetail(longParam("id"))
+            }
+            adminPost("/stock-orders/{id}/confirm", "inventory:order", "库存管理", "确认入库/出库单") {
+                val id = longParam("id")
+                val detail = service.confirmStockOrder(id, adminPrincipal().adminId)
+                opObjectId = id.toString()
+                opSummary = "确认${detail.typeText} ${detail.orderNo}，明细 ${detail.itemCount} 条，共 ${detail.totalQuantity} 件"
+                detail
+            }
+            adminPost("/stock-orders/{id}/cancel", "inventory:order", "库存管理", "取消入库/出库单") {
+                val id = longParam("id")
+                val detail = service.cancelStockOrder(id)
+                opObjectId = id.toString()
+                opSummary = "取消${detail.typeText} ${detail.orderNo}"
+                detail
+            }
+        }
 }
 
 private fun parseBoolean(raw: String?): Boolean {

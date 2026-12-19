@@ -10,6 +10,7 @@ import com.sylvie.shop.platform.cache.CacheClient
 import com.sylvie.shop.platform.common.BizNoGenerator
 import com.sylvie.shop.platform.jobs.ScheduledJob
 import com.sylvie.shop.platform.web.ApiModule
+import com.sylvie.shop.product.api.ArrivalNotifyPort
 import com.sylvie.shop.product.api.ProductQuery
 import com.sylvie.shop.product.api.SkuStockPort
 import org.koin.core.qualifier.named
@@ -20,7 +21,7 @@ import org.koin.dsl.module
  * 基础单例 CacheClient / BizNoGenerator / ProductQuery 由 app 统一提供，本模块不重复定义。
  */
 val inventoryKoinModule = module {
-    single { InventoryCore(get<CacheClient>()) }
+    single { InventoryCore(get<CacheClient>(), getOrNull<ArrivalNotifyPort>()) }
     single<InventoryCommand> { get<InventoryCore>() }
     single<SkuStockPort> { get<InventoryCore>() }
 

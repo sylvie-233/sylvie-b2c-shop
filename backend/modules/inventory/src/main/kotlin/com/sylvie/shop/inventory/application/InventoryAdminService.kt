@@ -2,6 +2,8 @@ package com.sylvie.shop.inventory.application
 
 import com.sylvie.shop.inventory.api.StockInfo
 import com.sylvie.shop.inventory.infrastructure.InvStockLogTable
+import com.sylvie.shop.inventory.infrastructure.InvStockOrderItemTable
+import com.sylvie.shop.inventory.infrastructure.InvStockOrderTable
 import com.sylvie.shop.inventory.infrastructure.InvStockTable
 import com.sylvie.shop.inventory.infrastructure.InvStocktakeItemTable
 import com.sylvie.shop.inventory.infrastructure.InvStocktakeTable
@@ -28,6 +30,8 @@ import org.jetbrains.exposed.v1.core.and
 import org.jetbrains.exposed.v1.core.eq
 import org.jetbrains.exposed.v1.core.greaterEq
 import org.jetbrains.exposed.v1.core.inList
+import org.jetbrains.exposed.v1.core.like
+import org.jetbrains.exposed.v1.core.or
 import org.jetbrains.exposed.v1.core.lessEq
 import org.jetbrains.exposed.v1.core.vendors.ForUpdateOption
 import org.jetbrains.exposed.v1.jdbc.selectAll
@@ -466,6 +470,206 @@ class InventoryAdminService(
             finishedAt = TimeUtils.formatIso(row[InvStocktakeTable.finishedAt]),
             items = itemRows,
         )
+    }
+
+
+    // ==================== 入库 / 出库单 ====================
+
+    suspend fun listStockOrders(
+        type: Int?,
+        status: Int?,
+        keyword: String?,
+        query: PageQuery,
+    ): PageResult<StockOrderDto> {
+        if (type != null && type !in 0..1) paramError("单据类型不合法", "type")
+        if (status != null && status !in 0..2) paramError("单据状态不合法", "status")
+        val kw = keyword?.trim()?.takeIf { it.isNotEmpty() }
+        return dbQuery {
+            var cond: Op<Boolean> = InvStockOrderTable.notDeleted()
+            if (type != null) cond = cond and (InvStockOrderTable.type eq type.toShort())
+            if (status != null) cond = cond and (InvStockOrderTable.status eq status.toShort())
+            if (kw != null) cond = cond and ((InvStockOrderTable.orderNo like "%$kw%") or (InvStockOrderTable.remark like "%$kw%"))
+            val total = InvStockOrderTable.selectAll().where { cond }.count()
+            val rows = InvStockOrderTable.selectAll().where { cond }
+                .orderBy(InvStockOrderTable.createdAt to SortOrder.DESC, InvStockOrderTable.id to SortOrder.DESC)
+                .limit(query.safeSize)
+                .offset(query.offset)
+                .toList()
+            val ids = rows.map { it[InvStockOrderTable.id] }
+            val stats: Map<Long, Pair<Int, Int>> = if (ids.isEmpty()) emptyMap() else {
+                InvStockOrderItemTable.selectAll()
+                    .where { (InvStockOrderItemTable.orderId inList ids) and InvStockOrderItemTable.notDeleted() }
+                    .toList()
+                    .groupBy { it[InvStockOrderItemTable.orderId] }
+                    .mapValues { (_, items) -> items.size to items.sumOf { it[InvStockOrderItemTable.quantity] } }
+            }
+            val list = rows.map { row ->
+                val id = row[InvStockOrderTable.id]
+                val stat = stats[id]
+                StockOrderDto(
+                    id = id,
+                    orderNo = row[InvStockOrderTable.orderNo],
+                    type = row[InvStockOrderTable.type].toInt(),
+                    typeText = stockOrderTypeText(row[InvStockOrderTable.type].toInt()),
+                    status = row[InvStockOrderTable.status].toInt(),
+                    statusText = stockOrderStatusText(row[InvStockOrderTable.status].toInt()),
+                    remark = row[InvStockOrderTable.remark],
+                    operatorId = row[InvStockOrderTable.operatorId],
+                    itemCount = stat?.first ?: 0,
+                    totalQuantity = stat?.second ?: 0,
+                    createdAt = TimeUtils.formatIso(row[InvStockOrderTable.createdAt]) ?: "",
+                    confirmedAt = TimeUtils.formatIso(row[InvStockOrderTable.confirmedAt]),
+                )
+            }
+            PageResult.of(list, total, query)
+        }
+    }
+
+    suspend fun createStockOrder(req: StockOrderCreateRequest, operatorId: Long): StockOrderDetailDto {
+        if (req.type !in 0..1) paramError("单据类型不合法", "type")
+        val remark = req.remark.trim()
+        if (remark.length > 255) paramError("备注不能超过 255 字", "remark")
+        if (req.items.isEmpty()) paramError("请至少添加一个商品", "items")
+        if (req.items.size > 100) paramError("单张单据最多 100 条明细", "items")
+        if (req.items.any { it.skuId <= 0 }) paramError("SKU ID 不合法", "items")
+        if (req.items.any { it.quantity <= 0 }) paramError("数量必须大于 0", "items")
+        val skuIds = req.items.map { it.skuId }
+        if (skuIds.distinct().size != skuIds.size) paramError("明细中存在重复 SKU", "items")
+        val selected = req.items.map { StockOrderItemInput(it.skuId, it.quantity) }
+        val snapshots = fetchSnapshots(skuIds)
+        val products = fetchProducts(snapshots.values.map { it.productId }.distinct())
+        val orderNo = ("IO" + bizNoGenerator.next("")).take(32)
+        val createdId = dbTx {
+            val existingStocks = InvStockTable.selectAll()
+                .where { (InvStockTable.skuId inList skuIds) and InvStockTable.notDeleted() }
+                .map { it[InvStockTable.skuId] }
+                .toSet()
+            val missing = skuIds.filter { it !in existingStocks }
+            if (missing.isNotEmpty()) bizError(ErrorCodes.SKU_NOT_FOUND, "SKU 库存不存在: ${missing.joinToString(",")}")
+            val newId = InvStockOrderTable.insertAudited {
+                it[InvStockOrderTable.orderNo] = orderNo
+                it[InvStockOrderTable.type] = req.type.toShort()
+                it[InvStockOrderTable.status] = 0.toShort()
+                it[InvStockOrderTable.remark] = remark
+                it[InvStockOrderTable.operatorId] = operatorId
+                it[InvStockOrderTable.confirmedAt] = null
+            } get InvStockOrderTable.id
+            selected.forEach { item ->
+                val snap = snapshots[item.skuId]
+                val product = snap?.let { products[it.productId] }
+                InvStockOrderItemTable.insertAudited {
+                    it[InvStockOrderItemTable.orderId] = newId
+                    it[InvStockOrderItemTable.skuId] = item.skuId
+                    it[InvStockOrderItemTable.productId] = snap?.productId ?: 0L
+                    it[InvStockOrderItemTable.skuCode] = (snap?.skuCode ?: "").take(64)
+                    it[InvStockOrderItemTable.productName] = (snap?.productName ?: product?.name ?: "").take(128)
+                    it[InvStockOrderItemTable.skuName] = (snap?.skuName ?: "").take(128)
+                    it[InvStockOrderItemTable.quantity] = item.quantity
+                }
+            }
+            newId
+        }
+        return getStockOrderDetail(createdId)
+    }
+
+    suspend fun getStockOrderDetail(id: Long): StockOrderDetailDto = dbQuery {
+        val row = InvStockOrderTable.selectAll()
+            .where { (InvStockOrderTable.id eq id) and InvStockOrderTable.notDeleted() }
+            .limit(1)
+            .firstOrNull() ?: bizError(ErrorCodes.NOT_FOUND, "单据不存在")
+        val items = InvStockOrderItemTable.selectAll()
+            .where { (InvStockOrderItemTable.orderId eq id) and InvStockOrderItemTable.notDeleted() }
+            .orderBy(InvStockOrderItemTable.id to SortOrder.ASC)
+            .map { item ->
+                StockOrderItemDto(
+                    id = item[InvStockOrderItemTable.id],
+                    skuId = item[InvStockOrderItemTable.skuId],
+                    productId = item[InvStockOrderItemTable.productId],
+                    skuCode = item[InvStockOrderItemTable.skuCode],
+                    productName = item[InvStockOrderItemTable.productName],
+                    skuName = item[InvStockOrderItemTable.skuName],
+                    quantity = item[InvStockOrderItemTable.quantity],
+                )
+            }
+        StockOrderDetailDto(
+            id = row[InvStockOrderTable.id],
+            orderNo = row[InvStockOrderTable.orderNo],
+            type = row[InvStockOrderTable.type].toInt(),
+            typeText = stockOrderTypeText(row[InvStockOrderTable.type].toInt()),
+            status = row[InvStockOrderTable.status].toInt(),
+            statusText = stockOrderStatusText(row[InvStockOrderTable.status].toInt()),
+            remark = row[InvStockOrderTable.remark],
+            operatorId = row[InvStockOrderTable.operatorId],
+            itemCount = items.size,
+            totalQuantity = items.sumOf { it.quantity },
+            createdAt = TimeUtils.formatIso(row[InvStockOrderTable.createdAt]) ?: "",
+            confirmedAt = TimeUtils.formatIso(row[InvStockOrderTable.confirmedAt]),
+            items = items,
+        )
+    }
+
+    suspend fun confirmStockOrder(id: Long, operatorId: Long): StockOrderDetailDto {
+        val notifySkuIds = mutableListOf<Long>()
+        val outcomes: List<StockAdjustOutcome> = dbTx {
+            val row = InvStockOrderTable.selectAll()
+                .where { (InvStockOrderTable.id eq id) and InvStockOrderTable.notDeleted() }
+                .forUpdate(ForUpdateOption.ForUpdate)
+                .limit(1)
+                .firstOrNull() ?: bizError(ErrorCodes.NOT_FOUND, "单据不存在")
+            if (row[InvStockOrderTable.status].toInt() != 0) bizError(ErrorCodes.CONFLICT, "仅待确认的单据可确认")
+            val type = row[InvStockOrderTable.type].toInt()
+            val orderNo = row[InvStockOrderTable.orderNo]
+            val remark = row[InvStockOrderTable.remark].ifBlank { (if (type == 0) "入库单 " else "出库单 ") + orderNo }
+            val claimed = InvStockOrderTable.updateAudited({
+                (InvStockOrderTable.id eq id) and
+                    (InvStockOrderTable.status eq 0.toShort()) and
+                    InvStockOrderTable.notDeleted()
+            }) {
+                it[InvStockOrderTable.status] = 1.toShort()
+                it[InvStockOrderTable.confirmedAt] = TimeUtils.now()
+            }
+            if (claimed == 0) bizError(ErrorCodes.CONFLICT, "单据状态已变更，请刷新后重试")
+            val items = InvStockOrderItemTable.selectAll()
+                .where { (InvStockOrderItemTable.orderId eq id) and InvStockOrderItemTable.notDeleted() }
+                .orderBy(InvStockOrderItemTable.id to SortOrder.ASC)
+                .toList()
+            val changeType = if (type == 0) InventoryChangeTypes.INBOUND else InventoryChangeTypes.OUTBOUND
+            val results = mutableListOf<StockAdjustOutcome>()
+            items.forEach { item ->
+                val skuId = item[InvStockOrderItemTable.skuId]
+                results.add(inventory.adjustInTx(skuId, changeType, item[InvStockOrderItemTable.quantity], remark, operatorId, orderNo))
+            }
+            if (type == 0) notifySkuIds.addAll(items.map { it[InvStockOrderItemTable.skuId] })
+            results
+        }
+        outcomes.forEach { inventory.syncRedisAfterAdjust(it) }
+        if (notifySkuIds.isNotEmpty()) inventory.notifyArrival(notifySkuIds)
+        return getStockOrderDetail(id)
+    }
+
+    suspend fun cancelStockOrder(id: Long): StockOrderDetailDto {
+        dbTx {
+            val row = InvStockOrderTable.selectAll()
+                .where { (InvStockOrderTable.id eq id) and InvStockOrderTable.notDeleted() }
+                .limit(1)
+                .firstOrNull() ?: bizError(ErrorCodes.NOT_FOUND, "单据不存在")
+            if (row[InvStockOrderTable.status].toInt() != 0) bizError(ErrorCodes.CONFLICT, "仅待确认的单据可取消")
+            InvStockOrderTable.updateAudited({
+                (InvStockOrderTable.id eq id) and (InvStockOrderTable.status eq 0.toShort())
+            }) {
+                it[InvStockOrderTable.status] = 2.toShort()
+            }
+        }
+        return getStockOrderDetail(id)
+    }
+
+    private fun stockOrderTypeText(type: Int): String = if (type == 0) "入库单" else "出库单"
+
+    private fun stockOrderStatusText(status: Int): String = when (status) {
+        0 -> "待确认"
+        1 -> "已确认"
+        2 -> "已取消"
+        else -> "未知"
     }
 
     /** 读取库存并按商品/SKU 快照组装；productId 非空时先在 SQL 层过滤。 */

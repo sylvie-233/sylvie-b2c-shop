@@ -139,3 +139,60 @@ internal data class ReservationItemJson(
     val skuId: Long,
     val quantity: Int,
 )
+
+@Serializable
+data class StockOrderItemInput(
+    val skuId: Long = 0,
+    val quantity: Int = 0,
+)
+
+@Serializable
+data class StockOrderCreateRequest(
+    val type: Int = 0,
+    val remark: String = "",
+    val items: List<StockOrderItemInput> = emptyList(),
+)
+
+@Serializable
+data class StockOrderDto(
+    val id: Long = 0,
+    val orderNo: String = "",
+    val type: Int = 0,
+    val typeText: String = "",
+    val status: Int = 0,
+    val statusText: String = "",
+    val remark: String = "",
+    val operatorId: Long = 0,
+    val itemCount: Int = 0,
+    val totalQuantity: Int = 0,
+    val createdAt: String = "",
+    val confirmedAt: String? = null,
+)
+
+@Serializable
+data class StockOrderItemDto(
+    val id: Long = 0,
+    val skuId: Long = 0,
+    val productId: Long = 0,
+    val skuCode: String = "",
+    val productName: String = "",
+    val skuName: String = "",
+    val quantity: Int = 0,
+)
+
+@Serializable
+data class StockOrderDetailDto(
+    val id: Long = 0,
+    val orderNo: String = "",
+    val type: Int = 0,
+    val typeText: String = "",
+    val status: Int = 0,
+    val statusText: String = "",
+    val remark: String = "",
+    val operatorId: Long = 0,
+    val itemCount: Int = 0,
+    val totalQuantity: Int = 0,
+    val createdAt: String = "",
+    val confirmedAt: String? = null,
+    val items: List<StockOrderItemDto> = emptyList(),
+)

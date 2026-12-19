@@ -59,3 +59,22 @@ object InvStocktakeItemTable : BaseTable("inv_stocktake_item") {
     val actualStock = integer("actual_stock")
     val diffQty = integer("diff_qty")
 }
+
+object InvStockOrderTable : BaseTable("inv_stock_order") {
+    val orderNo = varchar("order_no", 32)
+    val type = short("type")
+    val status = short("status")
+    val remark = varchar("remark", 255)
+    val operatorId = long("operator_id")
+    val confirmedAt = datetime("confirmed_at").nullable()
+}
+
+object InvStockOrderItemTable : BaseTable("inv_stock_order_item") {
+    val orderId = long("order_id")
+    val skuId = long("sku_id")
+    val productId = long("product_id")
+    val skuCode = varchar("sku_code", 64)
+    val productName = varchar("product_name", 128)
+    val skuName = varchar("sku_name", 128)
+    val quantity = integer("quantity")
+}

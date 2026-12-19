@@ -19,6 +19,7 @@ import com.sylvie.shop.platform.persistence.dbTxBlocking
 import com.sylvie.shop.platform.persistence.insertAudited
 import com.sylvie.shop.platform.persistence.notDeleted
 import com.sylvie.shop.platform.persistence.updateAudited
+import com.sylvie.shop.product.api.ArrivalNotifyPort
 import com.sylvie.shop.product.api.SkuStockPort
 import org.jetbrains.exposed.v1.core.ResultRow
 import org.jetbrains.exposed.v1.core.SortOrder
@@ -77,7 +78,10 @@ private class ReleaseFailure(val skuId: Long) : RuntimeException("release failed
  * 下单先 Lua 原子预占 Redis，再在 DB 事务中条件累加 locked_stock 并记流水；支付确认扣减实物库存；取消/超时释放。
  * 所有业务方法幂等，写操作以条件更新与唯一键保证并发安全。
  */
-class InventoryCore(private val cache: CacheClient) : InventoryCommand, SkuStockPort {
+class InventoryCore(
+    private val cache: CacheClient,
+    private val arrivalNotifyPort: ArrivalNotifyPort? = null,
+) : InventoryCommand, SkuStockPort {
     private val log = LoggerFactory.getLogger(InventoryCore::class.java)
 
     private val reserveLua: String = """
@@ -458,12 +462,18 @@ class InventoryCore(private val cache: CacheClient) : InventoryCommand, SkuStock
             return false
         }
         syncRedisAfterAdjust(outcome)
+        if (outcome.deltaAvailable > 0) {
+            runCatching { arrivalNotifyPort?.notifyRestock(listOf(skuId)) }
+        }
         return true
     }
 
     override fun adjust(skuId: Long, changeType: Int, quantity: Int, reason: String, operatorId: Long): StockInfo {
         val outcome = dbTxBlocking { adjustInTx(skuId, changeType, quantity, reason, operatorId, "") }
         syncRedisAfterAdjust(outcome)
+        if (outcome.deltaAvailable > 0) {
+            runCatching { arrivalNotifyPort?.notifyRestock(listOf(skuId)) }
+        }
         return outcome.after
     }
 
@@ -712,6 +722,11 @@ class InventoryCore(private val cache: CacheClient) : InventoryCommand, SkuStock
     }
 
     /** 供盘点完成等已提交事务的调用方在事务外同步 Redis（存在则 INCRBY 差额，不存在则按 DB 可用初始化）。 */
+    internal fun notifyArrival(skuIds: Collection<Long>) {
+        if (skuIds.isEmpty()) return
+        runCatching { arrivalNotifyPort?.notifyRestock(skuIds.distinct()) }
+    }
+
     internal fun syncRedisAfterAdjust(outcome: StockAdjustOutcome) {
         syncRedisIncrement(outcome.after.skuId, outcome.deltaAvailable) { outcome.newAvailable }
     }
