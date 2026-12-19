@@ -80,7 +80,7 @@ class TrafficTrackingService {
     suspend fun record(userId: Long?, req: TrackEventsRequest): TrackEventsResultDto {
         val visitorId = req.visitorId.trim().take(64).ifBlank { "anonymous" }
         val events = req.events.take(20)
-        if (events.isEmpty()) return TrackResultDto(0)
+        if (events.isEmpty()) return TrackEventsResultDto(0)
         events.forEach { event ->
             if (event.source !in 0..3) paramError("source 取值不合法", "source")
             if (event.eventType !in 0..3) paramError("eventType 取值不合法", "eventType")
