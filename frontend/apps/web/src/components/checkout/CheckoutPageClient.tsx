@@ -25,6 +25,7 @@ import {
 import { EmptyBlock } from '@/components/common/EmptyBlock';
 import type { ApiSchemas } from '@/lib/api-types';
 import { getErrorMessage, portalClient } from '@/lib/api';
+import { trackOrderEvent } from '@/lib/traffic';
 import { queryKeys } from '@/lib/query-keys';
 import { formatSpecValues } from '@/stores/guest-cart';
 import { AddressModal, type AddressDto } from './AddressModal';
@@ -541,6 +542,7 @@ export function CheckoutPageClient() {
       void queryClient.invalidateQueries({ queryKey: ['orders'] });
       void queryClient.invalidateQueries({ queryKey: ['order-counts'] });
 
+      trackOrderEvent(2, result.orderNo);
       toast.success(result.idempotent ? '订单已提交，正在前往收银台' : '订单提交成功，请尽快完成支付');
       router.replace(`/pay/${encodeURIComponent(result.orderNo)}`);
     } catch (error) {

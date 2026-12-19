@@ -22,6 +22,7 @@ import {
 import { EmptyBlock } from '@/components/common/EmptyBlock';
 import type { ApiSchemas } from '@/lib/api-types';
 import { getErrorMessage, portalClient } from '@/lib/api';
+import { trackOrderEvent } from '@/lib/traffic';
 import { queryKeys } from '@/lib/query-keys';
 import { MockQrPlaceholder } from './MockQrPlaceholder';
 import { PAYMENT_CHANNEL_LABELS, formatSpecs, joinAddress } from './order-utils';
@@ -228,6 +229,7 @@ export function PayPageClient() {
     if (navigatingRef.current) return;
     navigatingRef.current = true;
     const paid = order.payStatus === 1 || order.payStatus === 3;
+    if (paid) trackOrderEvent(3, order.orderNo);
     void queryClient.invalidateQueries({ queryKey: ['orders'] });
     void queryClient.invalidateQueries({ queryKey: ['order-counts'] });
     router.replace(`/orders/${encodeURIComponent(order.orderNo)}${paid ? '?paid=1' : ''}`);
