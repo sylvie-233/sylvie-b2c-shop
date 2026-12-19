@@ -1,0 +1,72 @@
+SET NAMES utf8mb4;
+
+-- ============================================================
+-- 售后（aft_*）初始化表结构
+-- ============================================================
+
+CREATE TABLE IF NOT EXISTS `aft_after_sale` (
+  `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '主键',
+  `after_sale_no` VARCHAR(32) NOT NULL DEFAULT '' COMMENT '售后单号',
+  `order_id` BIGINT UNSIGNED NOT NULL DEFAULT 0 COMMENT '订单ID',
+  `order_no` VARCHAR(32) NOT NULL DEFAULT '' COMMENT '订单号',
+  `order_item_id` BIGINT UNSIGNED NOT NULL DEFAULT 0 COMMENT '订单项ID',
+  `user_id` BIGINT UNSIGNED NOT NULL DEFAULT 0 COMMENT '申请会员ID',
+  `type` TINYINT UNSIGNED NOT NULL DEFAULT 0 COMMENT '类型：0仅退款 1退货退款 2换货',
+  `reason_code` VARCHAR(32) NOT NULL DEFAULT '' COMMENT '售后原因编码',
+  `reason_text` VARCHAR(128) NOT NULL DEFAULT '' COMMENT '售后原因说明',
+  `description` VARCHAR(512) NOT NULL DEFAULT '' COMMENT '问题描述',
+  `images_json` VARCHAR(2048) NOT NULL DEFAULT '[]' COMMENT '凭证图片 JSON 数组',
+  `quantity` INT UNSIGNED NOT NULL DEFAULT 1 COMMENT '申请售后数量',
+  `apply_amount` DECIMAL(12,2) NOT NULL DEFAULT 0.00 COMMENT '申请退款金额（元）',
+  `approved_amount` DECIMAL(12,2) NOT NULL DEFAULT 0.00 COMMENT '审核通过退款金额（元）',
+  `refund_no` VARCHAR(32) NOT NULL DEFAULT '' COMMENT '关联退款单号',
+  `refund_amount` DECIMAL(12,2) NOT NULL DEFAULT 0.00 COMMENT '实际退款金额（元）',
+  `return_company_name` VARCHAR(64) NOT NULL DEFAULT '' COMMENT '退货快递公司名称',
+  `return_tracking_no` VARCHAR(64) NOT NULL DEFAULT '' COMMENT '退货物流单号',
+  `return_shipped_at` DATETIME(3) NULL DEFAULT NULL COMMENT '买家寄回时间，NULL 表示未寄回',
+  `status` TINYINT UNSIGNED NOT NULL DEFAULT 0 COMMENT '状态：0待审核 1待寄回 2待收货 3退款中 4换货发货 5已完成 6已拒绝 7已关闭',
+  `reject_reason` VARCHAR(255) NOT NULL DEFAULT '' COMMENT '拒绝原因',
+  `audited_by` BIGINT UNSIGNED NOT NULL DEFAULT 0 COMMENT '审核人ID，0=未审核',
+  `audited_at` DATETIME(3) NULL DEFAULT NULL COMMENT '审核时间，NULL 表示未审核',
+  `received_at` DATETIME(3) NULL DEFAULT NULL COMMENT '退货收货时间，NULL 表示未收货',
+  `exchange_company_name` VARCHAR(64) NOT NULL DEFAULT '' COMMENT '换货发出快递公司名称',
+  `exchange_tracking_no` VARCHAR(64) NOT NULL DEFAULT '' COMMENT '换货发出物流单号',
+  `exchange_delivered_at` DATETIME(3) NULL DEFAULT NULL COMMENT '换货发出时间，NULL 表示未发出',
+  `finished_at` DATETIME(3) NULL DEFAULT NULL COMMENT '完成时间，NULL 表示未完成',
+  `close_reason` VARCHAR(255) NOT NULL DEFAULT '' COMMENT '关闭原因',
+  `appeal_status` TINYINT UNSIGNED NOT NULL DEFAULT 0 COMMENT '申诉状态：0无 1已申诉',
+  `appeal_text` VARCHAR(512) NOT NULL DEFAULT '' COMMENT '申诉内容',
+  `appeal_at` DATETIME(3) NULL DEFAULT NULL COMMENT '申诉时间，NULL 表示未申诉',
+  `created_at` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) COMMENT '创建时间',
+  `updated_at` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3) COMMENT '更新时间',
+  `is_deleted` TINYINT UNSIGNED NOT NULL DEFAULT 0 COMMENT '逻辑删除：0 未删除，1 已删除',
+  `created_by` BIGINT UNSIGNED NOT NULL DEFAULT 0 COMMENT '创建人ID，0=系统',
+  `updated_by` BIGINT UNSIGNED NOT NULL DEFAULT 0 COMMENT '更新人ID，0=系统',
+  `version` INT UNSIGNED NOT NULL DEFAULT 0 COMMENT '乐观锁版本号',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_after_sale_no` (`after_sale_no`),
+  KEY `idx_as_order_no` (`order_no`),
+  KEY `idx_as_user_status` (`user_id`, `status`, `created_at`),
+  KEY `idx_as_status_created` (`status`, `created_at`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci ROW_FORMAT=DYNAMIC COMMENT='售后单';
+
+CREATE TABLE IF NOT EXISTS `aft_after_sale_log` (
+  `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '主键',
+  `after_sale_id` BIGINT UNSIGNED NOT NULL DEFAULT 0 COMMENT '售后单ID',
+  `after_sale_no` VARCHAR(32) NOT NULL DEFAULT '' COMMENT '售后单号',
+  `from_status` TINYINT UNSIGNED NOT NULL DEFAULT 0 COMMENT '变更前售后状态：0待审核 1待寄回 2待收货 3退款中 4换货发货 5已完成 6已拒绝 7已关闭',
+  `to_status` TINYINT UNSIGNED NOT NULL DEFAULT 0 COMMENT '变更后售后状态：0待审核 1待寄回 2待收货 3退款中 4换货发货 5已完成 6已拒绝 7已关闭',
+  `action` VARCHAR(32) NOT NULL DEFAULT '' COMMENT '状态流转动作',
+  `operator_type` TINYINT UNSIGNED NOT NULL DEFAULT 0 COMMENT '操作方：0用户 1管理员 2系统',
+  `operator_id` BIGINT UNSIGNED NOT NULL DEFAULT 0 COMMENT '操作人ID，0=系统',
+  `operator_name` VARCHAR(32) NOT NULL DEFAULT '' COMMENT '操作人名称快照',
+  `remark` VARCHAR(255) NOT NULL DEFAULT '' COMMENT '流转备注',
+  `created_at` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) COMMENT '创建时间',
+  `updated_at` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3) COMMENT '更新时间',
+  `is_deleted` TINYINT UNSIGNED NOT NULL DEFAULT 0 COMMENT '逻辑删除：0 未删除，1 已删除',
+  `created_by` BIGINT UNSIGNED NOT NULL DEFAULT 0 COMMENT '创建人ID，0=系统',
+  `updated_by` BIGINT UNSIGNED NOT NULL DEFAULT 0 COMMENT '更新人ID，0=系统',
+  `version` INT UNSIGNED NOT NULL DEFAULT 0 COMMENT '乐观锁版本号',
+  PRIMARY KEY (`id`),
+  KEY `idx_aslog_as` (`after_sale_id`, `created_at`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci ROW_FORMAT=DYNAMIC COMMENT='售后状态流水';
