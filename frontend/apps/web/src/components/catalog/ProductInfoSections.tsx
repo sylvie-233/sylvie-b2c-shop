@@ -35,13 +35,12 @@ export function ProductInfoSections({ product }: ProductInfoSectionsProps) {
       <section
         id="attributes"
         aria-labelledby="product-attributes-title"
-        className="scroll-mt-24 rounded-2xl border border-ink-200/70 bg-surface p-4 shadow-xs sm:p-6"
+        className="scroll-mt-24 rounded-xl border border-ink-200 bg-surface p-5 sm:p-6"
       >
         <h2
           id="product-attributes-title"
-          className="flex items-center gap-2 text-lg font-bold tracking-tight text-ink-900"
+          className="text-base font-semibold tracking-tight text-ink-900 sm:text-lg"
         >
-          <span aria-hidden="true" className="h-5 w-1 shrink-0 rounded-full bg-brand-500" />
           规格参数
         </h2>
 
@@ -66,13 +65,12 @@ export function ProductInfoSections({ product }: ProductInfoSectionsProps) {
       <section
         id="packing"
         aria-labelledby="product-packing-title"
-        className="scroll-mt-24 rounded-2xl border border-ink-200/70 bg-surface p-4 shadow-xs sm:p-6"
+        className="scroll-mt-24 rounded-xl border border-ink-200 bg-surface p-5 sm:p-6"
       >
         <h2
           id="product-packing-title"
-          className="flex items-center gap-2 text-lg font-bold tracking-tight text-ink-900"
+          className="text-base font-semibold tracking-tight text-ink-900 sm:text-lg"
         >
-          <span aria-hidden="true" className="h-5 w-1 shrink-0 rounded-full bg-brand-500" />
           包装清单
         </h2>
         <ul className="mt-4 grid gap-2 text-sm text-ink-700 sm:grid-cols-2">
@@ -92,13 +90,12 @@ export function ProductInfoSections({ product }: ProductInfoSectionsProps) {
       <section
         id="details"
         aria-labelledby="product-details-title"
-        className="scroll-mt-24 rounded-2xl border border-ink-200/70 bg-surface p-4 shadow-xs sm:p-6"
+        className="scroll-mt-24 rounded-xl border border-ink-200 bg-surface p-5 sm:p-6"
       >
         <h2
           id="product-details-title"
-          className="flex items-center gap-2 text-lg font-bold tracking-tight text-ink-900"
+          className="text-base font-semibold tracking-tight text-ink-900 sm:text-lg"
         >
-          <span aria-hidden="true" className="h-5 w-1 shrink-0 rounded-full bg-brand-500" />
           图文详情
         </h2>
 

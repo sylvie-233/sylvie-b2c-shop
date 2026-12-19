@@ -19,7 +19,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function 
         rows={rows}
         aria-invalid={invalid || undefined}
         className={cn(
-          'block w-full resize-y rounded-xl border bg-surface px-3.5 py-2.5 text-sm leading-6 text-ink-900 placeholder:text-ink-400 transition-colors focus:outline-none focus:ring-2 disabled:cursor-not-allowed disabled:bg-ink-50 disabled:text-ink-400 read-only:bg-ink-50',
+          'block w-full resize-y rounded-md border bg-surface px-3 py-2 text-sm leading-6 text-ink-900 placeholder:text-ink-400 transition-colors focus:outline-none focus:ring-2 disabled:cursor-not-allowed disabled:bg-ink-50 disabled:text-ink-400 read-only:bg-ink-50',
           invalid
             ? 'border-danger-500 focus:border-danger-500 focus:ring-danger-500/25'
             : 'border-ink-300 hover:border-ink-400 focus:border-brand-500 focus:ring-brand-500/25',

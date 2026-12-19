@@ -116,16 +116,11 @@ function KpiCard({ item }: { item: KpiItem }) {
     <>
       <div className="flex items-start justify-between gap-3">
         <p className="pt-0.5 text-sm font-medium text-ink-500">{item.label}</p>
-        <span
-          className={cn(
-            'inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl',
-            item.iconClass,
-          )}
-        >
-          <Icon name={item.icon} size={18} />
+        <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-ink-50 text-ink-500">
+          <Icon name={item.icon} size={17} />
         </span>
       </div>
-      <p className="mt-2 text-2xl font-semibold tracking-tight text-ink-900 tabular-nums">
+      <p className="mt-2 text-[26px] leading-8 font-semibold tracking-tight text-ink-900 tabular-nums">
         {item.value}
       </p>
       <div className="mt-3 flex min-h-5 items-center justify-between gap-2 text-xs">
@@ -148,16 +143,16 @@ function KpiCard({ item }: { item: KpiItem }) {
     return (
       <Link
         to={item.to}
-        className="group block min-w-0 rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40 focus-visible:ring-offset-2 focus-visible:ring-offset-surface-muted"
+        className="group block min-w-0 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40 focus-visible:ring-offset-2 focus-visible:ring-offset-surface-muted"
       >
-        <Card interactive className="h-full p-5">
+        <Card interactive className="h-full p-4">
           {body}
         </Card>
       </Link>
     );
   }
 
-  return <Card className="h-full p-5">{body}</Card>;
+  return <Card className="h-full p-4">{body}</Card>;
 }
 
 interface StatusEntry {
@@ -690,7 +685,7 @@ export default function DashboardPage() {
       <div
         role="group"
         aria-label="统计时间范围"
-        className="inline-flex items-center rounded-xl border border-ink-200 bg-surface p-1 shadow-xs"
+        className="inline-flex items-center rounded-lg border border-ink-200 bg-surface p-0.5"
       >
         {RANGE_OPTIONS.map((option) => {
           const active = days === option.value;
@@ -701,9 +696,9 @@ export default function DashboardPage() {
               aria-pressed={active}
               onClick={() => setDays(option.value)}
               className={cn(
-                'inline-flex h-8 items-center rounded-lg px-3 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40',
+                'inline-flex h-7 items-center rounded-md px-3 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40',
                 active
-                  ? 'bg-brand-500 text-white shadow-sm'
+                  ? 'bg-ink-900 text-white'
                   : 'text-ink-600 hover:bg-ink-100 hover:text-ink-900',
               )}
             >

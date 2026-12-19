@@ -7,9 +7,9 @@ import { Icon, type IconName } from './Icon';
 export type InputSize = 'sm' | 'md' | 'lg';
 
 const SIZE_CLASSES: Record<InputSize, string> = {
-  sm: 'h-8 rounded-lg px-3 text-xs',
-  md: 'h-10 rounded-xl px-3.5 text-sm',
-  lg: 'h-12 rounded-xl px-4 text-base',
+  sm: 'h-7 rounded-md px-2.5 text-xs',
+  md: 'h-9 rounded-md px-3 text-sm',
+  lg: 'h-11 rounded-md px-3.5 text-sm',
 };
 
 const LEFT_PADDING: Record<InputSize, string> = {

@@ -18,17 +18,17 @@ export function ServicePromises({ className }: ServicePromisesProps) {
     <section
       aria-label="服务承诺"
       className={cn(
-        'grid grid-cols-2 gap-3 rounded-2xl border border-ink-200/70 bg-surface p-3 shadow-xs sm:grid-cols-4 sm:gap-4 sm:p-5',
+        'grid grid-cols-2 gap-3 rounded-xl border border-ink-200 bg-surface p-4 sm:grid-cols-4 sm:gap-4 sm:px-6 sm:py-5',
         className,
       )}
     >
       {PROMISES.map((item) => (
         <div key={item.title} className="flex items-center gap-3">
-          <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-600 ring-1 ring-brand-100/80">
-            <Icon name={item.icon} size={19} strokeWidth={1.8} />
+          <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center text-ink-500">
+            <Icon name={item.icon} size={20} strokeWidth={1.6} />
           </span>
           <div className="min-w-0">
-            <p className="text-xs font-semibold text-ink-900 sm:text-sm">{item.title}</p>
+            <p className="text-[13px] font-medium text-ink-900 sm:text-sm">{item.title}</p>
             <p className="mt-0.5 text-[11px] leading-4 text-ink-500">{item.description}</p>
           </div>
         </div>

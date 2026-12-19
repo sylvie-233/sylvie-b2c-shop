@@ -7,10 +7,10 @@ export type CardVariant = 'default' | 'flat' | 'outline' | 'elevated';
 export type CardPadding = 'none' | 'sm' | 'md' | 'lg';
 
 const VARIANT_CLASSES: Record<CardVariant, string> = {
-  default: 'border-ink-200/80 bg-surface shadow-card',
+  default: 'border-ink-200 bg-surface shadow-none',
   flat: 'border-transparent bg-surface-muted shadow-none',
   outline: 'border-ink-200 bg-surface shadow-none',
-  elevated: 'border-ink-200/70 bg-surface shadow-popover',
+  elevated: 'border-ink-200 bg-surface shadow-sm',
 };
 
 const PADDING_CLASSES: Record<CardPadding, string> = {
@@ -38,10 +38,10 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(function Card(
     <div
       ref={ref}
       className={cn(
-        'rounded-2xl border transition-shadow duration-200',
+        'rounded-xl border transition-shadow duration-200',
         VARIANT_CLASSES[variant],
         PADDING_CLASSES[padding],
-        interactive && 'cursor-pointer hover:border-ink-300/80 hover:shadow-popover',
+        interactive && 'cursor-pointer hover:border-ink-300 hover:shadow-sm',
         className,
       )}
       {...rest}

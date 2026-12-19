@@ -24,16 +24,15 @@ export interface SidebarContentProps {
 }
 
 const ITEM_BASE =
-  'group relative flex w-full items-center gap-3 rounded-xl font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/70';
-const ITEM_ACTIVE =
-  'bg-gradient-to-r from-brand-500/25 via-brand-500/10 to-transparent text-white';
-const ITEM_IDLE = 'text-ink-400 hover:bg-white/[0.06] hover:text-ink-100';
+  'group relative flex w-full items-center gap-3 rounded-md font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/70';
+const ITEM_ACTIVE = 'bg-white/[0.08] text-white';
+const ITEM_IDLE = 'text-ink-400 hover:bg-white/[0.04] hover:text-ink-100';
 
 function ActiveBar() {
   return (
     <span
       aria-hidden="true"
-      className="absolute top-1/2 left-0 h-5 w-[3px] -translate-y-1/2 rounded-r-full bg-brand-500"
+      className="absolute top-1/2 left-0 h-4 w-[3px] -translate-y-1/2 rounded-r-sm bg-brand-500"
     />
   );
 }
@@ -94,40 +93,22 @@ export function SidebarContent({
 
   return (
     <div className="relative flex h-full min-h-0 flex-col overflow-hidden bg-ink-950 text-ink-300">
-      {/* 背景装饰：顶部品牌橙光晕 + 底部微光 */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-72"
-        style={{
-          background:
-            'radial-gradient(120% 80% at 18% 0%, rgba(255, 90, 31, 0.22) 0%, rgba(255, 90, 31, 0) 62%)',
-        }}
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-48"
-        style={{
-          background:
-            'radial-gradient(100% 100% at 50% 100%, rgba(255, 134, 84, 0.08) 0%, rgba(255, 134, 84, 0) 70%)',
-        }}
-      />
-
       {/* 品牌区 */}
-      <div className="relative z-10 flex h-16 shrink-0 items-center justify-between gap-2 px-4">
+      <div className="relative z-10 flex h-14 shrink-0 items-center justify-between gap-2 border-b border-white/[0.06] px-4">
         <Link
           to={homePath}
           onClick={onNavigate}
           aria-label="Sylvie 管理后台首页"
-          className="flex min-w-0 items-center gap-2.5 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/70"
+          className="flex min-w-0 items-center gap-2.5 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/70"
         >
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-brand-400 to-brand-600 font-display text-[17px] font-bold text-white shadow-brand ring-1 ring-white/20">
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-brand-500 text-sm font-semibold text-white">
             S
           </span>
           <span className="flex min-w-0 items-baseline gap-2">
-            <span className="font-display text-lg font-semibold tracking-tight text-white">
+            <span className="text-[17px] font-semibold tracking-tight text-white">
               Sylvie
             </span>
-            <span className="rounded-md border border-white/10 bg-white/[0.06] px-1.5 py-0.5 text-[10px] font-semibold tracking-[0.14em] text-ink-300 uppercase">
+            <span className="text-[10px] font-medium tracking-[0.18em] text-ink-500 uppercase">
               Admin
             </span>
           </span>
@@ -147,7 +128,7 @@ export function SidebarContent({
       {/* 菜单区 */}
       <nav
         aria-label="主导航"
-        className="sidebar-scroll relative z-10 flex-1 overflow-y-auto px-3 py-3"
+        className="sidebar-scroll relative z-10 flex-1 overflow-y-auto px-2.5 py-3"
       >
         {sortedMenus.length === 0 ? (
           <p className="px-3 py-6 text-center text-xs leading-5 text-ink-500">
@@ -169,7 +150,7 @@ export function SidebarContent({
                       aria-expanded={expanded}
                       aria-controls={panelId}
                       onClick={() => toggleGroup(menu.id)}
-                      className={cn(ITEM_BASE, 'px-3 py-2.5 text-sm', active ? 'text-white' : ITEM_IDLE)}
+                      className={cn(ITEM_BASE, 'px-2.5 py-2 text-sm', active ? 'text-white' : ITEM_IDLE)}
                     >
                       {active ? <ActiveBar /> : null}
                       <Icon
@@ -194,7 +175,7 @@ export function SidebarContent({
                     <ul
                       id={panelId}
                       hidden={!expanded}
-                      className="mt-1 ml-[17px] space-y-0.5 border-l border-white/[0.08] pl-2.5"
+                      className="mt-0.5 ml-[15px] space-y-0.5 border-l border-white/[0.07] pl-2"
                     >
                       {menu.children.map((child) => {
                         const childActive = isMenuActive(location.pathname, child.path);
@@ -208,7 +189,7 @@ export function SidebarContent({
                               onClick={onNavigate}
                               className={cn(
                                 ITEM_BASE,
-                                'gap-2.5 px-3 py-2 text-[13px]',
+                                'gap-2.5 px-2.5 py-1.5 text-[13px]',
                                 childActive ? ITEM_ACTIVE : ITEM_IDLE,
                               )}
                             >
@@ -260,18 +241,18 @@ export function SidebarContent({
       </nav>
 
       {/* 底部管理员信息与退出 */}
-      <div className="relative z-10 shrink-0 border-t border-white/[0.08] p-3">
-        <div className="flex items-center gap-3 rounded-xl bg-white/[0.04] p-2">
+      <div className="relative z-10 shrink-0 border-t border-white/[0.06] p-2.5">
+        <div className="flex items-center gap-2.5 rounded-md px-2 py-2 hover:bg-white/[0.04]">
           {admin?.avatarUrl ? (
             <img
               src={admin.avatarUrl}
               alt=""
-              className="h-9 w-9 shrink-0 rounded-xl object-cover ring-1 ring-white/10"
+              className="h-8 w-8 shrink-0 rounded-md object-cover"
             />
           ) : (
             <span
               aria-hidden="true"
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-brand-400 to-brand-600 text-sm font-semibold text-white ring-1 ring-white/10"
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-brand-500 text-xs font-semibold text-white"
             >
               {initial}
             </span>

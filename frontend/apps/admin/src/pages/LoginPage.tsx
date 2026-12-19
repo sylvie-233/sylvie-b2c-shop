@@ -43,12 +43,12 @@ function resolveRedirect(raw: string | null): string {
 function BrandLockup() {
   return (
     <div className="flex items-center gap-3">
-      <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-brand-400 to-brand-600 font-display text-lg font-bold text-white shadow-brand ring-1 ring-white/20">
+      <span className="flex h-9 w-9 items-center justify-center rounded-md bg-brand-500 text-base font-semibold text-white">
         S
       </span>
       <span className="flex items-baseline gap-2">
         <span className="font-display text-xl font-semibold tracking-tight text-white">Sylvie</span>
-        <span className="rounded-md border border-white/10 bg-white/[0.06] px-1.5 py-0.5 text-[10px] font-semibold tracking-[0.14em] text-ink-300 uppercase">
+        <span className="text-[10px] font-medium tracking-[0.18em] text-ink-500 uppercase">
           Admin
         </span>
       </span>
@@ -58,42 +58,8 @@ function BrandLockup() {
 
 function LoginArtwork() {
   return (
-    <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
-      <div className="absolute -top-24 -left-24 h-[420px] w-[420px] rounded-full bg-brand-500/25 blur-3xl" />
-      <div className="absolute top-1/3 -right-24 h-[380px] w-[380px] rounded-full bg-brand-600/20 blur-3xl" />
-      <div className="absolute -bottom-36 left-1/4 h-[360px] w-[360px] rounded-full bg-brand-300/10 blur-3xl" />
-      <svg
-        className="absolute inset-0 h-full w-full opacity-40"
-        viewBox="0 0 800 900"
-        fill="none"
-        preserveAspectRatio="xMidYMid slice"
-      >
-        <defs>
-          <pattern id="admin-login-grid" width="48" height="48" patternUnits="userSpaceOnUse">
-            <path d="M48 0H0V48" stroke="white" strokeOpacity="0.06" />
-          </pattern>
-        </defs>
-        <rect width="800" height="900" fill="url(#admin-login-grid)" />
-        <circle cx="650" cy="160" r="150" stroke="white" strokeOpacity="0.1" />
-        <circle cx="650" cy="160" r="235" stroke="white" strokeOpacity="0.06" strokeDasharray="4 10" />
-        <circle cx="120" cy="700" r="190" stroke="#ff8654" strokeOpacity="0.2" />
-        <circle cx="120" cy="700" r="275" stroke="white" strokeOpacity="0.06" strokeDasharray="2 9" />
-        <path d="M420 780 L630 560 L780 660" stroke="#ff8654" strokeOpacity="0.28" strokeWidth="1.5" />
-        <rect
-          x="560"
-          y="360"
-          width="120"
-          height="120"
-          rx="28"
-          stroke="white"
-          strokeOpacity="0.1"
-          transform="rotate(18 620 420)"
-        />
-        <circle cx="620" cy="420" r="6" fill="#ff8654" fillOpacity="0.75" />
-        <circle cx="230" cy="210" r="4" fill="white" fillOpacity="0.28" />
-        <circle cx="310" cy="120" r="3" fill="#ff8654" fillOpacity="0.55" />
-        <circle cx="710" cy="560" r="4" fill="white" fillOpacity="0.22" />
-      </svg>
+    <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-ink-950">
+      <div className="absolute inset-0 bg-gradient-to-b from-white/[0.03] to-transparent" />
     </div>
   );
 }
@@ -194,11 +160,11 @@ export default function LoginPage() {
           <BrandLockup />
 
           <div className="max-w-lg">
-            <p className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.06] px-3 py-1.5 text-xs font-medium text-ink-200 backdrop-blur">
-              <span className="h-1.5 w-1.5 rounded-full bg-brand-400 shadow-[0_0_0_3px_rgba(255,134,84,0.25)]" />
+            <p className="inline-flex items-center gap-2 text-xs font-medium text-ink-400">
+              <span className="h-1.5 w-1.5 rounded-sm bg-brand-500" />
               单商户自营 B2C 商城 · 运营管理后台
             </p>
-            <h1 className="mt-6 font-display text-4xl leading-[1.22] font-semibold tracking-tight text-white xl:text-[44px]">
+            <h1 className="mt-5 text-3xl leading-[1.25] font-semibold tracking-tight text-white xl:text-[38px]">
               让经营更简单，
               <br />
               让增长看得见。
@@ -211,9 +177,9 @@ export default function LoginPage() {
               {FEATURE_HIGHLIGHTS.map((item) => (
                 <li
                   key={item.label}
-                  className="flex items-center gap-2.5 rounded-xl border border-white/[0.08] bg-white/[0.04] px-3.5 py-3 text-sm text-ink-200 backdrop-blur-sm"
+                  className="flex items-center gap-2.5 rounded-lg border border-white/[0.08] px-3.5 py-2.5 text-sm text-ink-200"
                 >
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-brand-500/15 text-brand-400">
+                  <span className="flex h-7 w-7 shrink-0 items-center justify-center text-ink-400">
                     <Icon name={item.icon} size={17} />
                   </span>
                   <span className="truncate font-medium">{item.label}</span>
@@ -232,14 +198,9 @@ export default function LoginPage() {
 
       {/* 右侧登录表单 */}
       <main className="relative flex min-w-0 flex-1 flex-col items-center justify-center px-5 py-10 sm:px-8">
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
-          <div className="absolute -top-32 -right-32 h-80 w-80 rounded-full bg-brand-100/60 blur-3xl" />
-          <div className="absolute -bottom-24 -left-16 h-72 w-72 rounded-full bg-ink-200/60 blur-3xl" />
-        </div>
-
         <div className="relative z-10 w-full max-w-[420px]">
           <div className="mb-8 flex items-center gap-3 lg:hidden">
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-brand-400 to-brand-600 font-display text-lg font-bold text-white shadow-brand">
+            <span className="flex h-9 w-9 items-center justify-center rounded-md bg-brand-500 text-base font-semibold text-white">
               S
             </span>
             <div>
@@ -253,7 +214,7 @@ export default function LoginPage() {
             </div>
           </div>
 
-          <Card className="p-6 sm:p-8">
+          <Card className="p-6 sm:p-7">
             <div className="mb-6">
               <p className="text-xs font-semibold tracking-[0.18em] text-brand-600 uppercase">
                 Admin Console

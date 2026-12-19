@@ -113,7 +113,7 @@ export const Modal = forwardRef<HTMLDivElement, ModalProps>(function Modal(
         aria-label={!title ? (ariaLabel ?? '对话框') : undefined}
         tabIndex={-1}
         className={cn(
-          'relative z-10 flex max-h-[calc(100dvh-2rem)] w-full animate-scale-in flex-col overflow-hidden rounded-2xl border border-ink-200/70 bg-surface shadow-modal focus:outline-none motion-reduce:animate-none',
+          'relative z-10 flex max-h-[calc(100dvh-2rem)] w-full animate-scale-in flex-col overflow-hidden rounded-xl border border-ink-200 bg-surface shadow-modal focus:outline-none motion-reduce:animate-none',
           SIZE_CLASSES[size],
           className,
         )}

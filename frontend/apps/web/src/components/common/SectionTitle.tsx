@@ -32,17 +32,14 @@ export function SectionTitle({
   return (
     <div className={cn('flex items-end justify-between gap-4', className)}>
       <div className="min-w-0">
-        <div className="flex items-center gap-2.5">
-          <span aria-hidden="true" className="h-5 w-1 shrink-0 rounded-full bg-brand-500 sm:h-6" />
-          <Heading
-            id={id}
-            className="truncate text-lg font-bold tracking-tight text-ink-900 sm:text-2xl"
-          >
-            {title}
-          </Heading>
-        </div>
+        <Heading
+          id={id}
+          className="truncate text-lg font-semibold tracking-tight text-ink-900 sm:text-xl"
+        >
+          {title}
+        </Heading>
         {subtitle ? (
-          <p className="mt-1 pl-3.5 text-xs leading-5 text-ink-500 sm:text-sm">{subtitle}</p>
+          <p className="mt-1 text-xs leading-5 text-ink-500 sm:text-[13px]">{subtitle}</p>
         ) : null}
       </div>
 

@@ -13,9 +13,9 @@ export interface SelectOption {
 }
 
 const SIZE_CLASSES: Record<SelectSize, string> = {
-  sm: 'h-8 rounded-lg pl-3 pr-8 text-xs',
-  md: 'h-10 rounded-xl pl-3.5 pr-9 text-sm',
-  lg: 'h-12 rounded-xl pl-4 pr-10 text-base',
+  sm: 'h-7 rounded-md pl-2.5 pr-7 text-xs',
+  md: 'h-9 rounded-md pl-3 pr-8 text-sm',
+  lg: 'h-11 rounded-md pl-3.5 pr-9 text-sm',
 };
 
 export interface SelectProps extends Omit<SelectHTMLAttributes<HTMLSelectElement>, 'size'> {

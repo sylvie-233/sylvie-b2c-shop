@@ -116,7 +116,7 @@ export function BannerCarousel({
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
       className={cn(
-        'group relative overflow-hidden rounded-2xl bg-ink-100 shadow-card outline-none focus-visible:ring-2 focus-visible:ring-brand-500/50 focus-visible:ring-offset-2 focus-visible:ring-offset-surface-subtle sm:rounded-3xl',
+        'group relative overflow-hidden rounded-xl bg-ink-100 outline-none focus-visible:ring-2 focus-visible:ring-brand-500/50 focus-visible:ring-offset-2 focus-visible:ring-offset-surface-subtle',
         className,
       )}
     >

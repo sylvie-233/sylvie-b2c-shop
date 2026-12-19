@@ -283,7 +283,7 @@ export function DataTable<T>({
           >
             <thead
               className={cn(
-                'bg-ink-50 text-xs font-medium text-ink-500',
+                'border-b border-ink-200 bg-ink-50/70 text-xs font-medium text-ink-500',
                 maxHeightCss && 'sticky top-0 z-10',
               )}
             >
@@ -294,7 +294,7 @@ export function DataTable<T>({
                     scope="col"
                     style={col.width !== undefined ? { width: toCssSize(col.width) } : undefined}
                     className={cn(
-                      'border-b border-ink-200 px-4 py-3 font-medium whitespace-nowrap',
+                      'px-4 py-2.5 font-medium whitespace-nowrap',
                       ALIGN_CLASSES[col.align ?? 'left'],
                       col.headerClassName,
                     )}

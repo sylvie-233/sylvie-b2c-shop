@@ -29,7 +29,7 @@ export function NavGrid({ items, title, subtitle, className }: NavGridProps) {
     <section
       aria-label={title || '商品分类导航'}
       className={cn(
-        'rounded-2xl border border-ink-200/70 bg-surface px-3 py-5 shadow-xs sm:px-6 sm:py-6',
+        'rounded-xl border border-ink-200 bg-surface px-3 py-5 sm:px-6 sm:py-6',
         className,
       )}
     >
@@ -46,9 +46,9 @@ export function NavGrid({ items, title, subtitle, className }: NavGridProps) {
               <SmartLink
                 href={href}
                 aria-label={item.title}
-                className="group flex flex-col items-center gap-2 rounded-xl p-1.5 text-center focus-visible:ring-2 focus-visible:ring-brand-500/40 focus-visible:outline-none"
+                className="group flex flex-col items-center gap-2 rounded-lg p-1.5 text-center focus-visible:ring-2 focus-visible:ring-brand-500/40 focus-visible:outline-none"
               >
-                <span className="flex h-14 w-14 items-center justify-center overflow-hidden rounded-2xl bg-ink-50 shadow-xs ring-1 ring-ink-200/60 transition duration-300 group-hover:-translate-y-1 group-hover:shadow-card sm:h-16 sm:w-16">
+                <span className="flex h-14 w-14 items-center justify-center overflow-hidden rounded-lg bg-ink-50 ring-1 ring-ink-200/70 transition-colors duration-200 group-hover:ring-ink-300 sm:h-16 sm:w-16">
                   {isImageIcon(item.icon) ? (
                     <img
                       src={item.icon}
@@ -59,7 +59,7 @@ export function NavGrid({ items, title, subtitle, className }: NavGridProps) {
                       className="h-full w-full object-cover"
                     />
                   ) : (
-                    <Icon name="grid" size={24} className="text-brand-500" />
+                    <Icon name="grid" size={22} className="text-ink-500" />
                   )}
                 </span>
                 <span className="line-clamp-1 text-xs font-medium text-ink-700 transition-colors group-hover:text-brand-600 sm:text-sm">

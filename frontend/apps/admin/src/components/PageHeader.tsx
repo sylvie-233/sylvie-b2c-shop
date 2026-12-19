@@ -17,14 +17,14 @@ export function PageHeader({ title, description, actions, className }: PageHeade
   return (
     <header
       className={cn(
-        'flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between',
+        'flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between',
         className,
       )}
     >
       <div className="min-w-0">
-        <h1 className="text-2xl leading-8 font-semibold tracking-tight text-ink-900">{title}</h1>
+        <h1 className="text-xl leading-7 font-semibold tracking-tight text-ink-900">{title}</h1>
         {description ? (
-          <p className="mt-1.5 text-sm leading-6 text-ink-500">{description}</p>
+          <p className="mt-1 text-[13px] leading-5 text-ink-500">{description}</p>
         ) : null}
       </div>
       {actions ? (

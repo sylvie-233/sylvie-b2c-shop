@@ -177,7 +177,7 @@ export function TopicView({ code }: TopicViewProps) {
       </nav>
 
       {/* Hero */}
-      <section className="relative overflow-hidden rounded-2xl bg-ink-900 text-white shadow-card sm:rounded-3xl">
+      <section className="relative overflow-hidden rounded-xl bg-ink-900 text-white">
         {coverUrl ? (
           <img
             src={coverUrl}
@@ -196,21 +196,13 @@ export function TopicView({ code }: TopicViewProps) {
           aria-hidden="true"
           className="absolute inset-0 bg-gradient-to-t from-ink-950/90 via-ink-950/55 to-ink-950/15"
         />
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute -top-16 right-10 h-56 w-56 rounded-full bg-white/10 blur-3xl"
-        />
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute -bottom-20 left-1/4 h-56 w-56 rounded-full bg-brand-400/25 blur-3xl"
-        />
 
         <TopicShareButton title={title} description={subtitle} />
         <div className="relative flex min-h-[220px] flex-col justify-end p-5 sm:min-h-[280px] sm:p-8 lg:p-10">
           <div className="max-w-2xl">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-[11px] font-semibold tracking-wider text-white/90 uppercase backdrop-blur-sm">
-              <Icon name="sparkles" size={13} />
-              FEATURED TOPIC
+            <span className="inline-flex items-center gap-1.5 rounded-md bg-white/15 px-2.5 py-1 text-[11px] font-medium text-white/90">
+              <Icon name="sparkles" size={12} />
+              精选专题
             </span>
             <h1 className="mt-3 text-2xl leading-tight font-bold tracking-tight sm:text-3xl lg:text-4xl">
               {title}

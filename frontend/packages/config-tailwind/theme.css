@@ -23,30 +23,30 @@
   --color-brand-900: #7c2b12;
   --color-brand-950: #43140a;
 
-  /* ---------- 中性色 ink（暖灰，避免冷硬的后台感） ---------- */
-  --color-ink-50: #fafaf9;
-  --color-ink-100: #f5f5f4;
-  --color-ink-200: #e7e5e4;
-  --color-ink-300: #d6d3d1;
-  --color-ink-400: #a8a29e;
-  --color-ink-500: #78716c;
-  --color-ink-600: #57534e;
-  --color-ink-700: #44403c;
-  --color-ink-800: #292524;
-  --color-ink-900: #1c1917;
-  --color-ink-950: #0c0a09;
+  /* ---------- 中性色 ink（中性灰，简洁克制的电商底色） ---------- */
+  --color-ink-50: #fafafa;
+  --color-ink-100: #f4f4f5;
+  --color-ink-200: #e4e4e7;
+  --color-ink-300: #d4d4d8;
+  --color-ink-400: #a1a1aa;
+  --color-ink-500: #71717a;
+  --color-ink-600: #52525b;
+  --color-ink-700: #3f3f46;
+  --color-ink-800: #27272a;
+  --color-ink-900: #18181b;
+  --color-ink-950: #09090b;
 
   /* ---------- 语义表面 / 线 / 文字 ---------- */
   --color-surface: #ffffff;
-  --color-surface-subtle: #fafaf9;
-  --color-surface-muted: #f5f5f4;
+  --color-surface-subtle: #f7f7f8;
+  --color-surface-muted: #f4f4f5;
   --color-surface-elevated: #ffffff;
-  --color-border: #e7e5e4;
-  --color-border-strong: #d6d3d1;
-  --color-text: #1c1917;
-  --color-text-secondary: #57534e;
-  --color-text-muted: #78716c;
-  --color-overlay: rgb(12 10 9 / 0.52);
+  --color-border: #e4e4e7;
+  --color-border-strong: #d4d4d8;
+  --color-text: #18181b;
+  --color-text-secondary: #52525b;
+  --color-text-muted: #71717a;
+  --color-overlay: rgb(9 9 11 / 0.5);
 
   /* ---------- 状态色：success / warning / danger / info ---------- */
   --color-success-50: #ecfdf5;
@@ -87,23 +87,23 @@
   --font-mono:
     'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, ui-monospace, monospace;
 
-  /* ---------- 圆角 ---------- */
-  --radius-xs: 0.25rem;
-  --radius-sm: 0.375rem;
-  --radius-md: 0.5rem;
-  --radius-lg: 0.75rem;
-  --radius-xl: 0.875rem;
-  --radius-2xl: 1.125rem;
-  --radius-3xl: 1.5rem;
+  /* ---------- 圆角（克制：以 4-8px 为主，避免过度圆润的玩具感） ---------- */
+  --radius-xs: 0.125rem;
+  --radius-sm: 0.1875rem;
+  --radius-md: 0.25rem;
+  --radius-lg: 0.375rem;
+  --radius-xl: 0.5rem;
+  --radius-2xl: 0.625rem;
+  --radius-3xl: 0.75rem;
 
-  /* ---------- 阴影 ---------- */
-  --shadow-xs: 0 1px 2px 0 rgb(12 10 9 / 0.04);
-  --shadow-sm: 0 1px 3px 0 rgb(12 10 9 / 0.06), 0 1px 2px -1px rgb(12 10 9 / 0.06);
-  --shadow-card: 0 1px 2px 0 rgb(12 10 9 / 0.04), 0 8px 24px -12px rgb(12 10 9 / 0.14);
-  --shadow-popover: 0 4px 6px -2px rgb(12 10 9 / 0.06), 0 16px 32px -12px rgb(12 10 9 / 0.18);
-  --shadow-modal: 0 8px 16px -4px rgb(12 10 9 / 0.1), 0 28px 60px -16px rgb(12 10 9 / 0.28);
-  --shadow-focus: 0 0 0 3px rgb(255 90 31 / 0.25);
-  --shadow-brand: 0 8px 20px -8px rgb(255 90 31 / 0.5);
+  /* ---------- 阴影（扁平为主，仅在浮层保留层次） ---------- */
+  --shadow-xs: 0 1px 2px 0 rgb(9 9 11 / 0.03);
+  --shadow-sm: 0 1px 3px 0 rgb(9 9 11 / 0.06), 0 1px 2px -1px rgb(9 9 11 / 0.04);
+  --shadow-card: 0 1px 2px 0 rgb(9 9 11 / 0.04), 0 6px 16px -10px rgb(9 9 11 / 0.1);
+  --shadow-popover: 0 4px 8px -2px rgb(9 9 11 / 0.06), 0 12px 28px -12px rgb(9 9 11 / 0.14);
+  --shadow-modal: 0 8px 16px -4px rgb(9 9 11 / 0.08), 0 24px 48px -16px rgb(9 9 11 / 0.2);
+  --shadow-focus: 0 0 0 3px rgb(255 90 31 / 0.22);
+  --shadow-brand: 0 4px 12px -4px rgb(255 90 31 / 0.35);
 
   /* ---------- 布局尺寸 ---------- */
   --container-shop: 75rem; /* 1200px，前台内容区最大宽 */

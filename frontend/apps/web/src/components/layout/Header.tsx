@@ -55,14 +55,14 @@ function BrandLogo({ onClick, className }: { onClick?: () => void; className?: s
         className,
       )}
     >
-      <span className="text-[21px] leading-none font-black tracking-[-0.045em] text-brand-500 transition-colors group-hover:text-brand-600 sm:text-[24px]">
+      <span className="text-[20px] leading-none font-bold tracking-[-0.03em] text-ink-950 sm:text-[22px]">
         Sylvie
       </span>
       <span
         aria-hidden="true"
-        className="ml-0.5 inline-block h-2 w-2 rounded-full bg-brand-500 ring-2 ring-brand-100 group-hover:bg-brand-600"
+        className="ml-[3px] inline-block h-[6px] w-[6px] rounded-[1px] bg-brand-500"
       />
-      <span className="ml-1.5 hidden text-[11px] font-medium tracking-wider text-ink-400 sm:inline">
+      <span className="ml-1.5 hidden text-[11px] font-medium tracking-[0.18em] text-ink-400 sm:inline">
         商城
       </span>
     </Link>
@@ -104,7 +104,7 @@ function HeaderSearch({
         placeholder="搜索商品 / 品牌 / 分类"
         autoComplete="off"
         enterKeyHint="search"
-        className="h-10 w-full rounded-full border border-ink-200 bg-ink-50/80 pr-16 pl-10 text-sm text-ink-900 transition-colors placeholder:text-ink-400 focus:border-brand-400 focus:bg-surface focus:ring-2 focus:ring-brand-500/20 focus:outline-none"
+        className="h-9 w-full rounded-md border border-ink-200 bg-ink-50 pr-16 pl-9 text-sm text-ink-900 transition-colors placeholder:text-ink-400 focus:border-brand-500 focus:bg-surface focus:ring-2 focus:ring-brand-500/15 focus:outline-none"
       />
       <Icon
         name="search"
@@ -114,7 +114,7 @@ function HeaderSearch({
       <button
         type="submit"
         aria-label="搜索"
-        className="absolute top-1/2 right-1 inline-flex h-8 -translate-y-1/2 items-center gap-1 rounded-full bg-brand-500 px-2.5 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-brand-600 focus-visible:ring-2 focus-visible:ring-brand-500/40 focus-visible:ring-offset-2 focus-visible:outline-none sm:px-3"
+        className="absolute top-1/2 right-1 inline-flex h-7 -translate-y-1/2 items-center gap-1 rounded-[4px] bg-brand-500 px-2.5 text-xs font-medium text-white transition-colors hover:bg-brand-600 focus-visible:ring-2 focus-visible:ring-brand-500/40 focus-visible:ring-offset-2 focus-visible:outline-none sm:px-2.5"
       >
         <Icon name="search" size={14} strokeWidth={2.2} />
         <span className="hidden sm:inline">搜索</span>
@@ -236,11 +236,11 @@ export function Header() {
             setUserMenuOpen(true);
           }
         }}
-        className="inline-flex h-10 items-center gap-1.5 rounded-full p-1 text-sm text-ink-700 transition-colors hover:bg-ink-100 hover:text-ink-900 focus-visible:ring-2 focus-visible:ring-brand-500/40 focus-visible:outline-none sm:pr-2"
+        className="inline-flex h-9 items-center gap-1.5 rounded-md p-1 text-sm text-ink-700 transition-colors hover:bg-ink-100 hover:text-ink-900 focus-visible:ring-2 focus-visible:ring-brand-500/40 focus-visible:outline-none sm:pr-2"
       >
         <span
           aria-hidden="true"
-          className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-brand-400 to-brand-600 text-sm font-bold text-white shadow-sm"
+          className="inline-flex h-7 w-7 items-center justify-center rounded-md bg-ink-900 text-xs font-semibold text-white"
         >
           {initial}
         </span>
@@ -262,7 +262,7 @@ export function Header() {
           id="header-user-menu"
           role="menu"
           aria-label="用户菜单"
-          className="absolute right-0 z-50 mt-2 w-56 origin-top-right animate-scale-in overflow-hidden rounded-2xl border border-ink-200/80 bg-surface p-1.5 shadow-popover"
+          className="absolute right-0 z-50 mt-2 w-56 origin-top-right animate-scale-in overflow-hidden rounded-lg border border-ink-200 bg-surface p-1.5 shadow-popover"
         >
           <div className="px-2.5 pt-2 pb-2">
             <p className="truncate text-sm font-semibold text-ink-900">{displayName}</p>
@@ -275,7 +275,7 @@ export function Header() {
             href="/member"
             role="menuitem"
             onClick={() => setUserMenuOpen(false)}
-            className="flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-sm text-ink-700 transition-colors hover:bg-brand-50 hover:text-brand-700 focus-visible:bg-brand-50 focus-visible:outline-none"
+            className="flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm text-ink-700 transition-colors hover:bg-ink-50 hover:text-ink-900 focus-visible:bg-ink-50 focus-visible:outline-none"
           >
             <Icon name="user" size={16} className="text-ink-400" />
             个人中心
@@ -284,7 +284,7 @@ export function Header() {
             href="/orders"
             role="menuitem"
             onClick={() => setUserMenuOpen(false)}
-            className="flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-sm text-ink-700 transition-colors hover:bg-brand-50 hover:text-brand-700 focus-visible:bg-brand-50 focus-visible:outline-none"
+            className="flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm text-ink-700 transition-colors hover:bg-ink-50 hover:text-ink-900 focus-visible:bg-ink-50 focus-visible:outline-none"
           >
             <Icon name="receipt" size={16} className="text-ink-400" />
             我的订单
@@ -295,7 +295,7 @@ export function Header() {
             role="menuitem"
             onClick={handleLogout}
             disabled={loggingOut}
-            className="flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left text-sm text-ink-700 transition-colors hover:bg-danger-50 hover:text-danger-700 focus-visible:bg-danger-50 focus-visible:outline-none disabled:opacity-60"
+            className="flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-left text-sm text-ink-700 transition-colors hover:bg-danger-50 hover:text-danger-700 focus-visible:bg-danger-50 focus-visible:outline-none disabled:opacity-60"
           >
             <Icon name="logout" size={16} className="text-ink-400" />
             {loggingOut ? '正在退出…' : '退出登录'}
@@ -306,7 +306,7 @@ export function Header() {
   ) : (
     <Link
       href="/login"
-      className="inline-flex h-9 items-center gap-1 rounded-full px-1.5 text-sm font-medium text-ink-700 transition-colors hover:bg-ink-100 hover:text-ink-900 focus-visible:ring-2 focus-visible:ring-brand-500/40 focus-visible:outline-none sm:gap-1.5 sm:px-3"
+      className="inline-flex h-9 items-center gap-1 rounded-md px-1.5 text-sm font-medium text-ink-700 transition-colors hover:bg-ink-100 hover:text-ink-900 focus-visible:ring-2 focus-visible:ring-brand-500/40 focus-visible:outline-none sm:gap-1.5 sm:px-3"
     >
       <Icon name="user" size={17} className="text-ink-500" />
       <span className="sm:hidden">登录</span>
@@ -315,8 +315,8 @@ export function Header() {
   );
 
   return (
-    <header className="sticky top-0 z-40 border-b border-ink-200/70 bg-surface/85 backdrop-blur-xl">
-      <div className="shop-container flex h-16 items-center gap-2 sm:gap-3 lg:gap-4">
+    <header className="sticky top-0 z-40 border-b border-ink-200 bg-surface/95 backdrop-blur-md">
+      <div className="shop-container flex h-14 items-center gap-2 sm:gap-3 lg:gap-4">
         <IconButton
           icon="menu"
           label="打开导航菜单"
@@ -338,17 +338,17 @@ export function Header() {
                 href={item.href}
                 aria-current={active ? 'page' : undefined}
                 className={cn(
-                  'relative inline-flex h-9 items-center rounded-lg px-2 text-sm font-medium whitespace-nowrap transition-colors focus-visible:ring-2 focus-visible:ring-brand-500/40 focus-visible:outline-none xl:px-3',
+                  'relative inline-flex h-14 items-center px-2 text-sm font-medium whitespace-nowrap transition-colors focus-visible:ring-2 focus-visible:ring-brand-500/40 focus-visible:outline-none xl:px-3',
                   active
-                    ? 'text-ink-900'
-                    : 'text-ink-600 hover:bg-ink-100/70 hover:text-ink-900',
+                    ? 'text-brand-600'
+                    : 'text-ink-600 hover:text-ink-950',
                 )}
               >
                 {item.label}
                 {active ? (
                   <span
                     aria-hidden="true"
-                    className="absolute inset-x-2 -bottom-[13px] h-0.5 rounded-full bg-brand-500 xl:inset-x-3"
+                    className="absolute inset-x-2 bottom-0 h-[2px] bg-brand-500 xl:inset-x-3"
                   />
                 ) : null}
               </Link>
@@ -364,7 +364,7 @@ export function Header() {
           <Link
             href="/search"
             aria-label="搜索商品"
-            className="inline-flex h-10 w-10 items-center justify-center rounded-full text-ink-700 transition-colors hover:bg-ink-100 hover:text-ink-900 focus-visible:ring-2 focus-visible:ring-brand-500/40 focus-visible:outline-none md:hidden"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-md text-ink-700 transition-colors hover:bg-ink-100 hover:text-ink-900 focus-visible:ring-2 focus-visible:ring-brand-500/40 focus-visible:outline-none md:hidden"
           >
             <Icon name="search" size={20} />
           </Link>
@@ -372,7 +372,7 @@ export function Header() {
           <Link
             href="/cart"
             aria-label={cartCount > 0 ? `购物车，共 ${cartCount} 件商品` : '购物车'}
-            className="relative inline-flex h-10 w-10 items-center justify-center rounded-full text-ink-700 transition-colors hover:bg-ink-100 hover:text-ink-900 focus-visible:ring-2 focus-visible:ring-brand-500/40 focus-visible:outline-none"
+            className="relative inline-flex h-9 w-9 items-center justify-center rounded-md text-ink-700 transition-colors hover:bg-ink-100 hover:text-ink-900 focus-visible:ring-2 focus-visible:ring-brand-500/40 focus-visible:outline-none"
           >
             <Icon name="shopping-cart" size={21} />
             <CartBadge count={cartCount} className="absolute -top-0.5 -right-0.5" />
@@ -435,7 +435,7 @@ export function Header() {
               <div className="flex items-center gap-3">
                 <span
                   aria-hidden="true"
-                  className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-brand-400 to-brand-600 text-sm font-bold text-white"
+                  className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-ink-900 text-sm font-semibold text-white"
                 >
                   {initial}
                 </span>

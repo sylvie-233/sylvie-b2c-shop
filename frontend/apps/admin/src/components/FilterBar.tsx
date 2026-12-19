@@ -45,7 +45,7 @@ export function FilterBar({
         onSearch?.();
       }}
       className={cn(
-        'rounded-2xl border border-ink-200/80 bg-surface p-4 shadow-card',
+        'rounded-xl border border-ink-200 bg-surface p-4',
         className,
       )}
     >

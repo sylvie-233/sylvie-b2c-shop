@@ -16,9 +16,9 @@ import { mergeRefs } from '../lib/mergeRefs';
 export type SearchInputSize = 'sm' | 'md' | 'lg';
 
 const SIZE_CLASSES: Record<SearchInputSize, string> = {
-  sm: 'h-8 rounded-lg pl-8 pr-8 text-xs',
-  md: 'h-10 rounded-xl pl-9 pr-9 text-sm',
-  lg: 'h-12 rounded-xl pl-11 pr-10 text-base',
+  sm: 'h-7 rounded-md pl-7 pr-7 text-xs',
+  md: 'h-9 rounded-md pl-8 pr-8 text-sm',
+  lg: 'h-11 rounded-md pl-10 pr-9 text-sm',
 };
 
 const ICON_POS: Record<SearchInputSize, string> = {

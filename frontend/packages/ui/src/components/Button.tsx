@@ -11,19 +11,19 @@ const BASE =
   'inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap font-medium transition-colors duration-150 select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40 focus-visible:ring-offset-2 focus-visible:ring-offset-surface disabled:pointer-events-none disabled:opacity-55 aria-busy:cursor-progress';
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
-  primary: 'bg-brand-500 text-white shadow-sm hover:bg-brand-600 active:bg-brand-700',
+  primary: 'bg-brand-500 text-white hover:bg-brand-600 active:bg-brand-700',
   secondary: 'bg-brand-50 text-brand-700 hover:bg-brand-100 active:bg-brand-200',
   outline:
-    'border border-ink-300 bg-surface text-ink-800 shadow-xs hover:border-ink-400 hover:bg-ink-50 active:bg-ink-100',
+    'border border-ink-300 bg-surface text-ink-800 hover:border-ink-400 hover:bg-ink-50 active:bg-ink-100',
   ghost: 'text-ink-700 hover:bg-ink-100 hover:text-ink-900 active:bg-ink-200',
-  danger: 'bg-danger-600 text-white shadow-sm hover:bg-danger-700 active:bg-danger-700',
+  danger: 'bg-danger-600 text-white hover:bg-danger-700 active:bg-danger-700',
   link: 'rounded-md text-brand-600 underline-offset-4 hover:text-brand-700 hover:underline',
 };
 
 const SIZE_CLASSES: Record<ButtonSize, string> = {
-  sm: 'h-8 rounded-lg px-3 text-xs',
-  md: 'h-10 rounded-xl px-4 text-sm',
-  lg: 'h-12 rounded-xl px-6 text-base',
+  sm: 'h-7 rounded-md px-2.5 text-xs',
+  md: 'h-9 rounded-md px-3.5 text-sm',
+  lg: 'h-11 rounded-md px-5 text-sm sm:text-[15px]',
 };
 
 const LINK_SIZE_CLASSES: Record<ButtonSize, string> = {

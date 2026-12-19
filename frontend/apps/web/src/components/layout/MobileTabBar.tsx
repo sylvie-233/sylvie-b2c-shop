@@ -63,7 +63,7 @@ export function MobileTabBar() {
   return (
     <nav
       aria-label="底部导航"
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-ink-200/80 bg-surface/95 shadow-[0_-8px_24px_-16px_rgba(12,10,9,0.35)] backdrop-blur-xl md:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-ink-200 bg-surface/95 backdrop-blur-md md:hidden"
     >
       <ul className="mx-auto grid h-14 max-w-md grid-cols-4">
         {tabs.map((tab) => (

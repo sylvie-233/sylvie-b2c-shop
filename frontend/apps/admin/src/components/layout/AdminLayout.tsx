@@ -21,7 +21,7 @@ function AdminAvatar({ admin }: { admin: AdminInfo | null }) {
       <img
         src={admin.avatarUrl}
         alt=""
-        className="h-8 w-8 shrink-0 rounded-lg object-cover ring-1 ring-ink-200"
+        className="h-7 w-7 shrink-0 rounded-md object-cover"
       />
     );
   }
@@ -29,7 +29,7 @@ function AdminAvatar({ admin }: { admin: AdminInfo | null }) {
   return (
     <span
       aria-hidden="true"
-      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-brand-400 to-brand-600 text-xs font-semibold text-white"
+      className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-ink-900 text-xs font-semibold text-white"
     >
       {initial}
     </span>
@@ -224,7 +224,7 @@ export function AdminLayout() {
       {/* 桌面端固定侧边栏 */}
       <aside
         aria-label="侧边栏"
-        className="fixed inset-y-0 left-0 z-40 hidden w-[236px] lg:block"
+        className="fixed inset-y-0 left-0 z-40 hidden w-[220px] lg:block"
       >
         <SidebarContent
           menus={menus}
@@ -266,8 +266,8 @@ export function AdminLayout() {
         : null}
 
       {/* 右侧主区域 */}
-      <div className="flex min-h-dvh flex-col lg:pl-[236px]">
-        <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center gap-2 border-b border-ink-200/70 bg-surface/90 px-4 backdrop-blur-md sm:gap-3 sm:px-6">
+      <div className="flex min-h-dvh flex-col lg:pl-[220px]">
+        <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center gap-2 border-b border-ink-200 bg-surface px-4 sm:gap-3 sm:px-6">
           <IconButton
             icon="menu"
             label="打开导航菜单"
@@ -316,7 +316,7 @@ export function AdminLayout() {
         </header>
 
         <main id="admin-main" tabIndex={-1} className="flex-1 focus:outline-none">
-          <div className="mx-auto w-full max-w-admin p-5 sm:p-6">
+          <div className="mx-auto w-full max-w-admin p-4 sm:p-6">
             <Outlet />
           </div>
         </main>
