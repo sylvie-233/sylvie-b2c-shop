@@ -296,3 +296,20 @@ data class ActivitySaveRequest(
 data class ActivityStatusRequest(
     val status: Int = 0,
 )
+
+@Serializable
+data class MemberCouponItemDto(
+    val id: Long = 0,
+    val recordNo: String = "",
+    val couponId: Long = 0,
+    val couponName: String = "",
+    val couponType: Int = 0,
+    val amount: String = "0.00",
+    val minAmount: String = "0.00",
+    val status: Int = 0,
+    val validStartAt: String = "",
+    val validEndAt: String = "",
+    val usedAt: String? = null,
+    val orderNo: String = "",
+    val createdAt: String = "",
+)

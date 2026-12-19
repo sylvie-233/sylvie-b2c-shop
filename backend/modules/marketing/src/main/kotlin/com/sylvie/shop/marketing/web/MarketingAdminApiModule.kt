@@ -60,6 +60,10 @@ class MarketingAdminApiModule(
             }
             updated
         }
+        adminGet("/member-coupons", "member:view", "会员管理") {
+            val userId = queryLong("userId") ?: 0L
+            service.listMemberCoupons(userId, queryInt("status"), queryPage())
+        }
         adminGet("/coupons/{id}/records", "coupon:view", ADMIN_MODULE) {
             service.listCouponRecords(longParam("id"), queryInt("status"), queryPage())
         }

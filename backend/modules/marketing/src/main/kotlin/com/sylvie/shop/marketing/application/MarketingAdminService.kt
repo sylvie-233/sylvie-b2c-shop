@@ -335,6 +335,51 @@ class MarketingAdminService(
         return PageResult.of(list, total, query)
     }
 
+    suspend fun listMemberCoupons(
+        userId: Long,
+        status: Int?,
+        query: PageQuery,
+    ): PageResult<MemberCouponItemDto> {
+        if (userId <= 0) paramError("会员 ID 不合法", "userId")
+        if (status != null && status !in 0..2) paramError("status 取值不合法", "status")
+        return dbQuery {
+            var condition: Op<Boolean> = (MktCouponRecordTable.userId eq userId) and
+                MktCouponRecordTable.notDeleted()
+            if (status != null) condition = condition and (MktCouponRecordTable.status eq status.toShort())
+            val total = MktCouponRecordTable.selectAll().where { condition }.count()
+            val rows = MktCouponRecordTable.selectAll().where { condition }
+                .orderBy(MktCouponRecordTable.createdAt to SortOrder.DESC, MktCouponRecordTable.id to SortOrder.DESC)
+                .limit(query.safeSize)
+                .offset(query.offset)
+                .toList()
+            val couponIds = rows.map { it[MktCouponRecordTable.couponId] }.distinct()
+            val coupons = if (couponIds.isEmpty()) emptyMap() else {
+                MktCouponTable.selectAll()
+                    .where { MktCouponTable.id inList couponIds }
+                    .associate { it[MktCouponTable.id] to it }
+            }
+            val list = rows.map { row ->
+                val coupon = coupons[row[MktCouponRecordTable.couponId]]
+                MemberCouponItemDto(
+                    id = row[MktCouponRecordTable.id],
+                    recordNo = row[MktCouponRecordTable.recordNo],
+                    couponId = row[MktCouponRecordTable.couponId],
+                    couponName = coupon?.get(MktCouponTable.name) ?: "",
+                    couponType = coupon?.get(MktCouponTable.type)?.toInt() ?: 0,
+                    amount = Money.format(coupon?.get(MktCouponTable.amount) ?: BigDecimal.ZERO),
+                    minAmount = Money.format(coupon?.get(MktCouponTable.minAmount) ?: BigDecimal.ZERO),
+                    status = row[MktCouponRecordTable.status].toInt(),
+                    validStartAt = TimeUtils.formatIsoRequired(row[MktCouponRecordTable.validStartAt]),
+                    validEndAt = TimeUtils.formatIsoRequired(row[MktCouponRecordTable.validEndAt]),
+                    usedAt = TimeUtils.formatIso(row[MktCouponRecordTable.usedAt]),
+                    orderNo = row[MktCouponRecordTable.orderNo],
+                    createdAt = TimeUtils.formatIsoRequired(row[MktCouponRecordTable.createdAt]),
+                )
+            }
+            PageResult.of(list, total, query)
+        }
+    }
+
     suspend fun grantCoupon(
         couponId: Long,
         req: CouponGrantRequest,

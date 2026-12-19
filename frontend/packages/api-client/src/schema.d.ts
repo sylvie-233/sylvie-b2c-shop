@@ -4902,6 +4902,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/member-coupons": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 会员优惠券列表 */
+        get: operations["adminMemberCoupons"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -13387,6 +13404,51 @@ export interface components {
             range: components["schemas"]["DashboardRangeDto"];
             summary: components["schemas"]["TrafficSummaryDto"];
             bySource: components["schemas"]["TrafficSourceDto"][];
+        };
+        /** @description 会员优惠券记录 */
+        MemberCouponItemDto: {
+            /** Format: int64 */
+            id: number;
+            /** @description 券记录编号 */
+            recordNo: string;
+            /** Format: int64 */
+            couponId: number;
+            /** @description 优惠券名称 */
+            couponName: string;
+            /**
+             * Format: int32
+             * @description 类型：0满减 1折扣 2新人
+             */
+            couponType: number;
+            /** @description 面额 */
+            amount: string;
+            /** @description 使用门槛 */
+            minAmount: string;
+            /**
+             * Format: int32
+             * @description 状态：0未使用 1已使用 2已过期
+             */
+            status: number;
+            /** @description 有效期开始 */
+            validStartAt: string;
+            /** @description 有效期结束 */
+            validEndAt: string;
+            /** @description 使用时间 */
+            usedAt: string | null;
+            /** @description 使用的订单号 */
+            orderNo: string;
+            /** @description 领取时间 */
+            createdAt: string;
+        };
+        /** @description MemberCouponItemDto 分页结果 */
+        PageMemberCouponItemDto: {
+            list: components["schemas"]["MemberCouponItemDto"][];
+            /** Format: int64 */
+            total: number;
+            /** Format: int32 */
+            page: number;
+            /** Format: int32 */
+            size: number;
         };
     };
     responses: never;
@@ -23609,6 +23671,44 @@ export interface operations {
                 };
             };
             /** @description 错误响应 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    adminMemberCoupons: {
+        parameters: {
+            query?: {
+                /** @description 会员 ID */
+                userId?: number;
+                /** @description 状态：0未使用 1已使用 2已过期 */
+                status?: number;
+                /** @description 页码 */
+                page?: number;
+                /** @description 每页条数 */
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 成功 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageMemberCouponItemDto"];
+                };
+            };
+            /** @description 错误响应（HTTP 状态码表达协议层，响应体为统一 ApiError） */
             default: {
                 headers: {
                     [name: string]: unknown;
