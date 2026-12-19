@@ -1,0 +1,135 @@
+.security-page {
+  min-height: 100vh;
+  padding-bottom: 40rpx;
+}
+
+.security-body {
+  padding-top: 20rpx;
+}
+
+.security-account {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  padding: 24rpx 22rpx;
+}
+
+.security-account__icon {
+  width: 72rpx;
+  height: 72rpx;
+  border-radius: 20rpx;
+  background: var(--brand-50);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.security-account__info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4rpx;
+}
+
+.security-account__label {
+  font-size: 22rpx;
+  color: var(--ink-500);
+}
+
+.security-account__value {
+  font-size: 32rpx;
+  font-weight: 700;
+  color: var(--ink-900);
+  font-variant-numeric: tabular-nums;
+}
+
+.security-card {
+  margin-top: 20rpx;
+  padding: 24rpx 22rpx;
+}
+
+.security-card__head {
+  margin-bottom: 4rpx;
+}
+
+.security-card__title {
+  font-size: 30rpx;
+  font-weight: 700;
+  color: var(--ink-900);
+}
+
+.security-card__title--danger {
+  color: var(--danger-600);
+}
+
+.security-btn {
+  margin-top: 28rpx;
+  height: 84rpx;
+}
+
+.code-row {
+  display: flex;
+  align-items: center;
+  gap: 14rpx;
+}
+
+.code-row__input {
+  flex: 1;
+  min-width: 0;
+}
+
+.code-row__btn {
+  flex-shrink: 0;
+  width: 210rpx;
+  height: 84rpx;
+  padding: 0 12rpx;
+  font-size: 24rpx;
+  color: var(--brand-700);
+  border-color: var(--brand-200);
+  background: var(--brand-50);
+}
+
+.security-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 10rpx;
+  margin-top: 20rpx;
+  padding: 16rpx 18rpx;
+  border-radius: var(--radius-md);
+  background: var(--danger-50);
+  border: 1rpx solid var(--danger-100);
+  font-size: 23rpx;
+  line-height: 1.5;
+  color: var(--danger-600);
+}
+
+.security-card--danger {
+  border-color: var(--danger-100);
+}
+
+.security-danger-btn {
+  margin-top: 20rpx;
+  height: 80rpx;
+  color: var(--danger-600);
+  border-color: var(--danger-200, #fecaca);
+  background: var(--danger-50);
+}
+
+.security-state {
+  padding-top: 40rpx;
+}
+
+.security-skeleton {
+  padding-top: 20rpx;
+}
+
+.security-skeleton__card {
+  height: 180rpx;
+  margin-bottom: 20rpx;
+}
+
+.security-skeleton__card--tall {
+  height: 460rpx;
+}

@@ -30,6 +30,21 @@
         "pages/after-sale-apply/index",
         "pages/review-create/index"
       ]
+    },
+    {
+      "root": "pkg-member",
+      "name": "member",
+      "pages": [
+        "pages/login/index",
+        "pages/profile/index",
+        "pages/addresses/index",
+        "pages/address-edit/index",
+        "pages/points/index",
+        "pages/coupons/index",
+        "pages/collection/index",
+        "pages/messages/index",
+        "pages/security/index"
+      ]
     }
   ],
   "preloadRule": {
@@ -49,6 +64,12 @@
       "network": "all",
       "packages": [
         "order"
+      ]
+    },
+    "pages/mine/index": {
+      "network": "all",
+      "packages": [
+        "member"
       ]
     }
   },

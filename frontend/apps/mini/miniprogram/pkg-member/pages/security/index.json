@@ -1,0 +1,8 @@
+{
+  "navigationBarTitleText": "账户安全",
+  "enablePullDownRefresh": false,
+  "usingComponents": {
+    "s-icon": "/components/icon/index",
+    "s-empty": "/components/empty/index"
+  }
+}

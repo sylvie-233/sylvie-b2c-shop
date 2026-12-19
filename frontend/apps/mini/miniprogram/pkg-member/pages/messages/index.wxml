@@ -1,0 +1,84 @@
+<view class="page messages-page">
+  <view wx:if="{{needLogin}}" class="container messages-state">
+    <view class="card">
+      <s-empty icon="user" title="请先登录" actionText="去登录" bind:action="onGoLogin" />
+    </view>
+  </view>
+
+  <block wx:else>
+    <view class="messages-top">
+      <view class="messages-tabs">
+        <view
+          wx:for="{{tabs}}"
+          wx:key="key"
+          class="messages-tab {{activeKey === item.key ? 'messages-tab--active' : ''}}"
+          data-key="{{item.key}}"
+          bindtap="onTabTap"
+        >
+          {{item.label}}
+        </view>
+      </view>
+      <view
+        class="messages-read-all {{unreadCount === 0 ? 'messages-read-all--disabled' : ''}}"
+        bindtap="onReadAll"
+      >
+        {{markingAll ? '处理中' : '全部已读'}}
+        <text wx:if="{{unreadCount > 0}}" class="messages-read-all__count">{{unreadCount > 99 ? '99+' : unreadCount}}</text>
+      </view>
+    </view>
+
+    <view class="container messages-body">
+      <view wx:if="{{loading}}" class="messages-skeleton">
+        <view wx:for="{{[1,2,3]}}" wx:key="*this" class="card messages-skeleton__card">
+          <view class="skeleton messages-skeleton__line messages-skeleton__line--short" />
+          <view class="skeleton messages-skeleton__line" />
+          <view class="skeleton messages-skeleton__line messages-skeleton__line--mid" />
+        </view>
+      </view>
+
+      <view wx:elif="{{error}}" class="card">
+        <s-empty
+          icon="alert-circle"
+          title="消息加载失败"
+          description="{{error}}"
+          actionText="重新加载"
+          bind:action="onRetry"
+        />
+      </view>
+
+      <view wx:elif="{{!messages.length}}" class="card">
+        <s-empty icon="bell" title="暂无消息" />
+      </view>
+
+      <view wx:else class="messages-list">
+        <view
+          wx:for="{{messages}}"
+          wx:key="id"
+          class="card message-card {{item.isRead ? '' : 'message-card--unread'}}"
+          data-id="{{item.id}}"
+          bindtap="onMessageTap"
+        >
+          <view class="message-card__head">
+            <view class="message-card__title-row">
+              <view wx:if="{{!item.isRead}}" class="message-card__dot" />
+              <text class="tag tag--{{item.typeTone}}">{{item.typeLabel}}</text>
+              <text class="message-card__title ellipsis">{{item.title}}</text>
+            </view>
+            <text class="message-card__time">{{item.createdAtText}}</text>
+          </view>
+          <text class="message-card__content {{item.expanded ? '' : 'line-clamp-2'}}">{{item.content}}</text>
+          <view wx:if="{{item.bizNo}}" class="message-card__biz">
+            <text>关联单号 {{item.bizNo}}</text>
+          </view>
+        </view>
+
+        <view wx:if="{{loadingMore}}" class="loading-block">
+          <view class="spinner" />
+          <text>加载中</text>
+        </view>
+        <view wx:elif="{{hasMore}}" class="list-footer">上拉加载更多</view>
+        <view wx:else class="list-footer">没有更多了</view>
+      </view>
+    </view>
+  </block>
+</view>

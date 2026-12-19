@@ -1,0 +1,192 @@
+<view class="page security-page">
+  <view wx:if="{{needLogin}}" class="container security-state">
+    <view class="card">
+      <s-empty icon="user" title="请先登录" actionText="去登录" bind:action="onGoLogin" />
+    </view>
+  </view>
+
+  <view wx:elif="{{loading}}" class="container security-skeleton">
+    <view class="skeleton security-skeleton__card" />
+    <view class="skeleton security-skeleton__card security-skeleton__card--tall" />
+  </view>
+
+  <view wx:elif="{{error}}" class="container security-state">
+    <view class="card">
+      <s-empty
+        icon="alert-circle"
+        title="账户信息加载失败"
+        description="{{error}}"
+        actionText="重新加载"
+        bind:action="onRetry"
+      />
+    </view>
+  </view>
+
+  <block wx:else>
+    <view class="container security-body">
+      <!-- 当前账号 -->
+      <view class="card security-account">
+        <view class="security-account__icon">
+          <s-icon name="shield" size="40" tone="brand" />
+        </view>
+        <view class="security-account__info">
+          <text class="security-account__label">当前手机号</text>
+          <text class="security-account__value">{{maskedMobile || '—'}}</text>
+        </view>
+      </view>
+
+      <!-- 修改密码 -->
+      <view class="card security-card">
+        <view class="security-card__head">
+          <text class="security-card__title">修改密码</text>
+        </view>
+
+        <view class="field">
+          <text class="field__label">原密码</text>
+          <input
+            class="input"
+            password
+            maxlength="32"
+            value="{{oldPassword}}"
+            placeholder="请输入原密码"
+            placeholder-class="input-placeholder"
+            bindinput="onOldPasswordInput"
+          />
+        </view>
+        <view class="field">
+          <text class="field__label">新密码</text>
+          <input
+            class="input"
+            password
+            maxlength="32"
+            value="{{newPassword}}"
+            placeholder="6-32 位新密码"
+            placeholder-class="input-placeholder"
+            bindinput="onNewPasswordInput"
+          />
+        </view>
+        <view class="field">
+          <text class="field__label">确认新密码</text>
+          <input
+            class="input"
+            password
+            maxlength="32"
+            value="{{confirmPassword}}"
+            placeholder="请再次输入新密码"
+            placeholder-class="input-placeholder"
+            bindinput="onConfirmPasswordInput"
+          />
+        </view>
+
+        <view wx:if="{{pwdError}}" class="security-error">
+          <s-icon name="alert-circle" size="28" tone="danger" />
+          <text>{{pwdError}}</text>
+        </view>
+
+        <button
+          class="btn btn--primary btn--block security-btn {{pwdSubmitting ? 'btn--disabled' : ''}}"
+          hover-class="{{pwdSubmitting ? '' : 'btn-hover'}}"
+          disabled="{{pwdSubmitting}}"
+          bindtap="onChangePassword"
+        >
+          {{pwdSubmitting ? '提交中' : '修改密码'}}
+        </button>
+      </view>
+
+      <!-- 换绑手机 -->
+      <view class="card security-card">
+        <view class="security-card__head">
+          <text class="security-card__title">换绑手机</text>
+        </view>
+
+        <view class="field">
+          <text class="field__label">新手机号</text>
+          <input
+            class="input"
+            type="number"
+            maxlength="11"
+            value="{{newMobile}}"
+            placeholder="请输入新手机号"
+            placeholder-class="input-placeholder"
+            bindinput="onNewMobileInput"
+          />
+        </view>
+
+        <view class="field">
+          <text class="field__label">当前手机号验证码</text>
+          <view class="code-row">
+            <input
+              class="input code-row__input"
+              type="number"
+              maxlength="6"
+              value="{{oldCode}}"
+              placeholder="6 位验证码"
+              placeholder-class="input-placeholder"
+              bindinput="onOldCodeInput"
+            />
+            <button
+              class="btn btn--outline code-row__btn {{sendingOld || oldCountdown > 0 ? 'btn--disabled' : ''}}"
+              hover-class="{{sendingOld || oldCountdown > 0 ? '' : 'btn-hover'}}"
+              disabled="{{sendingOld || oldCountdown > 0}}"
+              bindtap="onSendOldCode"
+            >
+              {{oldCountdown > 0 ? oldCountdown + 's' : sendingOld ? '发送中' : '获取验证码'}}
+            </button>
+          </view>
+        </view>
+
+        <view class="field">
+          <text class="field__label">新手机号验证码</text>
+          <view class="code-row">
+            <input
+              class="input code-row__input"
+              type="number"
+              maxlength="6"
+              value="{{newCode}}"
+              placeholder="6 位验证码"
+              placeholder-class="input-placeholder"
+              bindinput="onNewCodeInput"
+            />
+            <button
+              class="btn btn--outline code-row__btn {{sendingNew || newCountdown > 0 ? 'btn--disabled' : ''}}"
+              hover-class="{{sendingNew || newCountdown > 0 ? '' : 'btn-hover'}}"
+              disabled="{{sendingNew || newCountdown > 0}}"
+              bindtap="onSendNewCode"
+            >
+              {{newCountdown > 0 ? newCountdown + 's' : sendingNew ? '发送中' : '获取验证码'}}
+            </button>
+          </view>
+        </view>
+
+        <view wx:if="{{mobileError}}" class="security-error">
+          <s-icon name="alert-circle" size="28" tone="danger" />
+          <text>{{mobileError}}</text>
+        </view>
+
+        <button
+          class="btn btn--primary btn--block security-btn {{mobileSubmitting ? 'btn--disabled' : ''}}"
+          hover-class="{{mobileSubmitting ? '' : 'btn-hover'}}"
+          disabled="{{mobileSubmitting}}"
+          bindtap="onChangeMobile"
+        >
+          {{mobileSubmitting ? '提交中' : '确认换绑'}}
+        </button>
+      </view>
+
+      <!-- 注销账号 -->
+      <view class="card security-card security-card--danger">
+        <view class="security-card__head">
+          <text class="security-card__title security-card__title--danger">注销账号</text>
+        </view>
+        <button
+          class="btn btn--outline security-danger-btn {{cancelSubmitting ? 'btn--disabled' : ''}}"
+          hover-class="{{cancelSubmitting ? '' : 'btn-hover'}}"
+          disabled="{{cancelSubmitting}}"
+          bindtap="onCancelAccount"
+        >
+          {{cancelSubmitting ? '提交中' : '申请注销'}}
+        </button>
+      </view>
+    </view>
+  </block>
+</view>

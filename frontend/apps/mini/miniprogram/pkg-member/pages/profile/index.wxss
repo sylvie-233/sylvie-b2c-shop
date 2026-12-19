@@ -1,0 +1,147 @@
+.profile-page {
+  min-height: 100vh;
+}
+
+.profile-body {
+  padding-top: 24rpx;
+}
+
+.profile-avatar-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 40rpx 24rpx 32rpx;
+}
+
+.profile-avatar {
+  position: relative;
+  width: 152rpx;
+  height: 152rpx;
+  border-radius: 50%;
+  overflow: hidden;
+  background: linear-gradient(135deg, var(--brand-400), var(--brand-600));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.profile-avatar__img {
+  width: 100%;
+  height: 100%;
+}
+
+.profile-avatar__initial {
+  font-size: 56rpx;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.profile-avatar__mask {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 48rpx;
+  background: rgba(9, 9, 11, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.profile-avatar__hint {
+  margin-top: 16rpx;
+  font-size: 22rpx;
+  color: var(--ink-400);
+}
+
+.profile-avatar__mobile {
+  margin-top: 8rpx;
+  font-size: 26rpx;
+  font-weight: 600;
+  color: var(--ink-700);
+  font-variant-numeric: tabular-nums;
+}
+
+.profile-card {
+  margin-top: 20rpx;
+  padding: 8rpx 24rpx 20rpx;
+}
+
+.profile-card .field {
+  margin-top: 22rpx;
+}
+
+.gender-options {
+  display: flex;
+  gap: 14rpx;
+}
+
+.gender-option {
+  flex: 1;
+  height: 76rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-md);
+  background: var(--ink-50);
+  border: 1rpx solid var(--ink-200);
+  font-size: 26rpx;
+  color: var(--ink-700);
+}
+
+.gender-option--active {
+  background: var(--brand-50);
+  border-color: var(--brand-500);
+  color: var(--brand-700);
+  font-weight: 600;
+}
+
+.profile-links {
+  border-top: 1rpx solid var(--ink-100);
+  padding-top: 8rpx;
+}
+
+.profile-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 88rpx;
+  font-size: 27rpx;
+  color: var(--ink-800);
+}
+
+.profile-actions {
+  display: flex;
+  gap: 16rpx;
+  margin-top: 28rpx;
+  padding-bottom: 24rpx;
+}
+
+.profile-actions__btn {
+  flex: 1;
+  height: 84rpx;
+}
+
+.profile-actions__btn--main {
+  flex: 1.6;
+}
+
+.profile-state {
+  padding-top: 40rpx;
+}
+
+.profile-skeleton {
+  padding-top: 24rpx;
+}
+
+.profile-skeleton__avatar {
+  width: 152rpx;
+  height: 152rpx;
+  border-radius: 50%;
+  margin: 0 auto 24rpx;
+}
+
+.profile-skeleton__card {
+  height: 220rpx;
+  margin-top: 20rpx;
+}

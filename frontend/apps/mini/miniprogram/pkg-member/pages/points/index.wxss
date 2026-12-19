@@ -1,0 +1,175 @@
+.points-page {
+  min-height: 100vh;
+}
+
+.points-hero {
+  position: relative;
+  margin: 20rpx 24rpx 0;
+  padding: 36rpx 32rpx 40rpx;
+  border-radius: var(--radius-xl);
+  background: linear-gradient(135deg, #ff8654 0%, #ff5a1f 55%, #ea4a12 100%);
+  color: #ffffff;
+  overflow: hidden;
+  box-shadow: var(--shadow-brand);
+}
+
+.points-hero__circle {
+  position: absolute;
+  width: 260rpx;
+  height: 260rpx;
+  right: -80rpx;
+  top: -100rpx;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.points-hero__label {
+  position: relative;
+  font-size: 24rpx;
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.points-hero__value-row {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  gap: 10rpx;
+  margin-top: 12rpx;
+}
+
+.points-hero__value {
+  font-size: 76rpx;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.points-hero__unit {
+  font-size: 26rpx;
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.points-body {
+  padding-top: 16rpx;
+}
+
+.points-tabs {
+  margin: 0 -8rpx 16rpx;
+}
+
+.points-tabs__scroll {
+  width: 100%;
+  white-space: nowrap;
+}
+
+.points-tabs__row {
+  display: inline-flex;
+  gap: 12rpx;
+  padding: 4rpx 8rpx;
+}
+
+.points-tab {
+  height: 56rpx;
+  padding: 0 24rpx;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-full);
+  background: var(--surface);
+  border: 1rpx solid var(--ink-200);
+  font-size: 24rpx;
+  color: var(--ink-600);
+  flex-shrink: 0;
+}
+
+.points-tab--active {
+  background: var(--brand-500);
+  border-color: var(--brand-500);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.points-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20rpx;
+  padding: 22rpx;
+}
+
+.points-row + .points-row {
+  margin-top: 14rpx;
+}
+
+.points-row__main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8rpx;
+}
+
+.points-row__title {
+  font-size: 26rpx;
+  font-weight: 500;
+  color: var(--ink-900);
+}
+
+.points-row__time {
+  font-size: 21rpx;
+  color: var(--ink-400);
+  font-variant-numeric: tabular-nums;
+}
+
+.points-row__right {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6rpx;
+}
+
+.points-row__change {
+  font-size: 32rpx;
+  font-weight: 700;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.points-row__change--plus {
+  color: var(--success-600);
+}
+
+.points-row__change--minus {
+  color: var(--ink-900);
+}
+
+.points-row__balance {
+  font-size: 20rpx;
+  color: var(--ink-400);
+}
+
+.points-state {
+  padding-top: 40rpx;
+}
+
+.points-state-card {
+  margin-top: 8rpx;
+}
+
+.points-skeleton__row {
+  padding: 24rpx 22rpx;
+  margin-bottom: 14rpx;
+  display: flex;
+  flex-direction: column;
+  gap: 14rpx;
+}
+
+.points-skeleton__line {
+  height: 26rpx;
+  width: 70%;
+}
+
+.points-skeleton__line--short {
+  width: 42%;
+}

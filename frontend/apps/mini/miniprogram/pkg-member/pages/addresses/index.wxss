@@ -1,0 +1,153 @@
+.addresses-page {
+  min-height: 100vh;
+}
+
+.addresses-body {
+  padding-top: 16rpx;
+}
+
+.addresses-meta {
+  padding: 4rpx 4rpx 14rpx;
+}
+
+.addresses-meta__text {
+  font-size: 23rpx;
+  color: var(--ink-400);
+}
+
+.address-card {
+  padding: 22rpx;
+}
+
+.address-card + .address-card {
+  margin-top: 16rpx;
+}
+
+.address-card--hover {
+  opacity: 0.86;
+}
+
+.address-card__main {
+  display: flex;
+  align-items: flex-start;
+  gap: 16rpx;
+}
+
+.address-card__main .check {
+  margin-top: 6rpx;
+}
+
+.address-card__body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10rpx;
+}
+
+.address-card__person {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10rpx 12rpx;
+}
+
+.address-card__name {
+  font-size: 29rpx;
+  font-weight: 700;
+  color: var(--ink-900);
+}
+
+.address-card__phone {
+  font-size: 25rpx;
+  color: var(--ink-600);
+  font-variant-numeric: tabular-nums;
+}
+
+.address-card__detail {
+  font-size: 25rpx;
+  line-height: 1.5;
+  color: var(--ink-600);
+}
+
+.address-card__actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+  margin-top: 18rpx;
+  padding-top: 16rpx;
+  border-top: 1rpx solid var(--ink-100);
+}
+
+.address-card__default-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 6rpx;
+  font-size: 23rpx;
+  color: var(--brand-700);
+  font-weight: 500;
+}
+
+.address-card__action-group {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+  margin-left: auto;
+}
+
+.address-card__action {
+  height: 52rpx;
+  padding: 0 16rpx;
+  line-height: 52rpx;
+  border-radius: var(--radius-md);
+  font-size: 23rpx;
+  color: var(--ink-600);
+}
+
+.address-card__action--danger {
+  color: var(--danger-600);
+}
+
+.addresses-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 40;
+  padding: 16rpx 24rpx;
+  padding-bottom: calc(16rpx + env(safe-area-inset-bottom));
+  background: rgba(255, 255, 255, 0.98);
+  border-top: 1rpx solid var(--ink-200);
+}
+
+.addresses-state {
+  padding-top: 40rpx;
+}
+
+.addresses-skeleton {
+  padding-top: 20rpx;
+}
+
+.addresses-skeleton__card {
+  padding: 22rpx;
+  margin-bottom: 16rpx;
+}
+
+.addresses-skeleton__line {
+  height: 26rpx;
+  width: 100%;
+  margin-top: 14rpx;
+}
+
+.addresses-skeleton__line:first-child {
+  margin-top: 0;
+}
+
+.addresses-skeleton__line--short {
+  width: 44%;
+}
+
+.addresses-skeleton__line--mid {
+  width: 68%;
+}

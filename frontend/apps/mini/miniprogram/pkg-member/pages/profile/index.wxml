@@ -1,0 +1,105 @@
+<view class="page profile-page">
+  <view wx:if="{{needLogin}}" class="container profile-state">
+    <view class="card">
+      <s-empty icon="user" title="请先登录" actionText="去登录" bind:action="onGoLogin" />
+    </view>
+  </view>
+
+  <view wx:elif="{{loading}}" class="container profile-skeleton">
+    <view class="skeleton profile-skeleton__avatar" />
+    <view class="skeleton profile-skeleton__card" />
+    <view class="skeleton profile-skeleton__card" />
+  </view>
+
+  <view wx:elif="{{error}}" class="container profile-state">
+    <view class="card">
+      <s-empty
+        icon="alert-circle"
+        title="资料加载失败"
+        description="{{error}}"
+        actionText="重新加载"
+        bind:action="onRetry"
+      />
+    </view>
+  </view>
+
+  <block wx:elif="{{view}}">
+    <view class="container profile-body">
+      <!-- 头像 -->
+      <view class="card profile-avatar-card">
+        <view class="profile-avatar" bindtap="onAvatarTap">
+          <image
+            wx:if="{{avatarPreview}}"
+            class="profile-avatar__img"
+            src="{{avatarPreview}}"
+            mode="aspectFill"
+          />
+          <text wx:else class="profile-avatar__initial">{{view.initial}}</text>
+          <view class="profile-avatar__mask">
+            <view wx:if="{{uploadingAvatar}}" class="spinner spinner--light" />
+            <s-icon wx:else name="camera" size="34" tone="white" />
+          </view>
+        </view>
+        <text wx:if="{{uploadingAvatar}}" class="profile-avatar__hint">上传中</text>
+        <text class="profile-avatar__mobile">{{view.maskedMobile}}</text>
+      </view>
+
+      <!-- 资料 -->
+      <view class="card profile-card">
+        <view class="field">
+          <text class="field__label">昵称</text>
+          <input
+            class="input {{nicknameError ? 'input--error' : ''}}"
+            value="{{nickname}}"
+            maxlength="20"
+            placeholder="请输入昵称"
+            placeholder-class="input-placeholder"
+            bindinput="onNicknameInput"
+          />
+          <text wx:if="{{nicknameError}}" class="field__error">{{nicknameError}}</text>
+        </view>
+
+        <view class="field">
+          <text class="field__label">性别</text>
+          <view class="gender-options">
+            <view
+              wx:for="{{genderOptions}}"
+              wx:key="value"
+              class="gender-option {{gender === item.value ? 'gender-option--active' : ''}}"
+              data-value="{{item.value}}"
+              bindtap="onGenderTap"
+            >
+              {{item.label}}
+            </view>
+          </view>
+        </view>
+
+        <view class="field profile-links">
+          <view class="profile-link" bindtap="onGoSecurity">
+            <text>账户安全</text>
+            <s-icon name="chevron-right" size="28" tone="muted" />
+          </view>
+        </view>
+      </view>
+
+      <view class="profile-actions">
+        <button
+          class="btn btn--outline profile-actions__btn"
+          hover-class="btn-hover"
+          disabled="{{!dirty || saving || uploadingAvatar}}"
+          bindtap="onReset"
+        >
+          重置
+        </button>
+        <button
+          class="btn btn--primary profile-actions__btn profile-actions__btn--main {{!dirty || saving || uploadingAvatar ? 'btn--disabled' : ''}}"
+          hover-class="{{!dirty || saving ? '' : 'btn-hover'}}"
+          disabled="{{!dirty || saving || uploadingAvatar}}"
+          bindtap="onSave"
+        >
+          {{saving ? '保存中' : '保存'}}
+        </button>
+      </view>
+    </view>
+  </block>
+</view>

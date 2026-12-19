@@ -1,0 +1,9 @@
+{
+  "navigationBarTitleText": "收货地址",
+  "enablePullDownRefresh": true,
+  "backgroundTextStyle": "dark",
+  "usingComponents": {
+    "s-icon": "/components/icon/index",
+    "s-empty": "/components/empty/index"
+  }
+}

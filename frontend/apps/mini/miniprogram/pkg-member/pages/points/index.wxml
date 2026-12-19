@@ -1,0 +1,84 @@
+<view class="page points-page">
+  <view wx:if="{{needLogin}}" class="container points-state">
+    <view class="card">
+      <s-empty icon="user" title="请先登录" actionText="去登录" bind:action="onGoLogin" />
+    </view>
+  </view>
+
+  <block wx:else>
+    <!-- 余额头 -->
+    <view class="points-hero">
+      <view class="points-hero__circle" />
+      <text class="points-hero__label">积分余额</text>
+      <view class="points-hero__value-row">
+        <text class="points-hero__value">{{balance}}</text>
+        <text class="points-hero__unit">积分</text>
+      </view>
+    </view>
+
+    <view class="container points-body">
+      <view class="points-tabs">
+        <scroll-view class="points-tabs__scroll" scroll-x enhanced show-scrollbar="{{false}}">
+          <view class="points-tabs__row">
+            <view
+              wx:for="{{filters}}"
+              wx:key="key"
+              class="points-tab {{activeKey === item.key ? 'points-tab--active' : ''}}"
+              data-key="{{item.key}}"
+              bindtap="onTabTap"
+            >
+              {{item.label}}
+            </view>
+          </view>
+        </scroll-view>
+      </view>
+
+      <!-- 骨架 -->
+      <view wx:if="{{loading}}" class="points-skeleton">
+        <view wx:for="{{[1,2,3,4]}}" wx:key="*this" class="card points-skeleton__row">
+          <view class="skeleton points-skeleton__line" />
+          <view class="skeleton points-skeleton__line points-skeleton__line--short" />
+        </view>
+      </view>
+
+      <!-- 失败 -->
+      <view wx:elif="{{error}}" class="card points-state-card">
+        <s-empty
+          icon="alert-circle"
+          title="积分加载失败"
+          description="{{error}}"
+          actionText="重新加载"
+          bind:action="onRetry"
+        />
+      </view>
+
+      <!-- 空 -->
+      <view wx:elif="{{!logs.length}}" class="card points-state-card">
+        <s-empty icon="star" title="暂无积分记录" />
+      </view>
+
+      <!-- 列表 -->
+      <view wx:else class="points-list">
+        <view wx:for="{{logs}}" wx:key="id" class="card points-row">
+          <view class="points-row__main">
+            <text class="points-row__title ellipsis">{{item.description}}</text>
+            <text class="points-row__time">{{item.timeText}}</text>
+          </view>
+          <view class="points-row__right">
+            <text class="points-row__change {{item.positive ? 'points-row__change--plus' : 'points-row__change--minus'}}">
+              {{item.changeText}}
+            </text>
+            <text class="points-row__balance">余额 {{item.balanceText}}</text>
+          </view>
+        </view>
+
+        <view wx:if="{{loadingMore}}" class="loading-block">
+          <view class="spinner" />
+          <text>加载中</text>
+        </view>
+        <view wx:elif="{{hasMore}}" class="list-footer">上拉加载更多</view>
+        <view wx:else class="list-footer">没有更多了</view>
+      </view>
+    </view>
+  </block>
+</view>

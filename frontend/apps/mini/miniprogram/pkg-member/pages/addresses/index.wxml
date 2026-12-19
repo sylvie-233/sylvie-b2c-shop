@@ -1,0 +1,102 @@
+<view class="page addresses-page">
+  <view wx:if="{{needLogin}}" class="container addresses-state">
+    <view class="card">
+      <s-empty icon="user" title="请先登录" actionText="去登录" bind:action="onGoLogin" />
+    </view>
+  </view>
+
+  <view wx:elif="{{loading}}" class="container addresses-skeleton">
+    <view wx:for="{{[1,2,3]}}" wx:key="*this" class="card addresses-skeleton__card">
+      <view class="skeleton addresses-skeleton__line addresses-skeleton__line--short" />
+      <view class="skeleton addresses-skeleton__line" />
+      <view class="skeleton addresses-skeleton__line addresses-skeleton__line--mid" />
+    </view>
+  </view>
+
+  <view wx:elif="{{error}}" class="container addresses-state">
+    <view class="card">
+      <s-empty
+        icon="alert-circle"
+        title="地址加载失败"
+        description="{{error}}"
+        actionText="重新加载"
+        bind:action="onRetry"
+      />
+    </view>
+  </view>
+
+  <view wx:elif="{{!addresses.length}}" class="container addresses-state">
+    <view class="card">
+      <s-empty icon="map-pin" title="暂无收货地址" actionText="新增地址" bind:action="onAdd" />
+    </view>
+  </view>
+
+  <block wx:else>
+    <view class="container addresses-body">
+      <view class="addresses-meta">
+        <text class="addresses-meta__text">共 {{addresses.length}}/20 条</text>
+      </view>
+
+      <view
+        wx:for="{{addresses}}"
+        wx:key="id"
+        class="card address-card"
+        hover-class="address-card--hover"
+        data-id="{{item.id}}"
+        bindtap="onAddressTap"
+      >
+        <view class="address-card__main">
+          <view wx:if="{{selectMode}}" class="check {{selectedId === item.id ? 'check--checked' : ''}}">
+            <view wx:if="{{selectedId === item.id}}" class="check__mark" />
+          </view>
+          <view class="address-card__body">
+            <view class="address-card__person">
+              <text class="address-card__name">{{item.receiverName}}</text>
+              <text class="address-card__phone">{{item.receiverPhone}}</text>
+              <text wx:if="{{item.isDefault}}" class="tag tag--brand">默认</text>
+              <text wx:if="{{item.tag}}" class="tag tag--neutral">{{item.tag}}</text>
+            </view>
+            <text class="address-card__detail">{{item.fullAddress}}</text>
+          </view>
+        </view>
+
+        <view class="address-card__actions">
+          <view
+            wx:if="{{item.isDefault}}"
+            class="address-card__default-state"
+          >
+            <s-icon name="check-circle" size="26" tone="brand" />
+            <text>默认地址</text>
+          </view>
+          <view
+            wx:else
+            class="address-card__action"
+            data-id="{{item.id}}"
+            catchtap="onDefaultTap"
+          >
+            设为默认
+          </view>
+          <view class="address-card__action-group">
+            <view class="address-card__action" data-id="{{item.id}}" catchtap="onEditTap">编辑</view>
+            <view
+              wx:if="{{!selectMode}}"
+              class="address-card__action address-card__action--danger"
+              data-id="{{item.id}}"
+              catchtap="onDeleteTap"
+            >
+              删除
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <view class="bottom-spacer--safe" />
+    </view>
+
+    <view class="addresses-bar">
+      <button class="btn btn--primary btn--lg btn--block" hover-class="btn-hover" bindtap="onAdd">
+        新增收货地址
+      </button>
+    </view>
+  </block>
+</view>

@@ -1,0 +1,147 @@
+<view class="page collection-page">
+  <view wx:if="{{needLogin}}" class="container collection-state">
+    <view class="card">
+      <s-empty icon="user" title="请先登录" actionText="去登录" bind:action="onGoLogin" />
+    </view>
+  </view>
+
+  <block wx:else>
+    <view class="collection-top">
+      <view class="collection-tabs">
+        <view
+          wx:for="{{tabs}}"
+          wx:key="key"
+          class="collection-tab {{mode === item.key ? 'collection-tab--active' : ''}}"
+          data-key="{{item.key}}"
+          bindtap="onTabTap"
+        >
+          {{item.label}}
+        </view>
+      </view>
+      <view wx:if="{{mode === 'favorites' && items.length}}" class="collection-action" bindtap="onManageToggle">
+        {{manageMode ? '完成' : '管理'}}
+      </view>
+      <view wx:elif="{{mode === 'footprints' && items.length}}" class="collection-action" bindtap="onClearFootprints">
+        清空
+      </view>
+    </view>
+
+    <view class="container collection-body">
+      <!-- 骨架 -->
+      <view wx:if="{{loading}}" class="collection-grid">
+        <view wx:for="{{[1,2,3,4]}}" wx:key="*this" class="collection-skeleton">
+          <view class="skeleton collection-skeleton__img" />
+          <view class="skeleton collection-skeleton__line" />
+          <view class="skeleton collection-skeleton__line collection-skeleton__line--short" />
+        </view>
+      </view>
+
+      <!-- 失败 -->
+      <view wx:elif="{{error}}" class="card">
+        <s-empty
+          icon="alert-circle"
+          title="加载失败"
+          description="{{error}}"
+          actionText="重新加载"
+          bind:action="onRetry"
+        />
+      </view>
+
+      <!-- 空态 -->
+      <view wx:elif="{{!items.length}}" class="card">
+        <s-empty
+          icon="{{mode === 'favorites' ? 'heart' : 'clock'}}"
+          title="{{mode === 'favorites' ? '暂无收藏商品' : '暂无浏览足迹'}}"
+          actionText="去逛逛"
+          bind:action="onGoShopping"
+        />
+      </view>
+
+      <!-- 收藏 -->
+      <block wx:elif="{{mode === 'favorites'}}">
+        <view class="collection-grid">
+          <view
+            wx:for="{{items}}"
+            wx:key="productId"
+            class="collection-cell"
+            data-id="{{item.productId}}"
+            bindtap="onCardTap"
+          >
+            <s-product-card product="{{item.product}}" size="sm" />
+            <view wx:if="{{manageMode}}" class="collection-cell__check">
+              <view class="check {{item.selected ? 'check--checked' : ''}}">
+                <view wx:if="{{item.selected}}" class="check__mark" />
+              </view>
+            </view>
+            <view
+              wx:else
+              class="collection-cell__remove"
+              data-id="{{item.productId}}"
+              catchtap="onCancelFavorite"
+            >
+              <s-icon name="heart-fill" size="30" tone="brand" />
+            </view>
+          </view>
+        </view>
+
+        <view wx:if="{{loadingMore}}" class="loading-block">
+          <view class="spinner" />
+          <text>加载中</text>
+        </view>
+        <view wx:elif="{{hasMore}}" class="list-footer">上拉加载更多</view>
+        <view wx:else class="list-footer">没有更多了</view>
+
+        <view wx:if="{{manageMode}}" class="bottom-spacer--safe" />
+      </block>
+
+      <!-- 足迹 -->
+      <block wx:else>
+        <view wx:for="{{groups}}" wx:key="dateKey" class="footprint-group">
+          <view class="footprint-group__head">
+            <text class="footprint-group__title">{{item.label}}</text>
+            <text class="footprint-group__count">{{item.items.length}} 件</text>
+          </view>
+          <view class="collection-grid">
+            <view
+              wx:for="{{item.items}}"
+              wx:for-item="entry"
+              wx:key="productId"
+              class="collection-cell"
+              data-id="{{entry.productId}}"
+              bindtap="onCardTap"
+            >
+              <s-product-card product="{{entry.product}}" size="sm" />
+              <view
+                class="collection-cell__remove"
+                data-id="{{entry.productId}}"
+                catchtap="onRemoveFootprint"
+              >
+                <s-icon name="close" size="24" tone="dark" />
+              </view>
+            </view>
+          </view>
+        </view>
+
+        <view wx:if="{{loadingMore}}" class="loading-block">
+          <view class="spinner" />
+          <text>加载中</text>
+        </view>
+        <view wx:elif="{{hasMore}}" class="list-footer">上拉加载更多</view>
+        <view wx:else class="list-footer">没有更多了</view>
+      </block>
+    </view>
+
+    <!-- 批量管理栏 -->
+    <view wx:if="{{mode === 'favorites' && manageMode}}" class="collection-bar">
+      <text class="collection-bar__count">已选 {{selectedCount}} 件</text>
+      <button
+        class="btn btn--danger btn--sm {{selectedCount === 0 || pending ? 'btn--disabled' : ''}}"
+        hover-class="{{selectedCount === 0 ? '' : 'btn-hover'}}"
+        disabled="{{selectedCount === 0 || pending}}"
+        bindtap="onBatchCancel"
+      >
+        取消收藏
+      </button>
+    </view>
+  </block>
+</view>

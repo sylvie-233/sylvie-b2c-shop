@@ -1,0 +1,93 @@
+<view class="page coupons-page">
+  <view wx:if="{{needLogin}}" class="container coupons-state">
+    <view class="card">
+      <s-empty icon="user" title="请先登录" actionText="去登录" bind:action="onGoLogin" />
+    </view>
+  </view>
+
+  <block wx:else>
+    <view class="coupons-top">
+      <view class="coupons-tabs">
+        <view
+          wx:for="{{tabs}}"
+          wx:key="key"
+          class="coupons-tab {{activeKey === item.key ? 'coupons-tab--active' : ''}}"
+          data-key="{{item.key}}"
+          bindtap="onTabTap"
+        >
+          <text>{{item.label}}</text>
+          <text wx:if="{{item.count > 0}}" class="coupons-tab__count">{{item.count}}</text>
+        </view>
+      </view>
+      <view class="coupons-center-link" bindtap="onGoCenter">
+        <text>领券中心</text>
+        <s-icon name="chevron-right" size="24" tone="brand" />
+      </view>
+    </view>
+
+    <view class="container coupons-body">
+      <view wx:if="{{loading}}" class="coupons-skeleton">
+        <view wx:for="{{[1,2,3]}}" wx:key="*this" class="card coupons-skeleton__card">
+          <view class="skeleton coupons-skeleton__left" />
+          <view class="coupons-skeleton__right">
+            <view class="skeleton coupons-skeleton__line" />
+            <view class="skeleton coupons-skeleton__line coupons-skeleton__line--short" />
+          </view>
+        </view>
+      </view>
+
+      <view wx:elif="{{error}}" class="card coupons-state-card">
+        <s-empty
+          icon="alert-circle"
+          title="优惠券加载失败"
+          description="{{error}}"
+          actionText="重新加载"
+          bind:action="onRetry"
+        />
+      </view>
+
+      <view wx:elif="{{!filtered.length}}" class="card coupons-state-card">
+        <s-empty
+          icon="ticket"
+          title="暂无优惠券"
+          actionText="{{activeStatus === 0 ? '去领券中心' : '查看未使用'}}"
+          bind:action="onEmptyAction"
+        />
+      </view>
+
+      <view wx:else class="coupon-list">
+        <view
+          wx:for="{{filtered}}"
+          wx:key="id"
+          class="coupon-card {{item.canUse ? '' : 'coupon-card--inactive'}}"
+        >
+          <view class="coupon-card__left">
+            <view class="coupon-card__value">
+              <text wx:if="{{item.valuePrefix}}" class="coupon-card__symbol">{{item.valuePrefix}}</text>
+              <text>{{item.valueText}}</text>
+            </view>
+            <text class="coupon-card__condition">{{item.conditionText}}</text>
+          </view>
+
+          <view class="coupon-card__right">
+            <view class="coupon-card__head">
+              <text class="coupon-card__type">{{item.typeLabel}}</text>
+              <text class="tag tag--{{item.statusTone}}">{{item.statusLabel}}</text>
+            </view>
+            <text class="coupon-card__name line-clamp-2">{{item.couponName}}</text>
+            <text class="coupon-card__scope ellipsis">{{item.scopeText}}</text>
+            <text wx:if="{{item.validEndText}}" class="coupon-card__valid">有效期至 {{item.validEndText}}</text>
+            <button
+              wx:if="{{item.canUse}}"
+              class="btn btn--primary btn--xs coupon-card__btn"
+              hover-class="btn-hover"
+              bindtap="onUseTap"
+            >
+              去使用
+            </button>
+          </view>
+        </view>
+      </view>
+    </view>
+  </block>
+</view>
