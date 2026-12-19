@@ -88,6 +88,7 @@ pnpm turbo run build typecheck lint
 ## 开发与提交规范
 
 - **分功能模块提交，禁止全部做完再一次性提交**：每完成一个可独立验收的模块/功能就立即提交。
+- **直接在 `main` 分支提交，禁止新建其它分支**（用户明确要求）。
 - 提交信息使用 Conventional Commits，scope 用模块名：如 `feat(backend-system): ...`、`feat(backend-order): ...`、`feat(web-cart): ...`、`feat(admin-product): ...`、`fix(backend-payment): ...`、`docs: ...`。每次提交尽量小而聚焦，提交前至少保证相关模块编译/检查通过。
 - 每次提交结尾带：
   `Co-Authored-By: Claude Code <noreply@anthropic.com>`

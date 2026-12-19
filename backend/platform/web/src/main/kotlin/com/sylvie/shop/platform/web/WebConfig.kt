@@ -44,7 +44,7 @@ val PortalPrincipalKey = AttributeKey<com.sylvie.shop.platform.security.PortalPr
 val AdminPrincipalKey = AttributeKey<com.sylvie.shop.platform.security.AdminPrincipal>("sylvie.adminPrincipal")
 
 fun ApplicationCall.koin(): Koin =
-    if (attributes.contains(KoinKey)) attributes[KoinKey] else error("Koin 容器未装配")
+    if (application.attributes.contains(KoinKey)) application.attributes[KoinKey] else error("Koin 容器未装配")
 
 /** 安装 Ktor 插件：序列化、CORS、压缩、TraceId、访问日志、统一错误映射。 */
 fun Application.configureWeb(koin: Koin) {
@@ -80,7 +80,6 @@ fun Application.configureWeb(koin: Koin) {
     install(CallId) {
         retrieveFromHeader("X-Trace-Id")
         generate { UUID.randomUUID().toString().replace("-", "") }
-        replyToHeader("X-Trace-Id")
     }
     install(CallLogging) {
         level = Level.INFO

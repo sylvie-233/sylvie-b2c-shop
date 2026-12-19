@@ -30,6 +30,8 @@ object Topics {
     const val ORDER_PAID = "order.paid"
     const val ORDER_DELIVERED = "order.delivered"
     const val ORDER_CANCELLED = "order.cancelled"
+    const val ORDER_COMPLETED = "order.completed"
+    const val ORDER_PRICE_CHANGED = "order.price_changed"
     const val PAYMENT_SUCCEEDED = "payment.succeeded"
     const val PAYMENT_REFUND_SUCCEEDED = "payment.refund_succeeded"
     const val PAYMENT_REFUND_FAILED = "payment.refund_failed"

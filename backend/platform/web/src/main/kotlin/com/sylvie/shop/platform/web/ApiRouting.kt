@@ -1,6 +1,7 @@
 package com.sylvie.shop.platform.web
 
 import com.sylvie.shop.platform.common.ApiResponse
+import com.sylvie.shop.platform.common.ShopJson
 import com.sylvie.shop.platform.common.BizException
 import com.sylvie.shop.platform.common.ErrorCodes
 import com.sylvie.shop.platform.common.fail
@@ -26,12 +27,24 @@ import io.ktor.server.request.path
 import io.ktor.server.response.header
 import io.ktor.server.response.respond
 import io.ktor.server.response.respondBytes
+import io.ktor.server.response.respondText
 import io.ktor.server.routing.Route
 import io.ktor.server.routing.delete
 import io.ktor.server.routing.get
 import io.ktor.server.routing.post
 import io.ktor.server.routing.put
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.KSerializer
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
+import kotlinx.serialization.serializerOrNull
+import java.math.BigDecimal
 import org.koin.core.Koin
 import org.slf4j.LoggerFactory
 import java.net.URLEncoder
@@ -220,15 +233,79 @@ private suspend fun resolvePrincipals(
 
 private suspend fun respondResult(call: ApplicationCall, result: Any?, traceId: String) {
     when (result) {
-        null, Unit -> call.respond(HttpStatusCode.OK, okEmpty<Any>(traceId))
         is FileResult -> {
             val encoded = URLEncoder.encode(result.fileName, StandardCharsets.UTF_8).replace("+", "%20")
             call.response.header(HttpHeaders.ContentDisposition, "attachment; filename*=UTF-8''$encoded")
             call.respondBytes(result.bytes, ContentType.parse(result.contentType), HttpStatusCode.OK)
         }
-        is ApiResponse<*> -> call.respond(HttpStatusCode.OK, result)
-        else -> call.respond(HttpStatusCode.OK, ok(result, traceId))
+        is ApiResponse<*> -> {
+            val envelope = buildJsonObject {
+                put("code", result.code)
+                put("message", result.message)
+                result.data?.let { put("data", encodeJsonElement(it)) }
+                put("traceId", result.traceId.ifBlank { traceId })
+                result.details?.let { put("details", encodeJsonElement(it)) }
+            }
+            respondJson(call, HttpStatusCode.OK, envelope)
+        }
+        null, Unit -> {
+            val envelope = buildJsonObject {
+                put("code", ErrorCodes.SUCCESS)
+                put("message", "ok")
+                put("traceId", traceId)
+            }
+            respondJson(call, HttpStatusCode.OK, envelope)
+        }
+        else -> {
+            val envelope = buildJsonObject {
+                put("code", ErrorCodes.SUCCESS)
+                put("message", "ok")
+                put("data", encodeJsonElement(result))
+                put("traceId", traceId)
+            }
+            respondJson(call, HttpStatusCode.OK, envelope)
+        }
     }
+}
+
+/**
+ * 响应体动态序列化：路由处理函数的静态返回类型是 Any，若直接交给 ContentNegotiation 会按
+ * ApiResponse<Any> 查找序列化器而失败。这里对 @Serializable 运行时对象逐个解析生成序列化器，
+ * 对 List/Map/基本类型递归编码为 JsonElement，再输出统一信封。
+ */
+@OptIn(kotlinx.serialization.ExperimentalSerializationApi::class, kotlinx.serialization.InternalSerializationApi::class)
+fun encodeJsonElement(value: Any?): JsonElement = when (value) {
+    null -> JsonNull
+    is JsonElement -> value
+    is String -> JsonPrimitive(value)
+    is Boolean -> JsonPrimitive(value)
+    is BigDecimal -> JsonPrimitive(com.sylvie.shop.platform.common.Money.format(value))
+    is Number -> JsonPrimitive(value)
+    is Enum<*> -> JsonPrimitive(value.name)
+    is Collection<*> -> JsonArray(value.map { encodeJsonElement(it) })
+    is Array<*> -> JsonArray(value.map { encodeJsonElement(it) })
+    is Map<*, *> -> JsonObject(value.entries.associate { (k, v) -> k.toString() to encodeJsonElement(v) })
+    is com.sylvie.shop.platform.common.PageResult<*> -> buildJsonObject {
+        put("list", encodeJsonElement(value.list))
+        put("total", JsonPrimitive(value.total))
+        put("page", JsonPrimitive(value.page))
+        put("size", JsonPrimitive(value.size))
+    }
+    else -> {
+        @Suppress("UNCHECKED_CAST")
+        val runtimeClass = value::class as kotlin.reflect.KClass<Any>
+        val serializer = runtimeClass.serializerOrNull()
+        if (serializer != null) {
+            ShopJson.encodeToJsonElement(serializer as KSerializer<Any>, value)
+        } else {
+            log.warn("响应对象缺少 @Serializable 序列化器，降级为字符串输出: {}", value::class.qualifiedName)
+            JsonPrimitive(value.toString())
+        }
+    }
+}
+
+private suspend fun respondJson(call: ApplicationCall, status: HttpStatusCode, body: JsonElement) {
+    call.respondText(ShopJson.encodeToString(JsonElement.serializer(), body), ContentType.Application.Json, status)
 }
 
 private suspend fun recordOperation(
@@ -304,7 +381,13 @@ suspend fun respondError(
     call.response.header("X-Trace-Id", traceId)
     val status = runCatching { HttpStatusCode.fromValue(ErrorCodes.httpStatusOf(code)) }
         .getOrDefault(HttpStatusCode.BadRequest)
-    call.respond(status, fail(code, message, traceId, details))
+    val envelope = buildJsonObject {
+        put("code", code)
+        put("message", message)
+        put("traceId", traceId)
+        if (details.isNotEmpty()) put("details", encodeJsonElement(details))
+    }
+    respondJson(call, status, envelope)
 }
 
 fun traceIdOf(call: ApplicationCall): String =
