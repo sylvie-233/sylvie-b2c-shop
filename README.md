@@ -10,7 +10,8 @@
 | `backend/`（Kotlin 2.2 + Ktor 3 + Exposed 1.0，10 平台 + 12 业务模块×api/impl + app 入口） | ✅ 已实现（P0 交易闭环 + P1 运营能力） |
 | `frontend/apps/web`（Next.js 15 App Router + Tailwind 4 + 自研组件） | ✅ 已实现 |
 | `frontend/apps/admin`（React 19 + Vite + React Router 7 + ECharts + 自研组件） | ✅ 已实现 |
-| `frontend/apps/mini`（原生微信小程序）、`clients/`（KMP Android/Windows） | ⏸ 按规划延后至后续阶段 |
+| `frontend/apps/mini`（原生微信小程序，WXML/WXSS/TS + 自研组件） | ✅ 已实现（基于现有门户接口；真实微信登录/支付待后端契约扩展） |
+| `clients/`（KMP Android/Windows） | ⏸ 按规划延后至后续阶段 |
 
 外部能力默认使用 **mock provider** 以便本地完整体验下单→支付→发货→收货→售后→退款闭环：
 - 支付：`PAY_PROVIDER=mock`（收银台提供"模拟支付成功"，同时提供真实渠道回调验签入口与可替换适配器接口）
@@ -26,6 +27,7 @@ contracts/openapi.yaml   OpenAPI 契约（跨端唯一接口事实来源）
 frontend/                pnpm 10 + Turborepo monorepo
   apps/web               前台商城（Next.js 15）
   apps/admin             管理后台（React 19 + Vite）
+  apps/mini              原生微信小程序（WXML/WXSS/TS，无成套组件库）
   packages/ui            全自研组件库（无成套 UI 库）
   packages/shared        金额/时间/状态枚举等纯工具
   packages/api-client    由 contracts 生成的 TS 类型与客户端
@@ -73,6 +75,18 @@ pnpm install
 pnpm turbo run dev --filter=web      # http://localhost:3000（/api、/media 代理到 8081）
 pnpm turbo run dev --filter=admin    # http://localhost:5173（/api、/media 代理到 8081）
 ```
+
+小程序端（原生 WXML/WXSS/TS，项目目录 `frontend/apps/mini`，AppID `wx646d4c8fe2c11586`）：
+
+```powershell
+cd frontend
+pnpm install
+pnpm --filter @sylvie/mini generate:api   # 从 @sylvie/api-client 同步契约类型
+pnpm --filter @sylvie/mini typecheck
+pnpm --filter @sylvie/mini lint
+```
+
+使用微信开发者工具导入 `frontend/apps/mini` 即可预览；本地联调需在开发者工具中勾选「不校验合法域名、web-view、TLS 版本以及 HTTPS 证书」。详细说明、分包结构与后端依赖边界见 [`frontend/apps/mini/README.md`](frontend/apps/mini/README.md)。
 
 生产构建：`pnpm turbo run build`；类型检查：`pnpm turbo run typecheck`；Lint：`pnpm turbo run lint`。
 
@@ -163,5 +177,6 @@ pnpm turbo run typecheck lint build
 
 - 真实微信支付 / 支付宝 / 快递 100 / 阿里云短信需要商户凭证：`platform/support` 已定义适配端口与 mock 实现，未配置真实凭证时切换 provider 会明确拒绝而非静默成功；按规划在 P2 接入真实 SDK。
 - 库存对账、订单超时关单等依赖定时任务，开发可用 `JOBS_ENABLED=true`（默认）观察；后台 `系统管理 → 参数配置` 可调整超时时长。
-- 小程序（`frontend/apps/mini`）与 KMP 客户端（`clients/`）按《技术栈规划》排在 P3，本阶段未实现；`contracts/openapi.yaml` 已为后续生成客户端保留统一接口。
+- 小程序端（`frontend/apps/mini`）已基于现有门户接口实现核心购物闭环与会员/营销/内容/客服功能；**微信一键登录（`wx.login` / openid 绑定 / 手机号快速验证）与真实微信 JSAPI 支付**尚缺后端契约与适配器，目前使用手机号验证码/密码登录与 mock 支付渠道，详见小程序 README「后端依赖与已知边界」。
+- KMP 客户端（`clients/`）按《技术栈规划》排在 P3，暂未实现；`contracts/openapi.yaml` 已为后续生成客户端保留统一接口。
 - 秒杀采用简化活动独立库存（无排队/预约）；多仓、多商户、门店自提、以旧换新等按文档明确不做。
