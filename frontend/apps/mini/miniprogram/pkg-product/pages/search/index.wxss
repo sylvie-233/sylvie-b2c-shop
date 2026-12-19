@@ -1,0 +1,186 @@
+.search-page {
+  min-height: 100vh;
+}
+
+.search-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  padding: 16rpx 24rpx;
+  background: var(--surface-subtle);
+}
+
+.search-box {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  height: 76rpx;
+  padding: 0 18rpx 0 24rpx;
+  border-radius: var(--radius-full);
+  background: var(--surface);
+  border: 1rpx solid var(--ink-200);
+}
+
+.search-box__input {
+  flex: 1;
+  min-width: 0;
+  height: 72rpx;
+  font-size: 27rpx;
+  color: var(--ink-900);
+}
+
+.search-box__clear {
+  width: 48rpx;
+  height: 48rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.search-header__btn {
+  flex-shrink: 0;
+  height: 76rpx;
+  line-height: 76rpx;
+  padding: 0 8rpx;
+  font-size: 28rpx;
+  font-weight: 600;
+  color: var(--brand-600);
+}
+
+.search-section {
+  padding-top: 14rpx;
+  padding-bottom: 8rpx;
+}
+
+.search-section__title {
+  font-size: 28rpx;
+  font-weight: 700;
+  color: var(--ink-900);
+}
+
+.search-section__action {
+  width: 56rpx;
+  height: 56rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: -12rpx;
+}
+
+.chip-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14rpx;
+}
+
+.word-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4rpx;
+  height: 60rpx;
+  padding: 0 10rpx 0 22rpx;
+  border-radius: var(--radius-full);
+  background: var(--surface);
+  border: 1rpx solid var(--ink-200);
+  max-width: 100%;
+}
+
+.word-chip--hover {
+  background: var(--ink-50);
+}
+
+.word-chip__text {
+  font-size: 25rpx;
+  color: var(--ink-700);
+  max-width: 280rpx;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.word-chip__close {
+  width: 36rpx;
+  height: 36rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.hot-card {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  padding: 10rpx 16rpx;
+}
+
+.hot-item {
+  display: flex;
+  align-items: center;
+  gap: 14rpx;
+  min-width: 0;
+  padding: 18rpx 12rpx;
+}
+
+.hot-item--hover {
+  opacity: 0.72;
+}
+
+.hot-item__rank {
+  width: 36rpx;
+  flex-shrink: 0;
+  text-align: center;
+  font-size: 26rpx;
+  font-weight: 700;
+  color: var(--ink-400);
+  font-variant-numeric: tabular-nums;
+}
+
+.hot-item__rank--top {
+  color: var(--brand-600);
+}
+
+.hot-item__word {
+  flex: 1;
+  min-width: 0;
+  font-size: 26rpx;
+  color: var(--ink-800);
+}
+
+/* 联想 */
+.suggest-card {
+  padding: 4rpx 22rpx;
+}
+
+.suggest-item {
+  display: flex;
+  align-items: center;
+  gap: 14rpx;
+  min-height: 92rpx;
+  padding: 14rpx 0;
+}
+
+.suggest-item + .suggest-item {
+  border-top: 1rpx solid var(--ink-100);
+}
+
+.suggest-item--hover {
+  opacity: 0.72;
+}
+
+.suggest-item__text {
+  flex: 1;
+  min-width: 0;
+  font-size: 27rpx;
+  color: var(--ink-800);
+}
+
+.search-empty {
+  padding: 80rpx 0;
+  text-align: center;
+  font-size: 25rpx;
+}

@@ -1,0 +1,218 @@
+<view class="page list-page">
+  <!-- 排序与筛选 -->
+  <view class="sort-bar">
+    <view
+      class="sort-item {{sort === 'default' ? 'sort-item--active' : ''}}"
+      data-key="default"
+      bindtap="onSortTap"
+    >
+      <text>综合</text>
+    </view>
+    <view
+      class="sort-item {{sort === 'sales' ? 'sort-item--active' : ''}}"
+      data-key="sales"
+      bindtap="onSortTap"
+    >
+      <text>销量</text>
+    </view>
+    <view
+      class="sort-item {{sort === 'priceAsc' || sort === 'priceDesc' ? 'sort-item--active' : ''}}"
+      data-key="price"
+      bindtap="onSortTap"
+    >
+      <text>价格</text>
+      <s-icon
+        name="{{sort === 'priceAsc' ? 'arrow-up' : 'arrow-down'}}"
+        size="22"
+        tone="{{sort === 'priceAsc' || sort === 'priceDesc' ? 'brand' : 'muted'}}"
+      />
+    </view>
+    <view
+      class="sort-item {{sort === 'newest' ? 'sort-item--active' : ''}}"
+      data-key="newest"
+      bindtap="onSortTap"
+    >
+      <text>新品</text>
+    </view>
+    <view class="sort-filter" bindtap="onOpenFilter">
+      <s-icon name="filter" size="28" tone="{{filterCount > 0 ? 'brand' : 'dark'}}" />
+      <text class="{{filterCount > 0 ? 'text-brand' : ''}}">筛选</text>
+      <text wx:if="{{filterCount > 0}}" class="sort-filter__badge">{{filterCount}}</text>
+    </view>
+  </view>
+
+  <!-- 已选筛选 -->
+  <view wx:if="{{filterTags.length}}" class="container filter-tags">
+    <view class="filter-tags__row">
+      <text
+        wx:for="{{filterTags}}"
+        wx:key="*this"
+        class="tag tag--brand filter-tags__tag"
+      >{{item}}</text>
+      <text class="filter-tags__clear" bindtap="onEmptyAction">重置</text>
+    </view>
+  </view>
+
+  <!-- 搜索提示 -->
+  <view wx:if="{{keyword}}" class="container list-search">
+    <view class="list-search__box" bindtap="onSearchTap">
+      <s-icon name="search" size="30" tone="muted" />
+      <text class="list-search__text ellipsis">搜索：{{keyword}}</text>
+      <s-icon name="chevron-right" size="26" tone="muted" />
+    </view>
+  </view>
+
+  <!-- 骨架 -->
+  <view wx:if="{{loading}}" class="container list-grid">
+    <view wx:for="{{[1,2,3,4,5,6]}}" wx:key="*this" class="list-skeleton__card">
+      <view class="skeleton list-skeleton__img" />
+      <view class="skeleton list-skeleton__name" />
+      <view class="skeleton list-skeleton__price" />
+    </view>
+  </view>
+
+  <!-- 失败 -->
+  <view wx:elif="{{error}}" class="container list-state">
+    <view class="card">
+      <s-empty
+        icon="alert-circle"
+        title="商品加载失败"
+        description="{{error}}"
+        actionText="重新加载"
+        bind:action="onRetry"
+      />
+    </view>
+  </view>
+
+  <!-- 空态 -->
+  <view wx:elif="{{!products.length}}" class="container list-state">
+    <view class="card">
+      <s-empty
+        icon="package"
+        title="暂无符合条件的商品"
+        actionText="{{filterCount > 0 ? '重置筛选' : keyword ? '重选关键词' : '去逛逛'}}"
+        bind:action="onEmptyAction"
+      />
+    </view>
+  </view>
+
+  <!-- 商品列表 -->
+  <block wx:else>
+    <view class="container list-meta">
+      <text>共 {{total}} 件商品</text>
+    </view>
+    <view class="container list-grid">
+      <s-product-card wx:for="{{products}}" wx:key="id" product="{{item}}" size="sm" />
+    </view>
+
+    <view wx:if="{{loadingMore}}" class="loading-block">
+      <view class="spinner" />
+      <text>加载中</text>
+    </view>
+    <view wx:elif="{{hasMore}}" class="list-footer">上拉加载更多</view>
+    <view wx:else class="list-footer">没有更多了</view>
+  </block>
+
+  <!-- 回到顶部 -->
+  <view wx:if="{{showBackTop}}" class="back-top" bindtap="onBackTop">
+    <s-icon name="arrow-up" size="36" tone="dark" />
+  </view>
+
+  <!-- 筛选弹层 -->
+  <view wx:if="{{filterVisible}}" class="filter-root">
+    <view class="mask" bindtap="onCloseFilter" />
+    <view class="sheet filter-sheet" catchtap="noop">
+      <view class="sheet__header">
+        <text class="sheet__title">筛选</text>
+        <view class="filter-close" bindtap="onCloseFilter">
+          <s-icon name="close" size="36" tone="muted" />
+        </view>
+      </view>
+
+      <scroll-view class="sheet__body filter-body" scroll-y enhanced show-scrollbar="{{false}}">
+        <view class="filter-section">
+          <text class="filter-section__title">价格区间</text>
+          <view class="price-range">
+            <view class="price-range__field">
+              <text class="price-range__symbol">¥</text>
+              <input
+                class="price-range__input"
+                type="digit"
+                value="{{draftMinPrice}}"
+                placeholder="最低价"
+                placeholder-class="input-placeholder"
+                bindinput="onDraftMinInput"
+              />
+            </view>
+            <text class="price-range__sep">—</text>
+            <view class="price-range__field">
+              <text class="price-range__symbol">¥</text>
+              <input
+                class="price-range__input"
+                type="digit"
+                value="{{draftMaxPrice}}"
+                placeholder="最高价"
+                placeholder-class="input-placeholder"
+                bindinput="onDraftMaxInput"
+              />
+            </view>
+          </view>
+        </view>
+
+        <view wx:if="{{brandsLoading}}" class="filter-loading">
+          <view class="spinner" />
+        </view>
+        <view wx:elif="{{brands.length}}" class="filter-section">
+          <text class="filter-section__title">品牌</text>
+          <view class="filter-chips">
+            <view
+              wx:for="{{brands}}"
+              wx:key="id"
+              class="filter-chip {{item.selected ? 'filter-chip--active' : ''}}"
+              data-id="{{item.id}}"
+              bindtap="onDraftBrandTap"
+            >
+              {{item.name}}
+            </view>
+          </view>
+        </view>
+
+        <view wx:if="{{attrsLoading}}" class="filter-loading">
+          <view class="spinner" />
+        </view>
+        <block wx:else>
+          <view wx:for="{{attributes}}" wx:key="id" class="filter-section">
+            <text class="filter-section__title">{{item.name}}</text>
+            <view class="filter-chips">
+              <view
+                wx:for="{{item.values}}"
+                wx:for-item="opt"
+                wx:key="value"
+                class="filter-chip {{opt.selected ? 'filter-chip--active' : ''}}"
+                data-attr-id="{{item.id}}"
+                data-value="{{opt.value}}"
+                bindtap="onDraftAttrTap"
+              >
+                {{opt.value}}
+              </view>
+            </view>
+          </view>
+        </block>
+
+        <view wx:if="{{filterError}}" class="filter-error">
+          <text>{{filterError}}</text>
+          <text class="filter-error__retry" bindtap="onOpenFilter">重试</text>
+        </view>
+      </scroll-view>
+
+      <view class="sheet__footer filter-footer">
+        <button class="btn btn--outline filter-footer__btn" hover-class="btn-hover" bindtap="onResetDraft">
+          重置
+        </button>
+        <button class="btn btn--primary filter-footer__btn filter-footer__btn--main" hover-class="btn-hover" bindtap="onApplyFilter">
+          确定
+        </button>
+      </view>
+    </view>
+  </view>
+</view>

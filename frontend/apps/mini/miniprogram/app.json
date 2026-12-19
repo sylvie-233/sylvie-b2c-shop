@@ -5,6 +5,33 @@
     "pages/cart/index",
     "pages/mine/index"
   ],
+  "subPackages": [
+    {
+      "root": "pkg-product",
+      "name": "product",
+      "pages": [
+        "pages/detail/index",
+        "pages/search/index",
+        "pages/list/index",
+        "pages/reviews/index",
+        "pages/questions/index"
+      ]
+    }
+  ],
+  "preloadRule": {
+    "pages/home/index": {
+      "network": "all",
+      "packages": [
+        "product"
+      ]
+    },
+    "pages/category/index": {
+      "network": "all",
+      "packages": [
+        "product"
+      ]
+    }
+  },
   "window": {
     "navigationBarTitleText": "Sylvie 商城",
     "navigationBarBackgroundColor": "#ffffff",

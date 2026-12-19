@@ -1,0 +1,212 @@
+<view class="page reviews-page">
+  <!-- 顶部汇总 -->
+  <view wx:if="{{!loading && !error}}" class="reviews-head">
+    <view class="reviews-head__summary">
+      <view class="reviews-head__rate">
+        <text class="reviews-head__rate-value">{{goodRateText}}</text>
+        <text class="reviews-head__rate-label">好评率</text>
+      </view>
+      <view class="reviews-head__meta">
+        <text class="reviews-head__count">共 {{total}} 条评价</text>
+        <text wx:if="{{summary && summary.withImageCount > 0}}" class="reviews-head__image-count">
+          有图 {{summary.withImageCount}}
+        </text>
+      </view>
+    </view>
+
+    <scroll-view class="reviews-filters" scroll-x enhanced show-scrollbar="{{false}}">
+      <view class="reviews-filters__row">
+        <view
+          wx:for="{{filters}}"
+          wx:key="key"
+          class="filter-chip {{activeFilter === item.key ? 'filter-chip--active' : ''}}"
+          data-key="{{item.key}}"
+          bindtap="onFilterTap"
+        >
+          {{item.label}}
+        </view>
+        <view class="filter-chip filter-chip--sort" bindtap="onSortToggle">
+          <text>{{sort === 'newest' ? '最新' : '有图优先'}}</text>
+          <s-icon name="arrow-down" size="22" tone="muted" />
+        </view>
+      </view>
+    </scroll-view>
+  </view>
+
+  <!-- 骨架 -->
+  <view wx:if="{{loading}}" class="container reviews-skeleton">
+    <view class="skeleton reviews-skeleton__summary" />
+    <view wx:for="{{[1,2,3]}}" wx:key="*this" class="card reviews-skeleton__card">
+      <view class="reviews-skeleton__user">
+        <view class="skeleton reviews-skeleton__avatar" />
+        <view class="reviews-skeleton__name" />
+      </view>
+      <view class="skeleton reviews-skeleton__line" />
+      <view class="skeleton reviews-skeleton__line reviews-skeleton__line--short" />
+    </view>
+  </view>
+
+  <!-- 失败 -->
+  <view wx:elif="{{error}}" class="container reviews-state">
+    <view class="card">
+      <s-empty
+        icon="alert-circle"
+        title="评价加载失败"
+        description="{{error}}"
+        actionText="重新加载"
+        bind:action="onRetry"
+      />
+    </view>
+  </view>
+
+  <!-- 空态 -->
+  <view wx:elif="{{!reviews.length}}" class="container reviews-state">
+    <view class="card">
+      <s-empty icon="message" title="暂无评价" actionText="返回商品" bind:action="onBack" />
+    </view>
+  </view>
+
+  <!-- 评价列表 -->
+  <view wx:else class="container reviews-list">
+    <view wx:for="{{reviews}}" wx:key="id" class="card review-card">
+      <view class="review-card__user">
+        <view class="review-card__avatar">
+          <image wx:if="{{item.userAvatar}}" class="review-card__avatar-img" src="{{item.userAvatar}}" mode="aspectFill" />
+          <text wx:else class="review-card__avatar-initial">{{item.userInitial}}</text>
+        </view>
+        <view class="review-card__user-info">
+          <text class="review-card__nickname ellipsis">{{item.userNickname}}</text>
+          <text wx:if="{{item.skuName}}" class="review-card__sku ellipsis">{{item.skuName}}</text>
+        </view>
+        <text class="review-card__time">{{item.createdAtText}}</text>
+      </view>
+
+      <view class="review-card__stars">
+        <s-icon
+          wx:for="{{item.stars}}"
+          wx:for-item="star"
+          wx:key="index"
+          name="{{star.filled ? 'star-fill' : 'star'}}"
+          size="28"
+          tone="{{star.filled ? 'brand' : 'muted'}}"
+        />
+        <text class="review-card__rating-text">{{item.rating}}星</text>
+      </view>
+
+      <text wx:if="{{item.content}}" class="review-card__content">{{item.content}}</text>
+
+      <view wx:if="{{item.images.length}}" class="review-images">
+        <view
+          wx:for="{{item.images}}"
+          wx:for-item="img"
+          wx:for-index="imgIndex"
+          wx:key="*this"
+          class="review-images__item"
+          data-id="{{item.id}}"
+          data-index="{{imgIndex}}"
+          bindtap="onPreviewImage"
+        >
+          <image class="review-images__img" src="{{img}}" mode="aspectFill" lazy-load />
+        </view>
+      </view>
+
+      <view wx:if="{{item.appendContent || item.appendImages.length}}" class="review-append">
+        <view class="review-append__head">
+          <text class="review-append__label">追评</text>
+          <text wx:if="{{item.appendAtText}}" class="review-append__time">{{item.appendAtText}}</text>
+        </view>
+        <text wx:if="{{item.appendContent}}" class="review-append__content">{{item.appendContent}}</text>
+        <view wx:if="{{item.appendImages.length}}" class="review-images review-images--append">
+          <view
+            wx:for="{{item.appendImages}}"
+            wx:for-item="img"
+            wx:for-index="imgIndex"
+            wx:key="*this"
+            class="review-images__item"
+            data-id="{{item.id}}"
+            data-index="{{imgIndex}}"
+            data-append="1"
+            bindtap="onPreviewImage"
+          >
+            <image class="review-images__img" src="{{img}}" mode="aspectFill" lazy-load />
+          </view>
+        </view>
+      </view>
+
+      <view wx:if="{{item.merchantReply}}" class="review-reply">
+        <text class="review-reply__label">商家回复</text>
+        <text class="review-reply__content">{{item.merchantReply}}</text>
+        <text wx:if="{{item.repliedAtText}}" class="review-reply__time">{{item.repliedAtText}}</text>
+      </view>
+
+      <view class="review-card__footer">
+        <view
+          class="review-like {{item.liked ? 'review-like--active' : ''}}"
+          data-id="{{item.id}}"
+          bindtap="onLikeTap"
+        >
+          <s-icon
+            name="{{item.liked ? 'heart-fill' : 'heart'}}"
+            size="30"
+            tone="{{item.liked ? 'brand' : 'muted'}}"
+          />
+          <text>{{item.liked ? '已赞' : '赞'}}</text>
+          <text wx:if="{{item.likeCount > 0}}">{{item.likeCount}}</text>
+        </view>
+        <view wx:if="{{loggedIn}}" class="review-append-btn" data-id="{{item.id}}" bindtap="onAppendTap">
+          <s-icon name="edit" size="26" tone="muted" />
+          <text>追评</text>
+        </view>
+      </view>
+    </view>
+
+    <view wx:if="{{loadingMore}}" class="loading-block">
+      <view class="spinner" />
+      <text>加载中</text>
+    </view>
+    <view wx:elif="{{hasMore}}" class="list-footer">上拉加载更多</view>
+    <view wx:else class="list-footer">没有更多了</view>
+  </view>
+
+  <!-- 追评弹层 -->
+  <view wx:if="{{appendVisible}}" class="append-root">
+    <view class="mask" bindtap="onAppendClose" />
+    <view class="sheet append-sheet" catchtap="noop">
+      <view class="sheet__header">
+        <text class="sheet__title">追加评价</text>
+        <view class="append-close" bindtap="onAppendClose">
+          <s-icon name="close" size="36" tone="muted" />
+        </view>
+      </view>
+      <scroll-view class="sheet__body" scroll-y>
+        <textarea
+          class="textarea append-textarea"
+          value="{{appendContent}}"
+          maxlength="500"
+          placeholder="分享更多使用感受"
+          placeholder-class="input-placeholder"
+          bindinput="onAppendContentInput"
+        />
+        <view class="append-count">{{appendContent.length}}/500</view>
+        <view class="append-images">
+          <s-uploader
+            images="{{appendImages}}"
+            max="9"
+            biz-type="review"
+            bind:change="onAppendImagesChange"
+          />
+        </view>
+      </scroll-view>
+      <view class="sheet__footer">
+        <button
+          class="btn btn--primary btn--lg btn--block {{appendSubmitting ? 'btn--disabled' : ''}}"
+          hover-class="{{appendSubmitting ? '' : 'btn-hover'}}"
+          disabled="{{appendSubmitting}}"
+          bindtap="onAppendSubmit"
+        >
+          {{appendSubmitting ? '提交中' : '提交追评'}}
+        </button>
+      </view>
+    </view>
+  </view>
+</view>

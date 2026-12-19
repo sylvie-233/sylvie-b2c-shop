@@ -1,0 +1,92 @@
+<view class="page search-page">
+  <view class="search-header">
+    <view class="search-box">
+      <s-icon name="search" size="34" tone="muted" />
+      <input
+        class="search-box__input"
+        value="{{keyword}}"
+        focus="{{inputFocus}}"
+        confirm-type="search"
+        maxlength="50"
+        placeholder="搜索商品 / 品牌 / 类目"
+        placeholder-class="input-placeholder"
+        bindinput="onInput"
+        bindconfirm="onConfirm"
+      />
+      <view wx:if="{{keyword}}" class="search-box__clear" bindtap="onClear">
+        <s-icon name="close" size="26" tone="muted" />
+      </view>
+    </view>
+    <text class="search-header__btn" bindtap="onConfirm">搜索</text>
+  </view>
+
+  <!-- 联想词 -->
+  <view wx:if="{{suggestMode}}" class="container search-section">
+    <view wx:if="{{suggestions.length}}" class="card suggest-card">
+      <view
+        wx:for="{{suggestions}}"
+        wx:key="*this"
+        class="suggest-item"
+        hover-class="suggest-item--hover"
+        data-word="{{item}}"
+        bindtap="onSuggestTap"
+      >
+        <s-icon name="search" size="30" tone="muted" />
+        <text class="suggest-item__text ellipsis">{{item}}</text>
+        <s-icon name="chevron-right" size="26" tone="muted" />
+      </view>
+    </view>
+    <view wx:elif="{{suggesting}}" class="loading-block">
+      <view class="spinner" />
+    </view>
+    <view wx:else class="search-empty">
+      <text class="text-muted">按上方关键词搜索</text>
+    </view>
+  </view>
+
+  <!-- 历史与热搜 -->
+  <block wx:else>
+    <view wx:if="{{history.length}}" class="container search-section">
+      <view class="section-header">
+        <text class="search-section__title">搜索历史</text>
+        <view class="search-section__action" bindtap="onClearHistory">
+          <s-icon name="trash" size="30" tone="muted" />
+        </view>
+      </view>
+      <view class="chip-wrap">
+        <view
+          wx:for="{{history}}"
+          wx:key="*this"
+          class="word-chip"
+          hover-class="word-chip--hover"
+          data-word="{{item}}"
+          bindtap="onHistoryTap"
+        >
+          <text class="word-chip__text">{{item}}</text>
+          <view class="word-chip__close" data-word="{{item}}" catchtap="onHistoryRemove">
+            <s-icon name="close" size="20" tone="muted" />
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <view wx:if="{{hotWords.length}}" class="container search-section">
+      <view class="section-header">
+        <text class="search-section__title">热门搜索</text>
+      </view>
+      <view class="card hot-card">
+        <view
+          wx:for="{{hotWords}}"
+          wx:key="word"
+          class="hot-item"
+          hover-class="hot-item--hover"
+          data-word="{{item.word}}"
+          bindtap="onHotTap"
+        >
+          <text class="hot-item__rank {{item.top ? 'hot-item__rank--top' : ''}}">{{item.rank}}</text>
+          <text class="hot-item__word ellipsis">{{item.word}}</text>
+        </view>
+      </view>
+    </view>
+  </block>
+</view>

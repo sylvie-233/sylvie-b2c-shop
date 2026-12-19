@@ -1,0 +1,152 @@
+<view class="page questions-page">
+  <view wx:if="{{!loading && !error}}" class="container questions-top">
+    <view class="questions-top__row">
+      <text class="questions-top__title">商品问答（{{total}}）</text>
+      <button class="btn btn--primary btn--sm" hover-class="btn-hover" bindtap="onOpenAsk">
+        我要提问
+      </button>
+    </view>
+  </view>
+
+  <view wx:if="{{loading}}" class="container questions-skeleton">
+    <view wx:for="{{[1,2,3]}}" wx:key="*this" class="card questions-skeleton__card">
+      <view class="skeleton questions-skeleton__line" />
+      <view class="skeleton questions-skeleton__line questions-skeleton__line--short" />
+      <view class="skeleton questions-skeleton__answer" />
+    </view>
+  </view>
+
+  <view wx:elif="{{error}}" class="container questions-state">
+    <view class="card">
+      <s-empty
+        icon="alert-circle"
+        title="问答加载失败"
+        description="{{error}}"
+        actionText="重新加载"
+        bind:action="onRetry"
+      />
+    </view>
+  </view>
+
+  <view wx:elif="{{!questions.length}}" class="container questions-state">
+    <view class="card">
+      <s-empty icon="message" title="暂无问答" actionText="我要提问" bind:action="onOpenAsk" />
+    </view>
+  </view>
+
+  <view wx:else class="container questions-list">
+    <view wx:for="{{questions}}" wx:key="id" class="card question-card">
+      <view class="question-card__head">
+        <text class="question-card__badge">问</text>
+        <view class="question-card__body">
+          <text class="question-card__content">{{item.content}}</text>
+          <view class="question-card__meta">
+            <text>{{item.userNickname}}</text>
+            <text>{{item.createdAtText}}</text>
+          </view>
+        </view>
+      </view>
+
+      <view wx:if="{{item.answers.length}}" class="answer-list">
+        <view wx:for="{{item.answers}}" wx:for-item="answer" wx:key="id" class="answer-item">
+          <text class="answer-item__badge {{answer.isMerchant ? 'answer-item__badge--merchant' : ''}}">答</text>
+          <view class="answer-item__body">
+            <text class="answer-item__content">{{answer.content}}</text>
+            <view class="answer-item__meta">
+              <text>{{answer.userNickname}}</text>
+              <text>{{answer.createdAtText}}</text>
+            </view>
+          </view>
+        </view>
+      </view>
+      <view wx:else class="question-card__empty">暂无回答</view>
+
+      <view class="question-card__footer">
+        <text class="question-card__count">{{item.answerCount}} 个回答</text>
+        <button
+          class="btn btn--outline btn--xs"
+          hover-class="btn-hover"
+          data-id="{{item.id}}"
+          bindtap="onOpenAnswer"
+        >
+          回答
+        </button>
+      </view>
+    </view>
+
+    <view wx:if="{{loadingMore}}" class="loading-block">
+      <view class="spinner" />
+      <text>加载中</text>
+    </view>
+    <view wx:elif="{{hasMore}}" class="list-footer">上拉加载更多</view>
+    <view wx:else class="list-footer">没有更多了</view>
+  </view>
+
+  <!-- 提问弹层 -->
+  <view wx:if="{{askVisible}}" class="modal-root">
+    <view class="mask" bindtap="onAskClose" />
+    <view class="sheet ask-sheet" catchtap="noop">
+      <view class="sheet__header">
+        <text class="sheet__title">我要提问</text>
+        <view class="sheet-close" bindtap="onAskClose">
+          <s-icon name="close" size="36" tone="muted" />
+        </view>
+      </view>
+      <view class="sheet__body">
+        <textarea
+          class="textarea ask-textarea"
+          value="{{askContent}}"
+          maxlength="200"
+          placeholder="请输入你的问题"
+          placeholder-class="input-placeholder"
+          bindinput="onAskInput"
+        />
+        <view class="ask-count">{{askContent.length}}/200</view>
+      </view>
+      <view class="sheet__footer">
+        <button
+          class="btn btn--primary btn--lg btn--block {{submitting ? 'btn--disabled' : ''}}"
+          hover-class="{{submitting ? '' : 'btn-hover'}}"
+          disabled="{{submitting}}"
+          bindtap="onAskSubmit"
+        >
+          {{submitting ? '提交中' : '提交问题'}}
+        </button>
+      </view>
+    </view>
+  </view>
+
+  <!-- 回答弹层 -->
+  <view wx:if="{{answerVisible}}" class="modal-root">
+    <view class="mask" bindtap="onAnswerClose" />
+    <view class="sheet ask-sheet" catchtap="noop">
+      <view class="sheet__header">
+        <text class="sheet__title">回答问题</text>
+        <view class="sheet-close" bindtap="onAnswerClose">
+          <s-icon name="close" size="36" tone="muted" />
+        </view>
+      </view>
+      <view class="sheet__body">
+        <textarea
+          class="textarea ask-textarea"
+          value="{{answerContent}}"
+          maxlength="500"
+          placeholder="请输入你的回答"
+          placeholder-class="input-placeholder"
+          bindinput="onAnswerInput"
+        />
+        <view class="ask-count">{{answerContent.length}}/500</view>
+      </view>
+      <view class="sheet__footer">
+        <button
+          class="btn btn--primary btn--lg btn--block {{submitting ? 'btn--disabled' : ''}}"
+          hover-class="{{submitting ? '' : 'btn-hover'}}"
+          disabled="{{submitting}}"
+          bindtap="onAnswerSubmit"
+        >
+          {{submitting ? '提交中' : '提交回答'}}
+        </button>
+      </view>
+    </view>
+  </view>
+</view>
