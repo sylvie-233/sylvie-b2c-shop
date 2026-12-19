@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { unstable_cache } from 'next/cache';
 import Link from 'next/link';
 import { apiCall } from '@sylvie/api-client';
 import { Icon } from '@sylvie/ui';
@@ -13,7 +14,8 @@ import type {
   ProductCardDto,
 } from '@/lib/api-types';
 
-export const revalidate = 60;
+// 首页按请求渲染（数据层 60s 缓存），避免 Docker 构建期后端不可达时把降级页固化为静态 HTML
+export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
   title: { absolute: 'Sylvie 商城 · 科技好物' },
@@ -50,6 +52,15 @@ async function loadRecommendations(): Promise<ProductCardDto[]> {
     return [];
   }
 }
+
+const loadHomeData = unstable_cache(
+  async (): Promise<{ home: HomeFloorsResponse | null; recommendations: ProductCardDto[] }> => {
+    const [home, recommendations] = await Promise.all([loadHomeFloors(), loadRecommendations()]);
+    return { home, recommendations };
+  },
+  ['portal-home-data'],
+  { revalidate: 60 },
+);
 
 function HomeFallback({ variant }: { variant: 'error' | 'empty' }) {
   const isError = variant === 'error';
@@ -103,7 +114,7 @@ function HomeFallback({ variant }: { variant: 'error' | 'empty' }) {
 }
 
 export default async function HomePage() {
-  const [home, recommendations] = await Promise.all([loadHomeFloors(), loadRecommendations()]);
+  const { home, recommendations } = await loadHomeData();
 
   const floorAnnouncements: HomeAnnouncementDto[] =
     home?.floors.find((floor) => floor.type === 4)?.announcements ?? [];
