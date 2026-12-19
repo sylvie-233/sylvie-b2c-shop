@@ -10,8 +10,8 @@ import {
 } from '@sylvie/ui';
 import { formatDateTime, type StatusMeta } from '@sylvie/shared';
 
-/** 前台预览站点地址（web dev 默认端口） */
-export const WEB_PREVIEW_BASE = 'http://localhost:3000';
+/** 前台预览站点地址：优先取构建期 VITE_WEB_URL，默认本机 Web dev 端口 */
+export const WEB_PREVIEW_BASE = (import.meta.env.VITE_WEB_URL || 'http://localhost:3000').replace(/\/+$/, '');
 
 /* -------------------------------------------------------------------------- */
 /*                                  状态映射                                   */

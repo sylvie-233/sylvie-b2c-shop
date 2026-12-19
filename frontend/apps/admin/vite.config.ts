@@ -3,7 +3,7 @@ import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
 
-const backendTarget = 'http://127.0.0.1:8081';
+const backendTarget = (process.env.BACKEND_INTERNAL_URL || 'http://127.0.0.1:8081').replace(/\/+$/, '');
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
