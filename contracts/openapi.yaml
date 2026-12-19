@@ -94,6 +94,10 @@ tags:
   description: 后台库存管理（库存、预警、流水、盘点）
 - name: portal-home
   description: 前台首页与专题页聚合
+- name: portal-csc
+  description: 前台客服（在线客服配置、投诉建议工单）
+- name: admin-csc
+  description: 后台客服工单（工单处理、话术库）
 paths:
   /health/live:
     get:
@@ -9169,6 +9173,564 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/CategoryAttributeDto'
+        default:
+          description: 错误响应（HTTP 状态码表达协议层，响应体为统一 ApiError）
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /api/portal/csc/config:
+    get:
+      tags:
+      - portal-csc
+      summary: 获取客服中心配置
+      operationId: portalCscConfig
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CscConfigDto'
+        default:
+          description: 错误响应（HTTP 状态码表达协议层，响应体为统一 ApiError）
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /api/portal/tickets:
+    get:
+      tags:
+      - portal-csc
+      summary: 我的工单列表
+      operationId: portalTicketList
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: page
+        in: query
+        required: false
+        description: 页码，从 1 开始
+        schema:
+          type: integer
+          format: int32
+          default: 1
+      - name: size
+        in: query
+        required: false
+        description: 每页条数，上限 100
+        schema:
+          type: integer
+          format: int32
+          default: 20
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PagePortalTicketDto'
+        default:
+          description: 错误响应（HTTP 状态码表达协议层，响应体为统一 ApiError）
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+    post:
+      tags:
+      - portal-csc
+      summary: 提交投诉与建议工单
+      operationId: portalTicketCreate
+      security:
+      - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TicketCreateRequest'
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PortalTicketDto'
+        default:
+          description: 错误响应（HTTP 状态码表达协议层，响应体为统一 ApiError）
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /api/portal/tickets/{ticketNo}:
+    get:
+      tags:
+      - portal-csc
+      summary: 工单详情
+      operationId: portalTicketDetail
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: ticketNo
+        in: path
+        required: true
+        description: 工单编号
+        schema:
+          type: string
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PortalTicketDetailDto'
+        default:
+          description: 错误响应（HTTP 状态码表达协议层，响应体为统一 ApiError）
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /api/portal/tickets/{ticketNo}/replies:
+    post:
+      tags:
+      - portal-csc
+      summary: 会员追加工单消息
+      operationId: portalTicketReply
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: ticketNo
+        in: path
+        required: true
+        description: 工单编号
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TicketReplyRequest'
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PortalTicketDetailDto'
+        default:
+          description: 错误响应（HTTP 状态码表达协议层，响应体为统一 ApiError）
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /api/portal/tickets/{ticketNo}/close:
+    post:
+      tags:
+      - portal-csc
+      summary: 会员关闭工单
+      operationId: portalTicketClose
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: ticketNo
+        in: path
+        required: true
+        description: 工单编号
+        schema:
+          type: string
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PortalTicketDetailDto'
+        default:
+          description: 错误响应（HTTP 状态码表达协议层，响应体为统一 ApiError）
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /api/admin/tickets:
+    get:
+      tags:
+      - admin-csc
+      summary: 后台工单列表
+      operationId: adminTicketList
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: status
+        in: query
+        required: false
+        description: 状态：0待分配 1处理中 2已回复 3已关闭
+        schema:
+          type: integer
+          format: int32
+      - name: type
+        in: query
+        required: false
+        description: 类型：0投诉 1咨询 2建议 3售后协助
+        schema:
+          type: integer
+          format: int32
+      - name: priority
+        in: query
+        required: false
+        description: 优先级
+        schema:
+          type: integer
+          format: int32
+      - name: keyword
+        in: query
+        required: false
+        description: 工单号/订单号/联系方式/描述/处理人关键词
+        schema:
+          type: string
+      - name: overdueOnly
+        in: query
+        required: false
+        description: 仅看 SLA 超时工单
+        schema:
+          type: boolean
+      - name: assigneeId
+        in: query
+        required: false
+        description: 处理人 ID
+        schema:
+          type: integer
+          format: int64
+      - name: page
+        in: query
+        required: false
+        description: 页码，从 1 开始
+        schema:
+          type: integer
+          format: int32
+          default: 1
+      - name: size
+        in: query
+        required: false
+        description: 每页条数，上限 100
+        schema:
+          type: integer
+          format: int32
+          default: 20
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PageAdminTicketDto'
+        default:
+          description: 错误响应（HTTP 状态码表达协议层，响应体为统一 ApiError）
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /api/admin/tickets/stats:
+    get:
+      tags:
+      - admin-csc
+      summary: 工单统计
+      operationId: adminTicketStats
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TicketStatsDto'
+        default:
+          description: 错误响应（HTTP 状态码表达协议层，响应体为统一 ApiError）
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /api/admin/tickets/assignees:
+    get:
+      tags:
+      - admin-csc
+      summary: 可指派管理员列表
+      operationId: adminTicketAssignees
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AssigneeDto'
+        default:
+          description: 错误响应（HTTP 状态码表达协议层，响应体为统一 ApiError）
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /api/admin/tickets/{ticketNo}:
+    get:
+      tags:
+      - admin-csc
+      summary: 后台工单详情
+      operationId: adminTicketDetail
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: ticketNo
+        in: path
+        required: true
+        description: 工单编号
+        schema:
+          type: string
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminTicketDetailDto'
+        default:
+          description: 错误响应（HTTP 状态码表达协议层，响应体为统一 ApiError）
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /api/admin/tickets/{ticketNo}/assign:
+    post:
+      tags:
+      - admin-csc
+      summary: 分配工单处理人
+      operationId: adminTicketAssign
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: ticketNo
+        in: path
+        required: true
+        description: 工单编号
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TicketAssignRequest'
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminTicketDetailDto'
+        default:
+          description: 错误响应（HTTP 状态码表达协议层，响应体为统一 ApiError）
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /api/admin/tickets/{ticketNo}/reply:
+    post:
+      tags:
+      - admin-csc
+      summary: 回复工单或添加内部备注
+      operationId: adminTicketReply
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: ticketNo
+        in: path
+        required: true
+        description: 工单编号
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TicketReplyRequest'
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminTicketDetailDto'
+        default:
+          description: 错误响应（HTTP 状态码表达协议层，响应体为统一 ApiError）
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /api/admin/tickets/{ticketNo}/status:
+    post:
+      tags:
+      - admin-csc
+      summary: 关闭或重开工单
+      operationId: adminTicketStatus
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: ticketNo
+        in: path
+        required: true
+        description: 工单编号
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TicketStatusRequest'
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminTicketDetailDto'
+        default:
+          description: 错误响应（HTTP 状态码表达协议层，响应体为统一 ApiError）
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /api/admin/canned-replies:
+    get:
+      tags:
+      - admin-csc
+      summary: 话术库列表
+      operationId: adminCannedReplyList
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: keyword
+        in: query
+        required: false
+        description: 标题/内容关键词
+        schema:
+          type: string
+      - name: category
+        in: query
+        required: false
+        description: 分类
+        schema:
+          type: string
+      - name: page
+        in: query
+        required: false
+        description: 页码，从 1 开始
+        schema:
+          type: integer
+          format: int32
+          default: 1
+      - name: size
+        in: query
+        required: false
+        description: 每页条数，上限 100
+        schema:
+          type: integer
+          format: int32
+          default: 20
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PageCannedReplyDto'
+        default:
+          description: 错误响应（HTTP 状态码表达协议层，响应体为统一 ApiError）
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+    post:
+      tags:
+      - admin-csc
+      summary: 新增话术
+      operationId: adminCannedReplyCreate
+      security:
+      - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CannedReplySaveRequest'
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CannedReplyDto'
+        default:
+          description: 错误响应（HTTP 状态码表达协议层，响应体为统一 ApiError）
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /api/admin/canned-replies/{id}:
+    put:
+      tags:
+      - admin-csc
+      summary: 修改话术
+      operationId: adminCannedReplyUpdate
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CannedReplySaveRequest'
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CannedReplyDto'
+        default:
+          description: 错误响应（HTTP 状态码表达协议层，响应体为统一 ApiError）
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+    delete:
+      tags:
+      - admin-csc
+      summary: 删除话术
+      operationId: adminCannedReplyDelete
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        '200':
+          description: 成功
         default:
           description: 错误响应（HTTP 状态码表达协议层，响应体为统一 ApiError）
           content:
@@ -19283,6 +19845,483 @@ components:
           type: integer
           format: int32
           description: 每页条数
+      required:
+      - list
+      - total
+      - page
+      - size
+    CscConfigDto:
+      type: object
+      description: 前台客服中心配置
+      properties:
+        onlineServiceUrl:
+          type: string
+          description: 第三方在线客服链接
+        serviceHours:
+          type: string
+          description: 服务时间
+        servicePhone:
+          type: string
+          description: 客服电话
+      required:
+      - onlineServiceUrl
+      - serviceHours
+      - servicePhone
+    TicketCreateRequest:
+      type: object
+      description: 提交工单请求
+      properties:
+        type:
+          type: integer
+          format: int32
+          default: 0
+          description: 工单类型：0投诉 1咨询 2建议 3售后协助
+        orderNo:
+          type: string
+          description: 关联订单号（选填）
+        description:
+          type: string
+          description: 问题描述（5-1000 字）
+        contact:
+          type: string
+          description: 联系方式，空则取会员手机号
+        images:
+          type: array
+          items:
+            type: string
+          description: 凭证图片地址，最多 5 张
+    TicketReplyRequest:
+      type: object
+      description: 工单回复请求
+      properties:
+        content:
+          type: string
+          description: 回复内容
+        internal:
+          type: boolean
+          default: false
+          description: 是否内部备注（仅后台使用）
+        closeAfter:
+          type: boolean
+          default: false
+          description: 回复后是否同时关闭工单（仅后台使用）
+    TicketAssignRequest:
+      type: object
+      description: 工单分配请求
+      properties:
+        assigneeId:
+          type: integer
+          format: int64
+          default: 0
+          description: 处理人管理员 ID
+    TicketStatusRequest:
+      type: object
+      description: 工单状态变更请求
+      properties:
+        status:
+          type: integer
+          format: int32
+          default: 0
+          description: 目标状态：1 处理中；3 已关闭
+        reason:
+          type: string
+          description: 原因说明（选填）
+    PortalTicketDto:
+      type: object
+      description: 前台工单
+      properties:
+        ticketNo:
+          type: string
+          description: 工单编号
+        type:
+          type: integer
+          format: int32
+          description: 工单类型
+        typeText:
+          type: string
+          description: 类型文案
+        orderNo:
+          type: string
+          description: 关联订单号
+        description:
+          type: string
+          description: 问题描述
+        contact:
+          type: string
+          description: 联系方式
+        images:
+          type: array
+          items:
+            type: string
+          description: 凭证图片
+        status:
+          type: integer
+          format: int32
+          description: 状态：0待分配 1处理中 2已回复 3已关闭
+        statusText:
+          type: string
+          description: 状态文案
+        createdAt:
+          type: string
+          description: 创建时间
+        lastReplyAt:
+          type: string
+          nullable: true
+          description: 最近回复时间
+        closedAt:
+          type: string
+          nullable: true
+          description: 关闭时间
+      required:
+      - ticketNo
+      - type
+      - typeText
+      - orderNo
+      - description
+      - contact
+      - images
+      - status
+      - statusText
+      - createdAt
+      - lastReplyAt
+      - closedAt
+    TicketLogDto:
+      type: object
+      description: 工单流转记录
+      properties:
+        id:
+          type: integer
+          format: int64
+        operatorType:
+          type: integer
+          format: int32
+          description: 操作方：0会员 1管理员 2系统
+        operatorName:
+          type: string
+          description: 操作人名称
+        action:
+          type: integer
+          format: int32
+          description: 动作：0提交 1分配 2内部备注 3回复 4关闭 5重开 6会员追问
+        actionText:
+          type: string
+          description: 动作文案
+        content:
+          type: string
+          description: 内容
+        isInternal:
+          type: boolean
+          description: 是否内部备注
+        createdAt:
+          type: string
+          description: 时间
+      required:
+      - id
+      - operatorType
+      - operatorName
+      - action
+      - actionText
+      - content
+      - isInternal
+      - createdAt
+    PortalTicketDetailDto:
+      type: object
+      description: 前台工单详情
+      properties:
+        ticket:
+          $ref: '#/components/schemas/PortalTicketDto'
+        logs:
+          type: array
+          items:
+            $ref: '#/components/schemas/TicketLogDto'
+      required:
+      - ticket
+      - logs
+    AdminTicketDto:
+      type: object
+      description: 后台工单
+      properties:
+        ticketNo:
+          type: string
+          description: 工单编号
+        type:
+          type: integer
+          format: int32
+          description: 工单类型
+        typeText:
+          type: string
+          description: 类型文案
+        orderNo:
+          type: string
+          description: 关联订单号
+        description:
+          type: string
+          description: 问题描述
+        contact:
+          type: string
+          description: 联系方式
+        images:
+          type: array
+          items:
+            type: string
+          description: 凭证图片
+        status:
+          type: integer
+          format: int32
+          description: 状态：0待分配 1处理中 2已回复 3已关闭
+        statusText:
+          type: string
+          description: 状态文案
+        createdAt:
+          type: string
+          description: 创建时间
+        lastReplyAt:
+          type: string
+          nullable: true
+          description: 最近回复时间
+        closedAt:
+          type: string
+          nullable: true
+          description: 关闭时间
+        id:
+          type: integer
+          format: int64
+        userId:
+          type: integer
+          format: int64
+        userNickname:
+          type: string
+          description: 会员昵称
+        userMobile:
+          type: string
+          description: 会员手机号
+        priority:
+          type: integer
+          format: int32
+          description: 优先级：0普通 1紧急 2高
+        priorityText:
+          type: string
+          description: 优先级文案
+        assigneeId:
+          type: integer
+          format: int64
+          description: 处理人ID
+        assigneeName:
+          type: string
+          description: 处理人姓名
+        firstReplyAt:
+          type: string
+          nullable: true
+          description: 首次回复时间
+        firstOverdue:
+          type: boolean
+          description: 首次响应是否超时
+        resolveOverdue:
+          type: boolean
+          description: 解决时限是否超时
+      required:
+      - ticketNo
+      - type
+      - typeText
+      - orderNo
+      - description
+      - contact
+      - images
+      - status
+      - statusText
+      - createdAt
+      - lastReplyAt
+      - closedAt
+      - id
+      - userId
+      - userNickname
+      - userMobile
+      - priority
+      - priorityText
+      - assigneeId
+      - assigneeName
+      - firstReplyAt
+      - firstOverdue
+      - resolveOverdue
+    AdminTicketDetailDto:
+      type: object
+      description: 后台工单详情
+      properties:
+        ticket:
+          $ref: '#/components/schemas/AdminTicketDto'
+        logs:
+          type: array
+          items:
+            $ref: '#/components/schemas/TicketLogDto'
+      required:
+      - ticket
+      - logs
+    TicketStatsDto:
+      type: object
+      description: 工单统计
+      properties:
+        waiting:
+          type: integer
+          format: int32
+        processing:
+          type: integer
+          format: int32
+        replied:
+          type: integer
+          format: int32
+        closed:
+          type: integer
+          format: int32
+        overdue:
+          type: integer
+          format: int32
+      required:
+      - waiting
+      - processing
+      - replied
+      - closed
+      - overdue
+    AssigneeDto:
+      type: object
+      description: 可指派管理员
+      properties:
+        id:
+          type: integer
+          format: int64
+        username:
+          type: string
+          description: 账号
+        nickname:
+          type: string
+          description: 昵称
+        isSuper:
+          type: boolean
+      required:
+      - id
+      - username
+      - nickname
+      - isSuper
+    CannedReplyDto:
+      type: object
+      description: 客服话术
+      properties:
+        id:
+          type: integer
+          format: int64
+        category:
+          type: string
+          description: 分类
+        title:
+          type: string
+          description: 标题
+        content:
+          type: string
+          description: 话术内容
+        variables:
+          type: string
+          description: 变量列表，英文逗号分隔
+        sort:
+          type: integer
+          format: int32
+        status:
+          type: integer
+          format: int32
+          description: 状态：0停用 1启用
+        createdAt:
+          type: string
+          description: 创建时间
+      required:
+      - id
+      - category
+      - title
+      - content
+      - variables
+      - sort
+      - status
+      - createdAt
+    CannedReplySaveRequest:
+      type: object
+      description: 话术保存请求
+      properties:
+        category:
+          type: string
+          description: 分类
+        title:
+          type: string
+          description: 标题
+        content:
+          type: string
+          description: 话术内容，支持 {orderNo} {nickname} 变量
+        sort:
+          type: integer
+          format: int32
+          default: 0
+        status:
+          type: integer
+          format: int32
+          default: 1
+          description: 状态：0停用 1启用
+    PagePortalTicketDto:
+      type: object
+      description: PortalTicketDto 分页结果
+      properties:
+        list:
+          type: array
+          items:
+            $ref: '#/components/schemas/PortalTicketDto'
+        total:
+          type: integer
+          format: int64
+        page:
+          type: integer
+          format: int32
+        size:
+          type: integer
+          format: int32
+      required:
+      - list
+      - total
+      - page
+      - size
+    PageAdminTicketDto:
+      type: object
+      description: AdminTicketDto 分页结果
+      properties:
+        list:
+          type: array
+          items:
+            $ref: '#/components/schemas/AdminTicketDto'
+        total:
+          type: integer
+          format: int64
+        page:
+          type: integer
+          format: int32
+        size:
+          type: integer
+          format: int32
+      required:
+      - list
+      - total
+      - page
+      - size
+    PageCannedReplyDto:
+      type: object
+      description: CannedReplyDto 分页结果
+      properties:
+        list:
+          type: array
+          items:
+            $ref: '#/components/schemas/CannedReplyDto'
+        total:
+          type: integer
+          format: int64
+        page:
+          type: integer
+          format: int32
+        size:
+          type: integer
+          format: int32
       required:
       - list
       - total

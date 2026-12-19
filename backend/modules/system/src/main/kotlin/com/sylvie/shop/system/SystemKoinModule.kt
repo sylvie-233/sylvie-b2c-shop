@@ -9,6 +9,7 @@ import com.sylvie.shop.platform.web.OperationLogRecorder
 import com.sylvie.shop.system.api.NotificationService
 import com.sylvie.shop.system.application.AdminAuthService
 import com.sylvie.shop.system.application.AdminAuthorizerImpl
+import com.sylvie.shop.system.application.AdminDirectoryImpl
 import com.sylvie.shop.system.application.AdminManagementService
 import com.sylvie.shop.system.application.DictService
 import com.sylvie.shop.system.application.FileService
@@ -45,6 +46,7 @@ val systemKoinModule = module {
 
     single<OperationLogRecorder> { OperationLogRecorderImpl() }
     single<NotificationService> { NotificationServiceImpl() }
+    single<com.sylvie.shop.system.api.AdminDirectory> { AdminDirectoryImpl() }
 
     single { AdminAuthService(get(), get(), get(), getOrNull<CacheClient>()) }
     single { AdminManagementService(get(), get()) }

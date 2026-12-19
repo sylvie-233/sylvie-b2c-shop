@@ -241,3 +241,24 @@ fun csvBytes(header: List<String>, rows: List<List<String>>): ByteArray {
     rows.forEach { row -> sb.append(row.joinToString(",") { esc(it) }).append("\r\n") }
     return sb.toString().toByteArray(Charsets.UTF_8)
 }
+
+/** 管理员目录：启用状态且未删除的管理员列表。 */
+class AdminDirectoryImpl : com.sylvie.shop.system.api.AdminDirectory {
+    override fun listActiveAdmins(): List<com.sylvie.shop.system.api.AdminBrief> = dbTxBlocking {
+        SysAdminTable.selectAll()
+            .where {
+                (SysAdminTable.status eq 0.toShort()) and
+                    SysAdminTable.notDeleted() and
+                    SysAdminTable.deletedAt.isNull()
+            }
+            .orderBy(SysAdminTable.id to SortOrder.ASC)
+            .map { row ->
+                com.sylvie.shop.system.api.AdminBrief(
+                    id = row[SysAdminTable.id],
+                    username = row[SysAdminTable.username],
+                    nickname = row[SysAdminTable.nickname],
+                    isSuper = row[SysAdminTable.isSuper] == 1.toShort(),
+                )
+            }
+    }
+}

@@ -4316,6 +4316,247 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/portal/csc/config": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 获取客服中心配置 */
+        get: operations["portalCscConfig"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/portal/tickets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 我的工单列表 */
+        get: operations["portalTicketList"];
+        put?: never;
+        /** 提交投诉与建议工单 */
+        post: operations["portalTicketCreate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/portal/tickets/{ticketNo}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 工单详情 */
+        get: operations["portalTicketDetail"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/portal/tickets/{ticketNo}/replies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** 会员追加工单消息 */
+        post: operations["portalTicketReply"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/portal/tickets/{ticketNo}/close": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** 会员关闭工单 */
+        post: operations["portalTicketClose"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/tickets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 后台工单列表 */
+        get: operations["adminTicketList"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/tickets/stats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 工单统计 */
+        get: operations["adminTicketStats"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/tickets/assignees": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 可指派管理员列表 */
+        get: operations["adminTicketAssignees"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/tickets/{ticketNo}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 后台工单详情 */
+        get: operations["adminTicketDetail"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/tickets/{ticketNo}/assign": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** 分配工单处理人 */
+        post: operations["adminTicketAssign"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/tickets/{ticketNo}/reply": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** 回复工单或添加内部备注 */
+        post: operations["adminTicketReply"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/tickets/{ticketNo}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** 关闭或重开工单 */
+        post: operations["adminTicketStatus"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/canned-replies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 话术库列表 */
+        get: operations["adminCannedReplyList"];
+        put?: never;
+        /** 新增话术 */
+        post: operations["adminCannedReplyCreate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/canned-replies/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** 修改话术 */
+        put: operations["adminCannedReplyUpdate"];
+        post?: never;
+        /** 删除话术 */
+        delete: operations["adminCannedReplyDelete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -12135,6 +12376,291 @@ export interface components {
              * Format: int32
              * @description 每页条数
              */
+            size: number;
+        };
+        /** @description 前台客服中心配置 */
+        CscConfigDto: {
+            /** @description 第三方在线客服链接 */
+            onlineServiceUrl: string;
+            /** @description 服务时间 */
+            serviceHours: string;
+            /** @description 客服电话 */
+            servicePhone: string;
+        };
+        /** @description 提交工单请求 */
+        TicketCreateRequest: {
+            /**
+             * Format: int32
+             * @description 工单类型：0投诉 1咨询 2建议 3售后协助
+             * @default 0
+             */
+            type: number;
+            /** @description 关联订单号（选填） */
+            orderNo?: string;
+            /** @description 问题描述（5-1000 字） */
+            description?: string;
+            /** @description 联系方式，空则取会员手机号 */
+            contact?: string;
+            /** @description 凭证图片地址，最多 5 张 */
+            images?: string[];
+        };
+        /** @description 工单回复请求 */
+        TicketReplyRequest: {
+            /** @description 回复内容 */
+            content?: string;
+            /**
+             * @description 是否内部备注（仅后台使用）
+             * @default false
+             */
+            internal: boolean;
+            /**
+             * @description 回复后是否同时关闭工单（仅后台使用）
+             * @default false
+             */
+            closeAfter: boolean;
+        };
+        /** @description 工单分配请求 */
+        TicketAssignRequest: {
+            /**
+             * Format: int64
+             * @description 处理人管理员 ID
+             * @default 0
+             */
+            assigneeId: number;
+        };
+        /** @description 工单状态变更请求 */
+        TicketStatusRequest: {
+            /**
+             * Format: int32
+             * @description 目标状态：1 处理中；3 已关闭
+             * @default 0
+             */
+            status: number;
+            /** @description 原因说明（选填） */
+            reason?: string;
+        };
+        /** @description 前台工单 */
+        PortalTicketDto: {
+            /** @description 工单编号 */
+            ticketNo: string;
+            /**
+             * Format: int32
+             * @description 工单类型
+             */
+            type: number;
+            /** @description 类型文案 */
+            typeText: string;
+            /** @description 关联订单号 */
+            orderNo: string;
+            /** @description 问题描述 */
+            description: string;
+            /** @description 联系方式 */
+            contact: string;
+            /** @description 凭证图片 */
+            images: string[];
+            /**
+             * Format: int32
+             * @description 状态：0待分配 1处理中 2已回复 3已关闭
+             */
+            status: number;
+            /** @description 状态文案 */
+            statusText: string;
+            /** @description 创建时间 */
+            createdAt: string;
+            /** @description 最近回复时间 */
+            lastReplyAt: string | null;
+            /** @description 关闭时间 */
+            closedAt: string | null;
+        };
+        /** @description 工单流转记录 */
+        TicketLogDto: {
+            /** Format: int64 */
+            id: number;
+            /**
+             * Format: int32
+             * @description 操作方：0会员 1管理员 2系统
+             */
+            operatorType: number;
+            /** @description 操作人名称 */
+            operatorName: string;
+            /**
+             * Format: int32
+             * @description 动作：0提交 1分配 2内部备注 3回复 4关闭 5重开 6会员追问
+             */
+            action: number;
+            /** @description 动作文案 */
+            actionText: string;
+            /** @description 内容 */
+            content: string;
+            /** @description 是否内部备注 */
+            isInternal: boolean;
+            /** @description 时间 */
+            createdAt: string;
+        };
+        /** @description 前台工单详情 */
+        PortalTicketDetailDto: {
+            ticket: components["schemas"]["PortalTicketDto"];
+            logs: components["schemas"]["TicketLogDto"][];
+        };
+        /** @description 后台工单 */
+        AdminTicketDto: {
+            /** @description 工单编号 */
+            ticketNo: string;
+            /**
+             * Format: int32
+             * @description 工单类型
+             */
+            type: number;
+            /** @description 类型文案 */
+            typeText: string;
+            /** @description 关联订单号 */
+            orderNo: string;
+            /** @description 问题描述 */
+            description: string;
+            /** @description 联系方式 */
+            contact: string;
+            /** @description 凭证图片 */
+            images: string[];
+            /**
+             * Format: int32
+             * @description 状态：0待分配 1处理中 2已回复 3已关闭
+             */
+            status: number;
+            /** @description 状态文案 */
+            statusText: string;
+            /** @description 创建时间 */
+            createdAt: string;
+            /** @description 最近回复时间 */
+            lastReplyAt: string | null;
+            /** @description 关闭时间 */
+            closedAt: string | null;
+            /** Format: int64 */
+            id: number;
+            /** Format: int64 */
+            userId: number;
+            /** @description 会员昵称 */
+            userNickname: string;
+            /** @description 会员手机号 */
+            userMobile: string;
+            /**
+             * Format: int32
+             * @description 优先级：0普通 1紧急 2高
+             */
+            priority: number;
+            /** @description 优先级文案 */
+            priorityText: string;
+            /**
+             * Format: int64
+             * @description 处理人ID
+             */
+            assigneeId: number;
+            /** @description 处理人姓名 */
+            assigneeName: string;
+            /** @description 首次回复时间 */
+            firstReplyAt: string | null;
+            /** @description 首次响应是否超时 */
+            firstOverdue: boolean;
+            /** @description 解决时限是否超时 */
+            resolveOverdue: boolean;
+        };
+        /** @description 后台工单详情 */
+        AdminTicketDetailDto: {
+            ticket: components["schemas"]["AdminTicketDto"];
+            logs: components["schemas"]["TicketLogDto"][];
+        };
+        /** @description 工单统计 */
+        TicketStatsDto: {
+            /** Format: int32 */
+            waiting: number;
+            /** Format: int32 */
+            processing: number;
+            /** Format: int32 */
+            replied: number;
+            /** Format: int32 */
+            closed: number;
+            /** Format: int32 */
+            overdue: number;
+        };
+        /** @description 可指派管理员 */
+        AssigneeDto: {
+            /** Format: int64 */
+            id: number;
+            /** @description 账号 */
+            username: string;
+            /** @description 昵称 */
+            nickname: string;
+            isSuper: boolean;
+        };
+        /** @description 客服话术 */
+        CannedReplyDto: {
+            /** Format: int64 */
+            id: number;
+            /** @description 分类 */
+            category: string;
+            /** @description 标题 */
+            title: string;
+            /** @description 话术内容 */
+            content: string;
+            /** @description 变量列表，英文逗号分隔 */
+            variables: string;
+            /** Format: int32 */
+            sort: number;
+            /**
+             * Format: int32
+             * @description 状态：0停用 1启用
+             */
+            status: number;
+            /** @description 创建时间 */
+            createdAt: string;
+        };
+        /** @description 话术保存请求 */
+        CannedReplySaveRequest: {
+            /** @description 分类 */
+            category?: string;
+            /** @description 标题 */
+            title?: string;
+            /** @description 话术内容，支持 {orderNo} {nickname} 变量 */
+            content?: string;
+            /**
+             * Format: int32
+             * @default 0
+             */
+            sort: number;
+            /**
+             * Format: int32
+             * @description 状态：0停用 1启用
+             * @default 1
+             */
+            status: number;
+        };
+        /** @description PortalTicketDto 分页结果 */
+        PagePortalTicketDto: {
+            list: components["schemas"]["PortalTicketDto"][];
+            /** Format: int64 */
+            total: number;
+            /** Format: int32 */
+            page: number;
+            /** Format: int32 */
+            size: number;
+        };
+        /** @description AdminTicketDto 分页结果 */
+        PageAdminTicketDto: {
+            list: components["schemas"]["AdminTicketDto"][];
+            /** Format: int64 */
+            total: number;
+            /** Format: int32 */
+            page: number;
+            /** Format: int32 */
+            size: number;
+        };
+        /** @description CannedReplyDto 分页结果 */
+        PageCannedReplyDto: {
+            list: components["schemas"]["CannedReplyDto"][];
+            /** Format: int64 */
+            total: number;
+            /** Format: int32 */
+            page: number;
+            /** Format: int32 */
             size: number;
         };
     };
@@ -20955,6 +21481,581 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["CategoryAttributeDto"][];
                 };
+            };
+            /** @description 错误响应（HTTP 状态码表达协议层，响应体为统一 ApiError） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    portalCscConfig: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 成功 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CscConfigDto"];
+                };
+            };
+            /** @description 错误响应（HTTP 状态码表达协议层，响应体为统一 ApiError） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    portalTicketList: {
+        parameters: {
+            query?: {
+                /** @description 页码，从 1 开始 */
+                page?: number;
+                /** @description 每页条数，上限 100 */
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 成功 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PagePortalTicketDto"];
+                };
+            };
+            /** @description 错误响应（HTTP 状态码表达协议层，响应体为统一 ApiError） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    portalTicketCreate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TicketCreateRequest"];
+            };
+        };
+        responses: {
+            /** @description 成功 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PortalTicketDto"];
+                };
+            };
+            /** @description 错误响应（HTTP 状态码表达协议层，响应体为统一 ApiError） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    portalTicketDetail: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description 工单编号 */
+                ticketNo: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 成功 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PortalTicketDetailDto"];
+                };
+            };
+            /** @description 错误响应（HTTP 状态码表达协议层，响应体为统一 ApiError） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    portalTicketReply: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description 工单编号 */
+                ticketNo: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TicketReplyRequest"];
+            };
+        };
+        responses: {
+            /** @description 成功 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PortalTicketDetailDto"];
+                };
+            };
+            /** @description 错误响应（HTTP 状态码表达协议层，响应体为统一 ApiError） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    portalTicketClose: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description 工单编号 */
+                ticketNo: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 成功 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PortalTicketDetailDto"];
+                };
+            };
+            /** @description 错误响应（HTTP 状态码表达协议层，响应体为统一 ApiError） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    adminTicketList: {
+        parameters: {
+            query?: {
+                /** @description 状态：0待分配 1处理中 2已回复 3已关闭 */
+                status?: number;
+                /** @description 类型：0投诉 1咨询 2建议 3售后协助 */
+                type?: number;
+                /** @description 优先级 */
+                priority?: number;
+                /** @description 工单号/订单号/联系方式/描述/处理人关键词 */
+                keyword?: string;
+                /** @description 仅看 SLA 超时工单 */
+                overdueOnly?: boolean;
+                /** @description 处理人 ID */
+                assigneeId?: number;
+                /** @description 页码，从 1 开始 */
+                page?: number;
+                /** @description 每页条数，上限 100 */
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 成功 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageAdminTicketDto"];
+                };
+            };
+            /** @description 错误响应（HTTP 状态码表达协议层，响应体为统一 ApiError） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    adminTicketStats: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 成功 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TicketStatsDto"];
+                };
+            };
+            /** @description 错误响应（HTTP 状态码表达协议层，响应体为统一 ApiError） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    adminTicketAssignees: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 成功 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssigneeDto"][];
+                };
+            };
+            /** @description 错误响应（HTTP 状态码表达协议层，响应体为统一 ApiError） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    adminTicketDetail: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description 工单编号 */
+                ticketNo: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 成功 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminTicketDetailDto"];
+                };
+            };
+            /** @description 错误响应（HTTP 状态码表达协议层，响应体为统一 ApiError） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    adminTicketAssign: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description 工单编号 */
+                ticketNo: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TicketAssignRequest"];
+            };
+        };
+        responses: {
+            /** @description 成功 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminTicketDetailDto"];
+                };
+            };
+            /** @description 错误响应（HTTP 状态码表达协议层，响应体为统一 ApiError） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    adminTicketReply: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description 工单编号 */
+                ticketNo: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TicketReplyRequest"];
+            };
+        };
+        responses: {
+            /** @description 成功 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminTicketDetailDto"];
+                };
+            };
+            /** @description 错误响应（HTTP 状态码表达协议层，响应体为统一 ApiError） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    adminTicketStatus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description 工单编号 */
+                ticketNo: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TicketStatusRequest"];
+            };
+        };
+        responses: {
+            /** @description 成功 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminTicketDetailDto"];
+                };
+            };
+            /** @description 错误响应（HTTP 状态码表达协议层，响应体为统一 ApiError） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    adminCannedReplyList: {
+        parameters: {
+            query?: {
+                /** @description 标题/内容关键词 */
+                keyword?: string;
+                /** @description 分类 */
+                category?: string;
+                /** @description 页码，从 1 开始 */
+                page?: number;
+                /** @description 每页条数，上限 100 */
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 成功 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageCannedReplyDto"];
+                };
+            };
+            /** @description 错误响应（HTTP 状态码表达协议层，响应体为统一 ApiError） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    adminCannedReplyCreate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CannedReplySaveRequest"];
+            };
+        };
+        responses: {
+            /** @description 成功 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CannedReplyDto"];
+                };
+            };
+            /** @description 错误响应（HTTP 状态码表达协议层，响应体为统一 ApiError） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    adminCannedReplyUpdate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CannedReplySaveRequest"];
+            };
+        };
+        responses: {
+            /** @description 成功 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CannedReplyDto"];
+                };
+            };
+            /** @description 错误响应（HTTP 状态码表达协议层，响应体为统一 ApiError） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    adminCannedReplyDelete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 成功 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description 错误响应（HTTP 状态码表达协议层，响应体为统一 ApiError） */
             default: {

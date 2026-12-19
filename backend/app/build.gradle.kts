@@ -26,6 +26,7 @@ dependencies {
     implementation(project(":modules:marketing"))
     implementation(project(":modules:content"))
     implementation(project(":modules:report"))
+    implementation(project(":modules:csc"))
     implementation(libs.ktor.server.core)
     implementation(libs.ktor.server.netty)
     implementation(libs.ktor.server.content.negotiation)

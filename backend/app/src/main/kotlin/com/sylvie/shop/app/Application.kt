@@ -7,6 +7,7 @@ import com.sylvie.shop.app.aggregator.PortalPaymentApiModule
 import com.sylvie.shop.app.aggregator.PortalReviewApiModule
 import com.sylvie.shop.cart.cartKoinModule
 import com.sylvie.shop.content.contentKoinModule
+import com.sylvie.shop.csc.cscKoinModule
 import com.sylvie.shop.inventory.inventoryKoinModule
 import com.sylvie.shop.marketing.marketingKoinModule
 import com.sylvie.shop.member.MemberAuthService
@@ -115,6 +116,7 @@ fun main() {
             marketingKoinModule,
             contentKoinModule,
             reportKoinModule,
+            cscKoinModule,
             appKoinModule(),
         )
     }

@@ -14,3 +14,15 @@ interface NotificationService {
     fun send(cmd: NotificationCommand)
     fun sendBatch(cmds: List<NotificationCommand>)
 }
+
+data class AdminBrief(
+    val id: Long,
+    val username: String,
+    val nickname: String,
+    val isSuper: Boolean = false,
+)
+
+/** 管理员目录端口（工单分配等场景查询可指派管理员）。 */
+interface AdminDirectory {
+    fun listActiveAdmins(): List<AdminBrief>
+}

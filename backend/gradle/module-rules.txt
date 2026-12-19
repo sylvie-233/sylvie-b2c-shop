@@ -13,6 +13,7 @@ aftersale=order,payment,inventory,product
 marketing=product,member
 content=
 report=system,member,product,inventory,cart,order,payment,aftersale,marketing,content
+csc=system,member
 
 # platform/* 内部依赖白名单（单向，禁止环）
 platform:common=
