@@ -19,7 +19,7 @@ import {
   useToast,
   type DataTableColumn,
 } from '@sylvie/ui';
-import { ORDER_STATUS, formatDateTime, formatMoney } from '@sylvie/shared';
+import { AFTER_SALE_STATUS, ORDER_STATUS, formatDateTime, formatMoney } from '@sylvie/shared';
 import { adminClient, apiCall, getApiErrorCode, getErrorMessage } from '@/lib/api';
 import { useAdminPerm } from '@/lib/permissions';
 import { PageHeader } from '@/components/PageHeader';
@@ -42,6 +42,10 @@ type PointLogDto = components['schemas']['PointLogDto'];
 type PagePointLogDto = components['schemas']['PagePointLogDto'];
 type PageAdminOrderItemDto = components['schemas']['PageAdminOrderItemDto'];
 type AdminOrderItemDto = components['schemas']['AdminOrderItemDto'];
+type MemberCouponItemDto = components['schemas']['MemberCouponItemDto'];
+type PageMemberCouponItemDto = components['schemas']['PageMemberCouponItemDto'];
+type AdminAfterSaleItemDto = components['schemas']['AdminAfterSaleItemDto'];
+type PageAdminAfterSaleItemDto = components['schemas']['PageAdminAfterSaleItemDto'];
 
 const DEFAULT_LOG_PAGE_SIZE = 10;
 
@@ -165,6 +169,7 @@ export default function MemberDetailPage() {
   const validId = Number.isSafeInteger(memberId) && memberId > 0;
 
   const canViewOrders = hasPerm('order:view');
+  const canViewAfterSales = hasPerm('aftersale:view');
   const canManage = hasPerm('member:manage');
   const canPoints = hasPerm('member:points');
 
@@ -205,6 +210,28 @@ export default function MemberDetailPage() {
       ),
     enabled: validId && canViewOrders,
     placeholderData: keepPreviousData,
+  });
+
+  const couponsQuery = useQuery({
+    queryKey: ['admin', 'members', 'coupons', memberId],
+    queryFn: () =>
+      apiCall<PageMemberCouponItemDto>(
+        adminClient.GET('/api/admin/member-coupons', {
+          params: { query: { userId: memberId, page: 1, size: 5 } },
+        }),
+      ),
+    enabled: validId,
+  });
+
+  const afterSalesQuery = useQuery({
+    queryKey: ['admin', 'members', 'after-sales', memberId],
+    queryFn: () =>
+      apiCall<PageAdminAfterSaleItemDto>(
+        adminClient.GET('/api/admin/after-sales', {
+          params: { query: { userId: memberId, page: 1, size: 5 } },
+        }),
+      ),
+    enabled: validId && canViewAfterSales,
   });
 
   const handleUpdated = useCallback(
@@ -599,6 +626,113 @@ export default function MemberDetailPage() {
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-3">
         {/* 主列 */}
         <div className="min-w-0 space-y-5 xl:col-span-2">
+          {/* 优惠券 */}
+          <Card>
+            <CardHeader>
+              <div>
+                <CardTitle>优惠券</CardTitle>
+                <CardDescription className="mt-1">
+                  会员领取与使用的优惠券记录
+                </CardDescription>
+              </div>
+              <Tag tone="neutral" variant="soft" size="sm">
+                共 {(couponsQuery.data?.total ?? 0).toLocaleString('zh-CN')} 张
+              </Tag>
+            </CardHeader>
+            <CardContent>
+              {couponsQuery.isLoading ? (
+                <div className="space-y-2">
+                  <Skeleton className="h-10 w-full" />
+                  <Skeleton className="h-10 w-full" />
+                </div>
+              ) : (couponsQuery.data?.list ?? []).length === 0 ? (
+                <Empty size="sm" icon="ticket" title="暂无优惠券记录" description="该会员尚未领取过优惠券" />
+              ) : (
+                <ul className="divide-y divide-ink-100">
+                  {(couponsQuery.data?.list ?? []).map((item: MemberCouponItemDto) => {
+                    const statusLabel =
+                      item.status === 0 ? '未使用' : item.status === 1 ? '已使用' : '已过期';
+                    const statusTone =
+                      item.status === 0 ? 'success' : item.status === 1 ? 'info' : 'neutral';
+                    return (
+                      <li key={item.id} className="flex flex-wrap items-center justify-between gap-2 py-3 first:pt-0 last:pb-0">
+                        <div className="min-w-0">
+                          <p className="truncate text-sm font-medium text-ink-900">
+                            {item.couponName || `优惠券 #${item.couponId}`}
+                          </p>
+                          <p className="mt-0.5 text-xs text-ink-500">
+                            满 {formatMoney(item.minAmount)} 可用 · 有效期至 {formatDateTime(item.validEndAt) || '—'}
+                          </p>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <span className="text-sm font-semibold text-brand-600 tabular-nums">
+                            {item.couponType === 1 ? '折扣券' : formatMoney(item.amount)}
+                          </span>
+                          <Tag tone={statusTone} variant="soft" size="sm">
+                            {statusLabel}
+                          </Tag>
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+            </CardContent>
+          </Card>
+
+          {/* 售后记录 */}
+          {canViewAfterSales ? (
+            <Card>
+              <CardHeader>
+                <div>
+                  <CardTitle>售后记录</CardTitle>
+                  <CardDescription className="mt-1">该会员最近提交的售后申请</CardDescription>
+                </div>
+                <Tag tone="neutral" variant="soft" size="sm">
+                  共 {(afterSalesQuery.data?.total ?? 0).toLocaleString('zh-CN')} 条
+                </Tag>
+              </CardHeader>
+              <CardContent>
+                {afterSalesQuery.isLoading ? (
+                  <div className="space-y-2">
+                    <Skeleton className="h-10 w-full" />
+                    <Skeleton className="h-10 w-full" />
+                  </div>
+                ) : afterSalesQuery.isError ? (
+                  <p className="text-sm text-ink-500">
+                    {getErrorMessage(afterSalesQuery.error, '售后记录加载失败')}
+                  </p>
+                ) : (afterSalesQuery.data?.list ?? []).length === 0 ? (
+                  <Empty size="sm" icon="undo" title="暂无售后记录" description="该会员暂无售后申请" />
+                ) : (
+                  <ul className="divide-y divide-ink-100">
+                    {(afterSalesQuery.data?.list ?? []).map((item: AdminAfterSaleItemDto) => (
+                      <li key={item.afterSaleNo} className="flex flex-wrap items-center justify-between gap-2 py-3 first:pt-0 last:pb-0">
+                        <div className="min-w-0">
+                          <Link
+                            to={`/after-sales/${item.afterSaleNo}`}
+                            className="font-mono text-xs font-medium text-brand-600 hover:underline"
+                          >
+                            {item.afterSaleNo}
+                          </Link>
+                          <p className="mt-0.5 truncate text-xs text-ink-500">
+                            {item.productName} {item.skuName} · {item.reasonText || '售后申请'}
+                          </p>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <span className="text-xs text-ink-600 tabular-nums">
+                            {formatMoney(item.applyAmount)}
+                          </span>
+                          <StatusBadge map={AFTER_SALE_STATUS} value={item.status} size="sm" />
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </CardContent>
+            </Card>
+          ) : null}
+
           {/* 积分流水 */}
           <Card>
             <CardHeader>
