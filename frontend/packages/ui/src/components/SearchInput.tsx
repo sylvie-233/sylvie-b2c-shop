@@ -90,7 +90,7 @@ export const SearchInput = forwardRef<HTMLInputElement, SearchInputProps>(functi
   };
 
   return (
-    <div className={cn('relative flex w-full items-center', containerClassName)}>
+    <div className={cn('relative flex items-center', containerClassName ?? 'w-full')}>
       <Icon
         name="search"
         size={size === 'sm' ? 14 : 16}

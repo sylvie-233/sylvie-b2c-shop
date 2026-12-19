@@ -13,7 +13,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function 
   ref,
 ) {
   return (
-    <div className={cn('w-full', containerClassName)}>
+    <div className={containerClassName ?? 'w-full'}>
       <textarea
         ref={ref}
         rows={rows}

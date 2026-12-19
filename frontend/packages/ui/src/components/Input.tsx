@@ -46,7 +46,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
   ref,
 ) {
   return (
-    <div className={cn('relative flex w-full items-center', containerClassName)}>
+    <div className={cn('relative flex items-center', containerClassName ?? 'w-full')}>
       {leftIcon ? (
         <Icon
           name={leftIcon}

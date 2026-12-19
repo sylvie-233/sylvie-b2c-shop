@@ -13,7 +13,7 @@ export interface SelectOption {
 }
 
 const SIZE_CLASSES: Record<SelectSize, string> = {
-  sm: 'h-7 rounded-md pl-2.5 pr-7 text-xs',
+  sm: 'h-8 rounded-md pl-2.5 pr-7 text-xs',
   md: 'h-9 rounded-md pl-3 pr-8 text-sm',
   lg: 'h-11 rounded-md pl-3.5 pr-9 text-sm',
 };
@@ -41,7 +41,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select
   ref,
 ) {
   return (
-    <div className={cn('relative w-full', containerClassName)}>
+    <div className={cn('relative', containerClassName ?? 'w-full')}>
       <select
         ref={ref}
         aria-invalid={invalid || undefined}

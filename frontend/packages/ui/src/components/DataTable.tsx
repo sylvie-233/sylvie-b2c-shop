@@ -275,9 +275,10 @@ export function DataTable<T>({
         </div>
       ) : null}
 
-      <div className="overflow-x-auto rounded-xl border border-ink-200 bg-surface">
-        <div style={scrollStyle} className={cn(maxHeightCss && 'overflow-y-auto')}>
-          <table
+      <div className="overflow-hidden rounded-xl border border-ink-200 bg-surface">
+        <div className="overflow-x-auto">
+          <div style={scrollStyle} className={cn(maxHeightCss && 'overflow-y-auto')}>
+            <table
             className={cn('w-full border-collapse text-left text-sm', tableClassName)}
             style={{ minWidth: toCssSize(minWidth) }}
           >
@@ -331,7 +332,7 @@ export function DataTable<T>({
               ) : data.length === 0 ? (
                 <tr>
                   <td colSpan={visibleColumns.length} className="px-4 py-2">
-                    {empty ?? <Empty title="暂无数据" description="暂无符合条件的记录" size="sm" />}
+                    {empty ?? <Empty title="暂无数据" size="sm" />}
                   </td>
                 </tr>
               ) : (
@@ -381,22 +382,23 @@ export function DataTable<T>({
                 })
               )}
             </tbody>
-          </table>
+            </table>
+          </div>
         </div>
-      </div>
 
-      {pagination ? (
-        <div className="pt-4">
-          <Pagination
-            page={pagination.page}
-            pageSize={pagination.size}
-            total={pagination.total}
-            onChange={pagination.onChange}
-            showSizeChanger={pagination.showSizeChanger ?? true}
-            pageSizeOptions={pagination.pageSizeOptions}
-          />
-        </div>
-      ) : null}
+        {pagination ? (
+          <div className="border-t border-ink-100 bg-surface px-4 py-3">
+            <Pagination
+              page={pagination.page}
+              pageSize={pagination.size}
+              total={pagination.total}
+              onChange={pagination.onChange}
+              showSizeChanger={pagination.showSizeChanger ?? true}
+              pageSizeOptions={pagination.pageSizeOptions}
+            />
+          </div>
+        ) : null}
+      </div>
     </div>
   );
 }

@@ -79,20 +79,23 @@ export const Pagination = forwardRef<HTMLElement, PaginationProps>(function Pagi
     <nav
       ref={ref}
       aria-label="分页"
-      className={cn('flex flex-wrap items-center justify-between gap-3 text-sm', className)}
+      className={cn(
+        'flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-sm',
+        className,
+      )}
       {...rest}
     >
       {showTotal ? (
-        <span className="text-xs text-ink-500">共 {total.toLocaleString('zh-CN')} 条</span>
-      ) : (
-        <span />
-      )}
-      <div className="flex flex-wrap items-center gap-2">
+        <span className="text-xs whitespace-nowrap text-ink-500 tabular-nums">
+          共 {total.toLocaleString('zh-CN')} 条
+        </span>
+      ) : null}
+      <div className="ml-auto flex flex-wrap items-center gap-2">
         {showSizeChanger ? (
           <Select
             size="sm"
             aria-label="每页条数"
-            containerClassName="w-24"
+            containerClassName="w-[104px] shrink-0"
             value={safePageSize}
             disabled={disabled || total === 0}
             options={options.map((size) => ({ label: `${size} 条/页`, value: size }))}
