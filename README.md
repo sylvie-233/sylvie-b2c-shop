@@ -29,7 +29,8 @@ frontend/                pnpm 10 + Turborepo monorepo
   packages/ui            全自研组件库（无成套 UI 库）
   packages/shared        金额/时间/状态枚举等纯工具
   packages/api-client    由 contracts 生成的 TS 类型与客户端
-deploy/                  Docker Compose（MySQL 8.0 / Redis 7.4 / RustFS / Nginx）
+deploy/                  Docker 编排（全栈 docker-compose.yml、开发中间件 docker-compose.dev.yml、.env.example）
+manage.ps1               根目录运维脚本（Docker 镜像构建 / 启停 / 日志 / 初始化 / 本地 dev）
 docs/                    需求、功能设计、技术栈、SQL 规范、ADR
 CLAUDE.md                AI/开发者协作与提交规范
 ```
@@ -74,6 +75,39 @@ pnpm turbo run dev --filter=admin    # http://localhost:5173（/api、/media 代
 ```
 
 生产构建：`pnpm turbo run build`；类型检查：`pnpm turbo run typecheck`；Lint：`pnpm turbo run lint`。
+
+### 4. Docker 镜像与 `manage.ps1`（全栈一键部署）
+
+前后端均已提供多阶段 `Dockerfile`（构建上下文分别为 `backend/` 与 `frontend/`）：
+
+| 镜像 | Dockerfile | 运行时 |
+| --- | --- | --- |
+| `sylvie-b2c-shop-api:local` | `backend/Dockerfile` | `eclipse-temurin:21-jre-alpine`，Gradle `:app:installDist` 产物，非 root 用户 |
+| `sylvie-b2c-shop-web:local` | `frontend/apps/web/Dockerfile` | `node:24-alpine`，Next.js standalone 输出，内置 `/api`、`/media` 代理到 `api:8081` |
+| `sylvie-b2c-shop-admin:local` | `frontend/apps/admin/Dockerfile` | `nginx:1.29`，托管 Vite 静态产物并反向代理 `/api`、`/media` 到 `api:8081` |
+
+根目录 `manage.ps1` 封装了 `deploy/docker-compose.yml`（MySQL + Redis + RustFS + 三个应用镜像，compose 项目名与 `docker-compose.dev.yml` 相同，共享数据卷）。需要 PowerShell 7（`pwsh`）与 Docker Desktop：
+
+```powershell
+# 启动全部服务：自动构建 API / Web / Admin 镜像、启动依赖并等待健康检查
+pwsh ./manage.ps1 up
+
+# 常用运维动作
+pwsh ./manage.ps1 status                                 # 容器状态与访问地址
+pwsh ./manage.ps1 logs -Target api -Follow -Tail 300     # 跟踪后端日志
+pwsh ./manage.ps1 restart -Target web                    # 重启单个服务
+pwsh ./manage.ps1 build -Target admin                    # 仅重建后台镜像
+pwsh ./manage.ps1 down                                   # 停止并移除容器（保留数据卷）
+pwsh ./manage.ps1 init                                   # 删除业务库并清空 Redis，重启 API 由 Flyway 重建（需确认）
+pwsh ./manage.ps1 reset -Force                           # 连数据卷一起清空并重建（危险）
+pwsh ./manage.ps1 cli                                    # 进入 MySQL 客户端
+pwsh ./manage.ps1 pull                                   # 拉取中间件镜像并以最新基础镜像重建应用
+pwsh ./manage.ps1 dev                                    # 仅起中间件容器，在本机新窗口启动后端与前端热更新
+```
+
+也可不经过脚本直接执行 `docker compose -f deploy/docker-compose.yml up -d --build`。
+可复制 `deploy/.env.example` 为 `deploy/.env` 覆盖端口、密码、对象存储公网地址等配置；通过 `manage.ps1 up` 启动时，`STORAGE_PUBLIC_ENDPOINT` 默认随 `RUSTFS_PORT` 推导，`STORAGE_PUBLIC_BASE_URL` 未配置时由后端按「公网端点 + bucket」自动拼接。远程部署时请把 `STORAGE_PUBLIC_ENDPOINT` 改为浏览器可达地址，按需设置 `WEB_PUBLIC_URL`（后台预览链接）与 `APP_CORS_ALLOWED_ORIGINS`（API 跨域来源，默认 `*`），并替换默认密钥与管理员密码。
+默认端口与本机开发一致（Web `3000`、Admin `5173`、API `8081`），从本机开发切到容器运行时请先停止占用端口的本机进程。`manage.ps1 dev` 会读取 `deploy/.env` 并把数据库/Redis/对象存储等配置注入本机后端与前端开发进程（Web/Admin dev 端口固定为 `3000`/`5173`）。
 
 ## 演示账号
 

@@ -56,6 +56,13 @@ pnpm install
 pnpm turbo run dev --filter=web    # web dev :3000（/api、/media 代理到 8081）
 pnpm turbo run dev --filter=admin  # admin dev :5173
 pnpm turbo run build typecheck lint
+
+# 全栈 Docker 镜像（根目录，需 PowerShell 7：pwsh；详见 README）
+pwsh ./manage.ps1 up               # 构建 API/Web/Admin 镜像并启动全栈，等待健康检查
+pwsh ./manage.ps1 status           # 容器状态与访问地址
+pwsh ./manage.ps1 logs -Target api -Follow
+pwsh ./manage.ps1 down             # 停止容器（保留数据卷）
+pwsh ./manage.ps1 dev              # 仅起中间件容器 + 本机热更新开发
 ```
 
 ## 后端硬性约定
