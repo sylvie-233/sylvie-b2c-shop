@@ -43,7 +43,10 @@ data class PointsDeductResult(
  */
 interface MemberQuery {
     fun getMember(userId: Long): MemberSnapshot?
+    fun findByMobile(mobile: String): MemberSnapshot?
+    fun allMemberIds(): List<Long>
     fun getAddress(userId: Long, addressId: Long): AddressSnapshot?
+    fun listAddresses(userId: Long): List<AddressSnapshot>
 
     /** 原子扣减积分：余额不足返回 success=false，不抛异常。 */
     fun deductPoints(userId: Long, points: Int, bizNo: String, remark: String): PointsDeductResult
