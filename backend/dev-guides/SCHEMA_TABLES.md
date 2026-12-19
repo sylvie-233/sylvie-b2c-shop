@@ -353,3 +353,14 @@
 3. `ACT20260003` 全场满减 满 300 减 40 / 满 600 减 100（type 1，scope 0，rule_json 阶梯，无 items）
 4. `ACT20260004` 新人专享·米家台灯 Pro 249 元（type 4，商品 15 的 SKU，activity_price 249，stock 100，limit 1）
 （注意：同商品同时间段不重复单品活动。）
+
+
+---
+
+## 增量表（V1.0.13+ 实现补充）
+
+- `csc_ticket` / `csc_ticket_log` / `csc_canned_reply`（V1.0.13）：客服工单、工单流转记录、话术库；权限 `csc:*`，系统参数 `csc_*`（在线客服地址/服务时间/电话/SLA 时限）。
+- `usr_member_tag` / `usr_member_tag_rel`（V1.0.14）：会员手动标签与规则标签（N 天未下单）；菜单 `member:tag`。
+- `pms_hot_keyword` / `pms_search_log` / `pms_arrival_subscribe`（V1.0.15）：后台热搜词、搜索日志、到货提醒订阅；菜单 `product:hot_keyword`。
+- `inv_stock_order` / `inv_stock_order_item`（V1.0.16）：入库/出库单及明细；菜单 `inventory:order`。
+- `rpt_traffic_log`（V1.0.17）：流量埋点日志（来源/访客/事件类型/订单号）；菜单 `report:traffic`。

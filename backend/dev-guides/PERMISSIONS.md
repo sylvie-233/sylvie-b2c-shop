@@ -79,6 +79,13 @@
 | 1502 | `activity:manage` | 活动管理 | 创建/编辑/启停 |
 | 1600 | `member:manage` | 会员管理 | 禁用/恢复/黑名单 |
 | 1600 | `member:points` | 积分调整 | 手动增减积分 |
+| 1600 | `member:tag` | 会员标签 | 菜单：/members/tags（标签 CRUD / 分配复用 `member:manage`） |
+| 1100 | `product:hot_keyword` | 搜索热词 | 菜单 /products/hot-keywords，热词 CRUD |
+| 1200 | `inventory:order` | 入出库单 | 菜单 /inventory/orders，单据创建/确认/取消 |
+| 1900 | `report:traffic` | 流量来源 | 菜单 /reports/traffic，流量报表与导出 |
+| 2100/2101/2102 | `csc:menu` / `csc:ticket` / `csc:canned` | 客服工单 | 工单列表/话术库菜单 |
+| 2101 | `csc:ticket_handle` | 工单处理 | 分配/回复/内部备注/关闭/重开 |
+| 2102 | `csc:canned_manage` | 话术维护 | 话术 CRUD |
 | 1803 | `finance:bill_import` | 账单导入 | 对账单导入/差异处理 |
 | 1804 | `finance:invoice_manage` | 发票管理 | 开票/红冲/新建 |
 
@@ -87,10 +94,10 @@
 ## 3. 角色分配（种子数据 sys_role_permission）
 
 - **超管 `super_admin`**：全部权限点。
-- **运营 `operator`**：`report:dashboard`；`product:menu`、`product:list`、`product:create`、`product:update`、`product:delete`、`product:publish`、`product:import`、`category:view`、`category:manage`、`brand:view`、`brand:manage`、`attribute:view`、`attribute:manage`、`spec:manage`、`review:view`、`review:manage`；`inventory:menu`、`inventory:view`、`inventory:adjust`、`inventory:log`、`inventory:stocktake`；`order:menu`、`order:view`、`order:price`、`order:remark`、`order:deliver`、`order:close`、`order:export`、`order:address`；`aftersale:menu`、`aftersale:view`、`aftersale:audit`、`aftersale:receive`、`aftersale:exchange`；`marketing:menu`、`coupon:view`、`coupon:manage`、`coupon:grant`、`activity:view`、`activity:manage`、`marketing:stats`；`member:view`、`member:manage`、`member:points`；`content:menu`、`content:floor`、`content:banner`、`content:topic`、`content:announcement`、`content:help`；`report:menu`、`report:product`、`report:inventory`。
-- **客服 `service`**：`report:dashboard`；`product:menu`、`product:list`、`review:view`、`review:manage`；`order:menu`、`order:view`、`order:remark`；`aftersale:menu`、`aftersale:view`、`aftersale:audit`、`aftersale:receive`；`member:view`。
-- **财务 `finance`**：`report:dashboard`；`order:menu`、`order:view`；`aftersale:menu`、`aftersale:view`、`aftersale:refund`；`finance:menu`、`finance:payment`、`finance:refund`、`finance:bill`、`finance:bill_import`、`finance:invoice`、`finance:invoice_manage`、`finance:summary`；`report:menu`、`report:product`、`report:inventory`。
-- **仓储 `warehouse`**：`report:dashboard`；`product:menu`、`product:list`；`inventory:menu`、`inventory:view`、`inventory:adjust`、`inventory:log`、`inventory:stocktake`；`order:menu`、`order:view`、`order:deliver`、`order:export`。
+- **运营 `operator`**：`report:dashboard`；`product:menu`、`product:list`、`product:create`、`product:update`、`product:delete`、`product:publish`、`product:import`、`category:view`、`category:manage`、`brand:view`、`brand:manage`、`attribute:view`、`attribute:manage`、`spec:manage`、`review:view`、`review:manage`；`inventory:menu`、`inventory:view`、`inventory:adjust`、`inventory:log`、`inventory:stocktake`；`order:menu`、`order:view`、`order:price`、`order:remark`、`order:deliver`、`order:close`、`order:export`、`order:address`；`aftersale:menu`、`aftersale:view`、`aftersale:audit`、`aftersale:receive`、`aftersale:exchange`；`marketing:menu`、`coupon:view`、`coupon:manage`、`coupon:grant`、`activity:view`、`activity:manage`、`marketing:stats`；`member:view`、`member:manage`、`member:points`；`content:menu`、`content:floor`、`content:banner`、`content:topic`、`content:announcement`、`content:help`；`report:menu`、`report:product`、`report:inventory`、`report:traffic`；`member:tag`、`product:hot_keyword`、`inventory:order`；`csc:menu`、`csc:ticket`、`csc:canned`、`csc:ticket_handle`、`csc:canned_manage`。
+- **客服 `service`**：`report:dashboard`；`product:menu`、`product:list`、`review:view`、`review:manage`；`order:menu`、`order:view`、`order:remark`；`aftersale:menu`、`aftersale:view`、`aftersale:audit`、`aftersale:receive`；`member:view`；`csc:menu`、`csc:ticket`、`csc:canned`、`csc:ticket_handle`、`csc:canned_manage`。
+- **财务 `finance`**：`report:dashboard`；`order:menu`、`order:view`；`aftersale:menu`、`aftersale:view`、`aftersale:refund`；`finance:menu`、`finance:payment`、`finance:refund`、`finance:bill`、`finance:bill_import`、`finance:invoice`、`finance:invoice_manage`、`finance:summary`；`report:menu`、`report:product`、`report:inventory`、`report:traffic`。
+- **仓储 `warehouse`**：`report:dashboard`；`product:menu`、`product:list`；`inventory:menu`、`inventory:view`、`inventory:adjust`、`inventory:log`、`inventory:stocktake`、`inventory:order`；`order:menu`、`order:view`、`order:deliver`、`order:export`。
 
 ## 4. 接口权限与权限矩阵对应关系（验收要点）
 
