@@ -50,7 +50,6 @@ export function ContentQueryError({
 export interface ContentEmptyProps {
   icon?: IconName;
   title: string;
-  description: string;
   primaryHref?: string;
   primaryLabel?: string;
   secondaryHref?: string;
@@ -62,7 +61,6 @@ export interface ContentEmptyProps {
 export function ContentMissing({
   icon = 'sparkles',
   title,
-  description,
   primaryHref = '/',
   primaryLabel = '返回首页',
   secondaryHref = '/help',
@@ -81,7 +79,6 @@ export function ContentMissing({
           <Icon name={icon} size={28} strokeWidth={1.6} />
         </span>
         <h2 className="mt-4 text-lg font-bold text-ink-900">{title}</h2>
-        <p className="mt-2 max-w-sm text-xs leading-5 text-ink-500 sm:text-sm">{description}</p>
         <div className="mt-6 flex flex-wrap items-center justify-center gap-2.5">
           <Link
             href={primaryHref}

@@ -194,7 +194,7 @@ export function InvoiceCreateModal({ onClose, onCreated }: InvoiceCreateModalPro
       open
       onClose={handleClose}
       title="新增发票"
-      description="手工登记开票记录，保存后初始状态为待开票"
+
       size="lg"
       closeOnOverlayClick={!submitting}
       closeOnEscape={!submitting}
@@ -289,7 +289,7 @@ export function InvoiceCreateModal({ onClose, onCreated }: InvoiceCreateModalPro
             required={form.type === '2'}
             htmlFor="invoice-create-tax-no"
             error={errors.taxNo}
-            hint="企业抬头必填，个人抬头可不填"
+
             className="sm:col-span-2"
           >
             <Input
@@ -325,7 +325,7 @@ export function InvoiceCreateModal({ onClose, onCreated }: InvoiceCreateModalPro
             required
             htmlFor="invoice-create-amount"
             error={errors.amount}
-            hint="金额需大于 0，最多两位小数"
+
           >
             <Input
               id="invoice-create-amount"
@@ -341,7 +341,7 @@ export function InvoiceCreateModal({ onClose, onCreated }: InvoiceCreateModalPro
             label="发票内容"
             htmlFor="invoice-create-content"
             error={errors.content}
-            hint="留空默认「商品明细」"
+
           >
             <Input
               id="invoice-create-content"

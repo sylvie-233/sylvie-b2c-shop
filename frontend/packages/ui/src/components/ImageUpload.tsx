@@ -7,7 +7,6 @@ import {
   useState,
   type ChangeEvent,
   type HTMLAttributes,
-  type ReactNode,
 } from 'react';
 import { cn } from '../cn';
 import { Icon } from './Icon';
@@ -36,8 +35,6 @@ export interface ImageUploadProps extends Omit<
   /** 单文件大小上限（MB），默认 5；传 0 表示不校验大小 */
   maxSizeMB?: number;
   onError?: (error: unknown) => void;
-  /** 自定义底部提示文案 */
-  tip?: ReactNode;
   uploadText?: string;
 }
 
@@ -75,7 +72,6 @@ export const ImageUpload = forwardRef<HTMLDivElement, ImageUploadProps>(function
     disabled = false,
     maxSizeMB = 5,
     onError,
-    tip,
     uploadText = '上传图片',
     className,
     ...rest
@@ -99,7 +95,6 @@ export const ImageUpload = forwardRef<HTMLDivElement, ImageUploadProps>(function
 
   const maxCount = Math.max(1, Math.floor(max));
   const remaining = Math.max(0, maxCount - value.length - pending.length);
-  const totalCount = value.length + pending.length;
 
   const handleFiles = async (files: File[]) => {
     if (disabled || files.length === 0) return;
@@ -262,14 +257,6 @@ export const ImageUpload = forwardRef<HTMLDivElement, ImageUploadProps>(function
         </p>
       ) : null}
 
-      {tip !== undefined ? (
-        <div className="text-xs leading-4 text-ink-400">{tip}</div>
-      ) : (
-        <p className="text-xs leading-4 text-ink-400">
-          支持 JPG/PNG/WebP，{maxSizeMB > 0 ? `单张不超过 ${maxSizeMB}MB，` : ''}最多 {maxCount}{' '}
-          张（已上传 {totalCount}/{maxCount}）
-        </p>
-      )}
     </div>
   );
 });

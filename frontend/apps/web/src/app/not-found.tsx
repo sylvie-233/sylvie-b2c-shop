@@ -22,9 +22,6 @@ export default function NotFound() {
       <h1 className="mt-6 text-2xl font-bold tracking-tight text-ink-900 sm:text-3xl">
         页面走丢了
       </h1>
-      <p className="mt-3 max-w-md text-sm leading-6 text-ink-500">
-        你访问的页面可能已下架、被移动，或从未存在。可以返回首页，或去搜索你想要的商品。
-      </p>
 
       <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
         <Link

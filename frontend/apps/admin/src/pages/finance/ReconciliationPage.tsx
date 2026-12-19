@@ -56,7 +56,7 @@ export default function ReconciliationPage() {
     <div className="space-y-5">
       <PageHeader
         title="对账管理"
-        description="导入渠道对账单、查看匹配结果并处理对账差异"
+
         actions={actions}
       />
 

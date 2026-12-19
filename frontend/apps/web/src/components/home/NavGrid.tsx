@@ -8,7 +8,6 @@ import type { NavItemDto } from '@/lib/api-types';
 export interface NavGridProps {
   items: NavItemDto[];
   title?: string;
-  subtitle?: string;
   className?: string;
 }
 
@@ -21,7 +20,7 @@ function isImageIcon(icon: string): boolean {
 /**
  * 首页金刚区：最多 10 个图标，H5 3 列 / 桌面 4 列，图标 + 文案 + 跳转。
  */
-export function NavGrid({ items, title, subtitle, className }: NavGridProps) {
+export function NavGrid({ items, title, className }: NavGridProps) {
   const visible = items.slice(0, MAX_ICONS);
   if (visible.length === 0) return null;
 
@@ -33,7 +32,7 @@ export function NavGrid({ items, title, subtitle, className }: NavGridProps) {
         className,
       )}
     >
-      {title ? <SectionTitle title={title} subtitle={subtitle} className="mb-5" /> : null}
+      {title ? <SectionTitle title={title} className="mb-5" /> : null}
 
       <ul className="flex flex-wrap justify-center gap-x-2 gap-y-5 sm:gap-x-4 sm:gap-y-6">
         {visible.map((item, index) => {

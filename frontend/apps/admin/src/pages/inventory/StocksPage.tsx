@@ -325,7 +325,7 @@ export default function StocksPage() {
     <div className="space-y-5">
       <PageHeader
         title="库存查询"
-        description="查看 SKU 实时库存、预占情况与低库存预警，并支持手工调整库存"
+
       />
 
       {/* 低库存预警摘要 */}
@@ -382,7 +382,7 @@ export default function StocksPage() {
                 ) : alertCount > 0 ? (
                   <>
                     <p className="mt-1 text-sm text-ink-600">
-                      以下 SKU 可用库存已不高于预警阈值，请及时补货或调整库存：
+                      低库存预警：
                     </p>
                     <div className="mt-2 flex flex-wrap gap-1.5">
                       {previewAlerts.map((item) => (
@@ -401,7 +401,7 @@ export default function StocksPage() {
                   </>
                 ) : (
                   <p className="mt-1 text-sm text-ink-600">
-                    当前所有 SKU 可用库存均高于预警阈值，暂无补货提醒。
+                    库存正常
                   </p>
                 )}
               </div>
@@ -557,7 +557,7 @@ export default function StocksPage() {
                 size="sm"
                 icon="boxes"
                 title="暂无库存数据"
-                description="没有符合条件的 SKU 库存，调整筛选条件后重试"
+
               />
             }
             pagination={

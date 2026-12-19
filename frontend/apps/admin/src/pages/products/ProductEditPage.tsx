@@ -93,7 +93,7 @@ export default function ProductEditPage() {
       <div className="space-y-5">
         <PageHeader
           title="编辑商品"
-          description="维护商品基础信息、规格 SKU、属性与图文详情"
+
           actions={backButton}
         />
         <Card className="p-8">
@@ -152,7 +152,7 @@ export default function ProductEditPage() {
       <div className="space-y-5">
         <PageHeader
           title={isEdit ? '编辑商品' : '新增商品'}
-          description="维护商品基础信息、规格 SKU、属性与图文详情"
+
           actions={backButton}
         />
         <QueryErrorCard
@@ -174,7 +174,7 @@ export default function ProductEditPage() {
       <div className="space-y-5">
         <PageHeader
           title="编辑商品"
-          description="维护商品基础信息、规格 SKU、属性与图文详情"
+
           actions={backButton}
         />
         <QueryErrorCard

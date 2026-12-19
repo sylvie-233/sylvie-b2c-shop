@@ -14,9 +14,6 @@ const TEMPLATE_PATH = '/api/admin/products/import-template';
 const TEMPLATE_FILE_NAME = '商品导入模板.csv';
 const MAX_FILE_MB = 5;
 
-const COLUMN_HINT =
-  '列顺序：商品标识, 商品名称, 副标题, 类目ID, 品牌ID, 主图, SKU编码, 规格值（格式 颜色:黑色|容量:256GB）, 售价, 划线价, 成本价, 重量(kg), 初始库存';
-
 function countDataRows(text: string): number {
   const rows = text
     .replace(/^\uFEFF/, '')
@@ -181,7 +178,7 @@ export function ProductImportModal({ onImported, onClose }: ProductImportModalPr
       open
       onClose={handleClose}
       title="批量导入商品"
-      description="支持下载模板填写后上传 CSV，或直接粘贴 CSV 文本；导入成功的商品默认为下架状态。"
+
       size="lg"
       closeOnOverlayClick={!importing}
       closeOnEscape={!importing}
@@ -226,11 +223,6 @@ export function ProductImportModal({ onImported, onClose }: ProductImportModalPr
               {fileName ? `已选择：${fileName}` : '支持 UTF-8 / GBK 编码 CSV'}
             </span>
           </div>
-          <p className="mt-2 text-xs leading-5 text-ink-500">{COLUMN_HINT}</p>
-          <p className="mt-1 text-xs leading-5 text-ink-500">
-            同一商品标识的多行将合并为同一商品下的多个 SKU；单次最多 {PRODUCT_IMPORT_MAX_ROWS} 行数据，文件不超过{' '}
-            {MAX_FILE_MB}MB。
-          </p>
         </div>
 
         {!result ? (
@@ -312,7 +304,7 @@ export function ProductImportModal({ onImported, onClose }: ProductImportModalPr
             {result.failRows === 0 ? (
               <div className="flex items-center gap-2 rounded-xl border border-success-200 bg-success-50 px-3.5 py-2.5 text-sm text-success-700">
                 <Icon name="check-circle" size={16} className="shrink-0" />
-                全部数据行导入成功，商品已创建为下架状态，可在列表中编辑并上架。
+                全部导入成功
               </div>
             ) : (
               <div>

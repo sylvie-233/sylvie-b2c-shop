@@ -2,22 +2,7 @@ import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router';
 import type { components } from '@sylvie/api-client';
-import {
-  Button,
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-  Empty,
-  Icon,
-  Skeleton,
-  StatusBadge,
-  Tag,
-  cn,
-  useToast,
-  type IconName,
-} from '@sylvie/ui';
+import { Button, Card, CardContent, CardHeader, CardTitle, Empty, Icon, Skeleton, StatusBadge, Tag, cn, useToast, type IconName } from '@sylvie/ui';
 import { ORDER_STATUS, formatDateTime, formatMoney, type OrderStatus } from '@sylvie/shared';
 import { adminClient, apiCall, getApiErrorCode, getErrorMessage } from '@/lib/api';
 import { downloadWithAuth } from '@/lib/download';
@@ -55,12 +40,6 @@ function formatPercent(raw: string | null | undefined): string {
   return value === null ? '—' : `${value.toFixed(2)}%`;
 }
 
-function formatRateDelta(raw: string | null | undefined): string {
-  const value = parseRate(raw);
-  if (value === null) return '—';
-  if (value === 0) return '持平';
-  return `${value > 0 ? '+' : ''}${value.toFixed(2)}%`;
-}
 
 function formatAxisMoney(value: string | number): string {
   const num = typeof value === 'number' ? value : Number(value);
@@ -106,7 +85,6 @@ interface KpiItem {
   value: string;
   icon: IconName;
   iconClass: string;
-  hint?: string;
   rate?: string;
   to?: string;
 }
@@ -126,7 +104,6 @@ function KpiCard({ item }: { item: KpiItem }) {
       <div className="mt-3 flex min-h-5 items-center justify-between gap-2 text-xs">
         <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
           {item.rate !== undefined ? <CompareBadge rate={item.rate} /> : null}
-          {item.hint ? <span className="text-ink-500">{item.hint}</span> : null}
         </div>
         {item.to ? (
           <Icon
@@ -165,7 +142,6 @@ interface StatusEntry {
 interface QuickEntry {
   key: string;
   title: string;
-  description: string;
   to: string;
   permission: string;
   icon: IconName;
@@ -315,7 +291,6 @@ export default function DashboardPage() {
         icon: 'wallet',
         iconClass: 'bg-brand-50 text-brand-600',
         rate: c.gmvRate,
-        hint: '已支付商品金额',
       },
       {
         key: 'netSales',
@@ -323,7 +298,6 @@ export default function DashboardPage() {
         value: formatMoney(m.netSales),
         icon: 'receipt',
         iconClass: 'bg-success-50 text-success-600',
-        hint: '已扣除退款金额',
       },
       {
         key: 'orders',
@@ -332,7 +306,6 @@ export default function DashboardPage() {
         icon: 'file-text',
         iconClass: 'bg-info-50 text-info-600',
         rate: c.orderCountRate,
-        hint: `支付订单 ${m.paidOrderCount} 单 · 环比 ${formatRateDelta(c.paidOrderCountRate)}`,
       },
       {
         key: 'avgOrderAmount',
@@ -341,7 +314,6 @@ export default function DashboardPage() {
         icon: 'calculator',
         iconClass: 'bg-warning-50 text-warning-600',
         rate: c.avgOrderAmountRate,
-        hint: '剔除全额退款订单',
       },
       {
         key: 'refundRate',
@@ -349,7 +321,6 @@ export default function DashboardPage() {
         value: formatPercent(m.refundRate),
         icon: 'rotate-ccw',
         iconClass: 'bg-danger-50 text-danger-600',
-        hint: '退款成功 ÷ 支付订单',
       },
       {
         key: 'payConversionRate',
@@ -357,7 +328,6 @@ export default function DashboardPage() {
         value: formatPercent(m.payConversionRate),
         icon: 'trending-up',
         iconClass: 'bg-brand-50 text-brand-600',
-        hint: `支付订单 ÷ 商品详情 UV（${m.productUv.toLocaleString('zh-CN')}）`,
       },
       {
         key: 'orderConversionRate',
@@ -365,7 +335,6 @@ export default function DashboardPage() {
         value: formatPercent(m.orderConversionRate),
         icon: 'bar-chart',
         iconClass: 'bg-info-50 text-info-600',
-        hint: '提交订单 ÷ 商品详情 UV',
       },
       {
         key: 'pendingDeliver',
@@ -373,7 +342,6 @@ export default function DashboardPage() {
         value: m.pendingDeliverCount.toLocaleString('zh-CN'),
         icon: 'truck',
         iconClass: 'bg-info-50 text-info-600',
-        hint: '等待仓库发货',
         to: canViewOrders ? '/orders/list?status=1' : undefined,
       },
       {
@@ -383,7 +351,6 @@ export default function DashboardPage() {
         icon: 'boxes',
         iconClass:
           m.lowStockCount > 0 ? 'bg-warning-50 text-warning-600' : 'bg-ink-100 text-ink-500',
-        hint: '低于库存预警值',
         to: canViewInventory ? '/inventory/stocks?lowStock=1' : undefined,
       },
       {
@@ -392,7 +359,6 @@ export default function DashboardPage() {
         value: m.pendingAfterSaleCount.toLocaleString('zh-CN'),
         icon: 'undo',
         iconClass: 'bg-warning-50 text-warning-600',
-        hint: '等待客服处理',
         to: canViewAfterSale ? '/after-sales/list' : undefined,
       },
     ];
@@ -622,7 +588,6 @@ export default function DashboardPage() {
       {
         key: 'deliver',
         title: '待发货订单',
-        description: `${m.pendingDeliverCount} 单等待仓库发货`,
         to: '/orders/list?status=1',
         permission: 'order:view',
         icon: 'truck',
@@ -631,7 +596,6 @@ export default function DashboardPage() {
       {
         key: 'lowStock',
         title: '低库存商品',
-        description: `${m.lowStockCount} 个 SKU 低于预警值`,
         to: '/inventory/stocks?lowStock=1',
         permission: 'inventory:view',
         icon: 'boxes',
@@ -641,7 +605,6 @@ export default function DashboardPage() {
       {
         key: 'afterSale',
         title: '处理中售后',
-        description: `${m.pendingAfterSaleCount} 单等待处理`,
         to: '/after-sales/list',
         permission: 'aftersale:view',
         icon: 'rotate-ccw',
@@ -650,7 +613,6 @@ export default function DashboardPage() {
       {
         key: 'productRank',
         title: '商品销售排行',
-        description: '查看热销商品与销售额',
         to: '/reports/products',
         permission: 'report:product',
         icon: 'bar-chart',
@@ -729,11 +691,7 @@ export default function DashboardPage() {
     <div className="space-y-5">
       <PageHeader
         title="数据看板"
-        description={
-          data
-            ? `统计区间 ${data.range.startDate} ~ ${data.range.endDate} · 实时经营概览`
-            : '查看商城核心经营指标、销售趋势与待办事项'
-        }
+
         actions={rangeActions}
       />
 
@@ -781,9 +739,7 @@ export default function DashboardPage() {
               <CardHeader>
                 <div>
                   <CardTitle>销售趋势</CardTitle>
-                  <CardDescription className="mt-1">
-                    GMV 与订单量按日走势，双轴对照
-                  </CardDescription>
+                  
                 </div>
                 <Tag tone="neutral" variant="soft" size="sm">
                   {data.range.days === 1 ? '今日' : `近 ${data.range.days} 天`}
@@ -799,7 +755,7 @@ export default function DashboardPage() {
                         size="sm"
                         icon="bar-chart"
                         title="暂无趋势数据"
-                        description="所选时间范围内暂无销售数据，换个时间范围试试"
+
                       />
                     </div>
                   )}
@@ -811,7 +767,7 @@ export default function DashboardPage() {
               <CardHeader>
                 <div>
                   <CardTitle>订单状态分布</CardTitle>
-                  <CardDescription className="mt-1">所选区间内各状态订单占比</CardDescription>
+                  
                 </div>
               </CardHeader>
               <CardContent>
@@ -824,7 +780,7 @@ export default function DashboardPage() {
                         size="sm"
                         icon="clipboard-check"
                         title="暂无订单状态数据"
-                        description="所选时间范围内还没有订单"
+
                       />
                     </div>
                   )}
@@ -839,7 +795,7 @@ export default function DashboardPage() {
               <CardHeader>
                 <div>
                   <CardTitle>热销商品</CardTitle>
-                  <CardDescription className="mt-1">按销售额排序 TOP 5</CardDescription>
+                  
                 </div>
                 {canViewProductRank ? (
                   <Link
@@ -857,7 +813,7 @@ export default function DashboardPage() {
                     size="sm"
                     icon="package"
                     title="暂无热销商品"
-                    description="所选时间范围内还没有已支付商品数据"
+
                   />
                 ) : (
                   <ul className="divide-y divide-ink-100">
@@ -925,7 +881,7 @@ export default function DashboardPage() {
               <CardHeader>
                 <div>
                   <CardTitle>最近订单</CardTitle>
-                  <CardDescription className="mt-1">最新创建的 5 笔订单</CardDescription>
+                  
                 </div>
                 {canViewOrders ? (
                   <Link
@@ -943,7 +899,7 @@ export default function DashboardPage() {
                     size="sm"
                     icon="file-text"
                     title="暂无最近订单"
-                    description="新订单产生后会显示在这里"
+
                   />
                 ) : (
                   <div className="-mx-1 overflow-x-auto px-1">
@@ -1005,7 +961,7 @@ export default function DashboardPage() {
                 <CardHeader>
                   <div>
                     <CardTitle>快捷入口</CardTitle>
-                    <CardDescription className="mt-1">待办事项与常用报表直达</CardDescription>
+                    
                   </div>
                 </CardHeader>
                 <CardContent className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
@@ -1023,10 +979,9 @@ export default function DashboardPage() {
                       >
                         <Icon name={entry.icon} size={19} />
                       </span>
-                      <div className="min-w-0 flex-1">
-                        <p className="truncate text-sm font-medium text-ink-900">{entry.title}</p>
-                        <p className="mt-0.5 truncate text-xs text-ink-500">{entry.description}</p>
-                      </div>
+                      <p className="min-w-0 flex-1 truncate text-sm font-medium text-ink-900">
+                        {entry.title}
+                      </p>
                       <Icon
                         name="arrow-right"
                         size={15}

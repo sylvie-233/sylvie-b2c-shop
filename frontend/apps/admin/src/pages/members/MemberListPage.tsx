@@ -372,7 +372,7 @@ export default function MemberListPage() {
     <div className="space-y-5">
       <PageHeader
         title="会员管理"
-        description="查询会员资料与来源，管理会员状态并手动调整积分"
+
         actions={
           <Button
             variant="outline"
@@ -480,7 +480,7 @@ export default function MemberListPage() {
                 size="sm"
                 icon="users"
                 title="暂无会员"
-                description="未找到符合条件的会员，请调整筛选条件后重试"
+
               />
             }
             pagination={{

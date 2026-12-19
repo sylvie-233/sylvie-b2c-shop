@@ -25,12 +25,9 @@ export function ProductRecommendations({ productId }: { productId: number }) {
 
   return (
     <section className="mt-6" aria-labelledby="product-recommend-title">
-      <div className="mb-3 flex items-center justify-between">
-        <h2 id="product-recommend-title" className="text-lg font-bold tracking-tight text-ink-900">
-          猜你喜欢
-        </h2>
-        <span className="text-xs text-ink-400">根据热销商品为你推荐</span>
-      </div>
+      <h2 id="product-recommend-title" className="mb-3 text-lg font-bold tracking-tight text-ink-900">
+        猜你喜欢
+      </h2>
       {query.isLoading ? (
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
           {Array.from({ length: 4 }).map((_, index) => (

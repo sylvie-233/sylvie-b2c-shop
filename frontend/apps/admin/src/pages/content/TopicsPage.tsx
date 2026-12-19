@@ -285,7 +285,7 @@ export default function TopicsPage() {
     <div className="space-y-5">
       <PageHeader
         title="专题页"
-        description="创建营销专题页并配置楼层 JSON，支持发布、复制与前台预览（/topics/{code}）"
+
         actions={
           <>
             <Button
@@ -372,13 +372,7 @@ export default function TopicsPage() {
                 <Empty
                   icon="sparkles"
                   title={hasActiveFilter ? '没有符合条件的专题' : '还没有专题'}
-                  description={
-                    hasActiveFilter
-                      ? '试试调整关键词或状态筛选，或重置查询条件'
-                      : canManage
-                        ? '创建专题页并配置楼层 JSON，发布后可在前台 /topics/{code} 访问'
-                        : '暂无专题数据，请稍后再试'
-                  }
+
                   action={
                     canManage && !hasActiveFilter ? (
                       <Button
@@ -411,11 +405,7 @@ export default function TopicsPage() {
           setDeleteError(null);
         }}
         title="确认删除专题？"
-        description={
-          deleteTarget
-            ? `删除专题「${deleteTarget.title}」后，前台 /topics/${deleteTarget.code} 将无法访问，且不可恢复。`
-            : undefined
-        }
+
         tone="danger"
         confirmText="确认删除"
         onConfirm={handleDeleteConfirm}

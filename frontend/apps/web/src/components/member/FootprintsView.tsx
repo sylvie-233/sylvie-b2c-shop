@@ -194,7 +194,7 @@ export function FootprintsView() {
   if (footprintsQuery.isError && !footprintsQuery.data) {
     return (
       <div className="space-y-5">
-        <MemberPageHeader title="我的足迹" description="按日期回看最近浏览过的商品" />
+        <MemberPageHeader title="我的足迹" />
         <MemberQueryError
           title="浏览足迹加载失败"
           message={getErrorMessage(footprintsQuery.error)}
@@ -214,7 +214,7 @@ export function FootprintsView() {
     <div className="space-y-5">
       <MemberPageHeader
         title="我的足迹"
-        description="按日期归档最近浏览过的商品，方便快速找回心仪好物"
+
         action={
           total > 0 ? (
             <button
@@ -242,7 +242,7 @@ export function FootprintsView() {
           <EmptyBlock
             icon="history"
             title="还没有浏览足迹"
-            description="浏览过的商品会自动记录在这里，下次可以直接从这里找回。"
+
             actionLabel="去逛逛"
             actionHref="/search"
           />
@@ -373,10 +373,9 @@ export function FootprintsView() {
             </div>
           ) : null}
 
-          <p className="text-center text-[11px] text-ink-400">
-            想发现更多好物？
-            <Link href="/search" className="ml-1 font-medium text-brand-600 hover:text-brand-700">
-              去逛逛全部商品
+          <p className="text-center text-xs">
+            <Link href="/search" className="font-medium text-brand-600 hover:text-brand-700">
+              查看全部商品
             </Link>
           </p>
         </>
@@ -387,15 +386,11 @@ export function FootprintsView() {
         onClose={() => setClearConfirmOpen(false)}
         onConfirm={handleClearAll}
         title="确认清空全部浏览足迹？"
-        description="清空后将删除所有浏览记录且不可恢复，但不会影响您的收藏与订单。"
+
         confirmText="确认清空"
         tone="danger"
         loading={clearing}
       >
-        <div className="rounded-xl bg-ink-50 px-3.5 py-3 text-xs leading-5 text-ink-600">
-          当前共有 <strong className="font-semibold text-ink-900">{total}</strong> 条浏览记录，清空后
-          将无法找回。
-        </div>
       </ConfirmDialog>
     </div>
   );

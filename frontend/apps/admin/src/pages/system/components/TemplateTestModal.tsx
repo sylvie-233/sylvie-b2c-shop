@@ -10,7 +10,7 @@ import {
   useToast,
 } from '@sylvie/ui';
 import { adminClient, apiCall, getErrorMessage } from '@/lib/api';
-import { FormErrorBanner, FormHint } from './Feedback';
+import { FormErrorBanner } from './Feedback';
 import { MOBILE_PATTERN, MESSAGE_CHANNEL_MAP, textOrDash } from './systemMeta';
 
 type MessageTemplateDto = components['schemas']['MessageTemplateDto'];
@@ -101,11 +101,7 @@ export function TemplateTestModal({ open, template, onClose }: TemplateTestModal
       open={open}
       onClose={close}
       title="测试发送消息模板"
-      description={
-        template
-          ? `模板「${template.name}」（${template.code}）`
-          : '验证模板内容与消息渠道是否可用'
-      }
+
       size="md"
       closeOnOverlayClick={!submitting}
       closeOnEscape={!submitting}
@@ -155,7 +151,7 @@ export function TemplateTestModal({ open, template, onClose }: TemplateTestModal
             htmlFor="template-test-mobile"
             required
             error={mobileError}
-            hint="短信渠道必填，测试短信将发送到该手机号"
+
           >
             <Input
               id="template-test-mobile"
@@ -173,11 +169,7 @@ export function TemplateTestModal({ open, template, onClose }: TemplateTestModal
               invalid={Boolean(mobileError)}
             />
           </FormField>
-        ) : (
-          <FormHint>
-            当前模板为非短信渠道（站内信 / 订阅消息），无需填写手机号；测试发送会记录日志并返回结果。
-          </FormHint>
-        )}
+        ) : null}
 
         {requestError ? (
           <FormErrorBanner message={`测试发送请求失败：${requestError}`} />

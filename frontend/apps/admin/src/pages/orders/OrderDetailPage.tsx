@@ -2,21 +2,7 @@ import { useCallback, useMemo, useState, type ReactNode } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate, useParams } from 'react-router';
 import type { components } from '@sylvie/api-client';
-import {
-  Button,
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-  Empty,
-  Icon,
-  Skeleton,
-  StatusBadge,
-  Tag,
-  cn,
-  useToast,
-} from '@sylvie/ui';
+import { Button, Card, CardContent, CardHeader, CardTitle, Empty, Icon, Skeleton, StatusBadge, Tag, cn, useToast } from '@sylvie/ui';
 import {
   DELIVERY_STATUS,
   ORDER_STATUS,
@@ -261,7 +247,7 @@ export default function OrderDetailPage() {
   if (!no) {
     return (
       <div className="space-y-5">
-        <PageHeader title="订单详情" description="查看订单商品、支付、履约与操作记录" />
+        <PageHeader title="订单详情" />
         <OrderDetailError message="缺少订单号，无法加载订单详情" onBack={goBack} />
       </div>
     );
@@ -272,7 +258,7 @@ export default function OrderDetailPage() {
       <div className="space-y-5">
         <PageHeader
           title="订单详情"
-          description={`订单号 ${no}`}
+
           actions={
             <Button
               variant="outline"
@@ -294,7 +280,7 @@ export default function OrderDetailPage() {
       <div className="space-y-5">
         <PageHeader
           title="订单详情"
-          description={`订单号 ${no}`}
+
           actions={
             <Button
               variant="outline"
@@ -399,8 +385,14 @@ export default function OrderDetailPage() {
   return (
     <div className="space-y-5">
       <PageHeader
-        title="订单详情"
-        description={`订单号 ${order.orderNo}`}
+        title={
+          <span className="flex min-w-0 items-baseline gap-2">
+            <span className="shrink-0">订单详情</span>
+            <span className="truncate font-mono text-sm font-normal text-ink-500">
+              {order.orderNo}
+            </span>
+          </span>
+        }
         actions={headerActions}
       />
 
@@ -454,9 +446,7 @@ export default function OrderDetailPage() {
               className="flex items-start gap-2 rounded-xl border border-danger-200 bg-danger-50 px-3.5 py-3 text-xs leading-5 text-danger-700"
             >
               <Icon name="alert-circle" size={15} className="mt-0.5 shrink-0" />
-              <span className="min-w-0">
-                该订单的支付状态与订单状态不一致（已支付但仍为待付款，或已取消/关闭但已支付未退款）。请核对支付回调记录与退款进度，必要时在「关联售后」中处理。
-              </span>
+              <span className="min-w-0">支付状态与订单状态不一致</span>
             </div>
           ) : null}
 
@@ -487,9 +477,7 @@ export default function OrderDetailPage() {
               className="flex items-start gap-2 rounded-xl border border-warning-200 bg-warning-50 px-3.5 py-3 text-xs leading-5 text-warning-700"
             >
               <Icon name="info" size={15} className="mt-0.5 shrink-0" />
-              <span className="min-w-0">
-                订单正处于售后处理中，退款、换货等进度请在下方「关联售后」中查看与跟进。
-              </span>
+              <span className="min-w-0">售后处理中</span>
             </div>
           ) : null}
         </CardContent>
@@ -503,9 +491,7 @@ export default function OrderDetailPage() {
             <CardHeader>
               <div>
                 <CardTitle>商品明细</CardTitle>
-                <CardDescription className="mt-1">
-                  共 {order.items.length} 种商品、{totalQuantity} 件
-                </CardDescription>
+                
               </div>
               <Tag tone="neutral" variant="soft" size="sm">
                 共 {totalQuantity} 件
@@ -517,7 +503,7 @@ export default function OrderDetailPage() {
                   size="sm"
                   icon="package"
                   title="暂无商品明细"
-                  description="该订单没有商品记录"
+
                 />
               ) : (
                 <ul className="divide-y divide-ink-100">
@@ -643,7 +629,7 @@ export default function OrderDetailPage() {
             <CardHeader>
               <div>
                 <CardTitle>物流信息</CardTitle>
-                <CardDescription className="mt-1">发货记录与物流单号</CardDescription>
+                
               </div>
               <Tag tone="neutral" variant="soft" size="sm">
                 共 {order.deliveries.length} 条记录
@@ -655,7 +641,7 @@ export default function OrderDetailPage() {
                   size="sm"
                   icon="truck"
                   title="暂未发货"
-                  description="订单发货后将在此展示快递公司与物流单号"
+
                 />
               ) : (
                 <>
@@ -700,11 +686,6 @@ export default function OrderDetailPage() {
                       </li>
                     ))}
                   </ul>
-                  {hasPerm('order:deliver') && !withinTrackingWindow ? (
-                    <p className="mt-3 text-xs leading-5 text-ink-400">
-                      发货已超过 24 小时，物流单号不可再修改。
-                    </p>
-                  ) : null}
                 </>
               )}
             </CardContent>
@@ -716,7 +697,7 @@ export default function OrderDetailPage() {
               <CardHeader>
                 <div>
                   <CardTitle>关联售后</CardTitle>
-                  <CardDescription className="mt-1">该订单下的售后申请与处理进度</CardDescription>
+                  
                 </div>
                 <Link
                   to={`/after-sales/list?orderNo=${encodeURIComponent(order.orderNo)}`}
@@ -763,7 +744,7 @@ export default function OrderDetailPage() {
                     size="sm"
                     icon="rotate-ccw"
                     title="暂无售后记录"
-                    description="该订单暂未发起售后申请"
+
                   />
                 ) : (
                   <ul className="divide-y divide-ink-100">
@@ -802,11 +783,6 @@ export default function OrderDetailPage() {
                     })}
                   </ul>
                 )}
-                {aftersalesQuery.data && aftersalesQuery.data.total > afterSales.length ? (
-                  <p className="mt-3 text-center text-xs text-ink-400">
-                    仅展示最近 {afterSales.length} 条，共 {aftersalesQuery.data.total} 条售后记录
-                  </p>
-                ) : null}
               </CardContent>
             </Card>
           ) : null}
@@ -816,7 +792,7 @@ export default function OrderDetailPage() {
             <CardHeader>
               <div>
                 <CardTitle>状态流水</CardTitle>
-                <CardDescription className="mt-1">订单状态变更与操作记录</CardDescription>
+                
               </div>
               <Tag tone="neutral" variant="soft" size="sm">
                 共 {order.statusLogs.length} 条
@@ -828,7 +804,7 @@ export default function OrderDetailPage() {
                   size="sm"
                   icon="history"
                   title="暂无状态流水"
-                  description="订单尚未产生状态变更记录"
+
                 />
               ) : (
                 <ol className="relative">
@@ -897,7 +873,7 @@ export default function OrderDetailPage() {
             <CardHeader>
               <div>
                 <CardTitle>订单信息</CardTitle>
-                <CardDescription className="mt-1">订单基础属性与关键时间</CardDescription>
+                
               </div>
             </CardHeader>
             <CardContent>
@@ -958,7 +934,7 @@ export default function OrderDetailPage() {
             <CardHeader>
               <div>
                 <CardTitle>金额明细</CardTitle>
-                <CardDescription className="mt-1">含优惠、退款与成本信息</CardDescription>
+                
               </div>
             </CardHeader>
             <CardContent>
@@ -1022,9 +998,6 @@ export default function OrderDetailPage() {
                   </span>
                 </div>
               </div>
-              <p className="mt-3 text-[11px] leading-4 text-ink-400">
-                优惠总额含活动/会员价优惠、优惠券与积分抵扣；成本金额仅后台可见。
-              </p>
             </CardContent>
           </Card>
 
@@ -1033,7 +1006,7 @@ export default function OrderDetailPage() {
             <CardHeader>
               <div>
                 <CardTitle>收货信息</CardTitle>
-                <CardDescription className="mt-1">收货快照、买家与商家备注</CardDescription>
+                
               </div>
             </CardHeader>
             <CardContent className="space-y-4">
@@ -1094,7 +1067,7 @@ export default function OrderDetailPage() {
             <CardHeader>
               <div>
                 <CardTitle>支付信息</CardTitle>
-                <CardDescription className="mt-1">关联支付单快照</CardDescription>
+                
               </div>
             </CardHeader>
             <CardContent>
@@ -1167,7 +1140,7 @@ export default function OrderDetailPage() {
                   size="sm"
                   icon="credit-card"
                   title="暂无支付单"
-                  description="买家发起支付后将生成支付单记录"
+
                 />
               )}
             </CardContent>
@@ -1178,7 +1151,7 @@ export default function OrderDetailPage() {
             <CardHeader>
               <div>
                 <CardTitle>发票信息</CardTitle>
-                <CardDescription className="mt-1">买家发票申请与开票进度</CardDescription>
+                
               </div>
             </CardHeader>
             <CardContent>
@@ -1232,14 +1205,14 @@ export default function OrderDetailPage() {
                   <span className="font-medium text-ink-800">
                     {getInvoiceTypeLabel(order.invoiceType)}
                   </span>{' '}
-                  发票，但暂未生成发票记录（可能尚未开具或已红冲）。
+                  发票，尚未生成发票记录。
                 </div>
               ) : (
                 <Empty
                   size="sm"
                   icon="file-text"
                   title="未申请发票"
-                  description="买家下单或订单完成后可申请开具发票"
+
                 />
               )}
             </CardContent>

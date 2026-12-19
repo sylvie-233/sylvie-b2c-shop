@@ -116,7 +116,6 @@ export interface AddressFormModalProps {
   /** 传入地址为编辑模式，否则为新增 */
   address: AddressDto | null;
   /** 是否为首条地址（新增时提示自动默认） */
-  isFirstAddress?: boolean;
   onClose: () => void;
   onSubmit: (payload: AddressSaveRequest) => Promise<void>;
 }
@@ -124,7 +123,6 @@ export interface AddressFormModalProps {
 export function AddressFormModal({
   open,
   address,
-  isFirstAddress = false,
   onClose,
   onSubmit,
 }: AddressFormModalProps) {
@@ -177,7 +175,7 @@ export function AddressFormModal({
       open={open}
       onClose={handleClose}
       title={title}
-      description="请填写真实有效的收货信息，以便快递准确送达"
+
       size="lg"
       closeOnOverlayClick={!submitting}
       closeOnEscape={!submitting}
@@ -285,7 +283,7 @@ export function AddressFormModal({
           label="详细地址"
           required
           error={errors.detailAddress}
-          hint="街道、门牌号、小区楼栋等，5-100 个字符"
+
           htmlFor="address-detail"
         >
           <Input
@@ -305,7 +303,7 @@ export function AddressFormModal({
           <FormField
             label="邮政编码"
             error={errors.postalCode}
-            hint="选填，最多 10 个字符"
+
             htmlFor="address-postal"
           >
             <Input
@@ -327,7 +325,7 @@ export function AddressFormModal({
           <FormField
             label="地址标签"
             error={errors.tag}
-            hint="选填，如：家 / 公司 / 学校"
+
             htmlFor="address-tag"
           >
             <div className="space-y-2">
@@ -373,11 +371,7 @@ export function AddressFormModal({
             disabled={submitting}
             onChange={(event) => updateField('isDefault', event.target.checked)}
             label="设为默认地址"
-            description={
-              isFirstAddress && !isEdit
-                ? '首条收货地址将自动设为默认地址'
-                : '下单时将优先使用该地址'
-            }
+
           />
         </div>
       </form>

@@ -496,7 +496,7 @@ export function CategoryBrowser({ categoryId }: CategoryBrowserProps) {
           <Empty
             icon="grid"
             title="类目不存在或已下架"
-            description="该分类可能已调整，去看看其他分类或浏览全部商品吧"
+
             action={
               <div className="flex flex-wrap items-center justify-center gap-2">
                 <Link
@@ -786,11 +786,7 @@ export function CategoryBrowser({ categoryId }: CategoryBrowserProps) {
                 <Empty
                   icon="search"
                   title="没有找到符合条件的商品"
-                  description={
-                    activeFilterCount > 0
-                      ? '试试调整或清除筛选条件，看看更多商品'
-                      : '该分类下暂时还没有商品，去其他分类逛逛吧'
-                  }
+
                   action={
                     <div className="flex flex-wrap items-center justify-center gap-2">
                       {activeFilterCount > 0 ? (

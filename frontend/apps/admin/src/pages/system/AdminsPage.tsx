@@ -287,7 +287,7 @@ export default function AdminsPage() {
     <div className="space-y-5">
       <PageHeader
         title="管理员"
-        description="管理后台账号、角色分配、启停状态与密码重置；当前登录账号与超级管理员受系统保护。"
+
         actions={
           <>
             <Button
@@ -433,20 +433,10 @@ export default function AdminsPage() {
         onClose={() => setDeleteTarget(null)}
         tone="danger"
         title="确认删除管理员？"
-        description={
-          deleteTarget
-            ? `将删除管理员 ${deleteTarget.nickname}（@${deleteTarget.username}）。`
-            : undefined
-        }
+
         confirmText="确认删除"
         onConfirm={handleDelete}
       >
-        <div className="space-y-2">
-          <p>删除后该账号将被软删除，全部登录令牌立即吊销且无法恢复。</p>
-          <p className="rounded-lg bg-warning-50 px-3 py-2 text-xs text-warning-700">
-            系统限制：不能删除当前登录的自己，也不能删除超级管理员；若触发限制，后端会返回原因。
-          </p>
-        </div>
       </ConfirmDialog>
     </div>
   );

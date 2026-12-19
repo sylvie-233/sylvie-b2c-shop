@@ -55,7 +55,7 @@ export function ImagePreviewModal({
       open={open}
       onClose={onClose}
       title="图片预览"
-      description={hasMultiple ? `第 ${safeIndex + 1} / ${images.length} 张` : undefined}
+
       size="xl"
       bodyClassName="bg-ink-50"
       footer={

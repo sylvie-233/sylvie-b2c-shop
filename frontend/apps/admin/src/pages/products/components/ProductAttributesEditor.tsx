@@ -70,7 +70,7 @@ export function ProductAttributesEditor({
         size="sm"
         icon="sliders"
         title="请先选择商品类目"
-        description="选择三级类目后将自动加载该类目的属性定义，用于参数展示与前台筛选"
+
       />
     );
   }
@@ -102,7 +102,7 @@ export function ProductAttributesEditor({
         size="sm"
         icon="sliders"
         title="该类目暂未配置属性"
-        description="可在属性管理中为该类目添加属性，编辑商品时即可填写参数值"
+
         action={
           hasPerm('attribute:view') ? (
             <Button
@@ -245,7 +245,7 @@ export function ProductAttributesEditor({
 
               {attr.inputType !== 2 && allOptions.length === 0 ? (
                 <p className="mt-1.5 text-xs text-ink-400">
-                  该属性未配置可选值，请先在属性管理中补充可选值
+                  未配置可选值
                 </p>
               ) : null}
             </div>

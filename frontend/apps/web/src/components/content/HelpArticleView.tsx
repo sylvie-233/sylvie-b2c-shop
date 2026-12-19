@@ -65,7 +65,7 @@ export function HelpArticleView({ id }: HelpArticleViewProps) {
         <ContentMissing
           icon="book-open"
           title="文章不存在或已下线"
-          description="该帮助文章可能已下线或链接有误，返回帮助中心查看其他常见问题吧。"
+
           primaryHref="/help"
           primaryLabel="返回帮助中心"
           secondaryHref="/"
@@ -95,7 +95,7 @@ export function HelpArticleView({ id }: HelpArticleViewProps) {
             <ContentMissing
               icon="book-open"
               title="文章不存在或已下线"
-              description="该帮助文章可能已下线或链接有误，返回帮助中心查看其他常见问题吧。"
+
               primaryHref="/help"
               primaryLabel="返回帮助中心"
               secondaryHref="/"
@@ -131,7 +131,7 @@ export function HelpArticleView({ id }: HelpArticleViewProps) {
         <ContentMissing
           icon="book-open"
           title="文章不存在或已下线"
-          description="该帮助文章可能已下线或链接有误，返回帮助中心查看其他常见问题吧。"
+
           primaryHref="/help"
           primaryLabel="返回帮助中心"
           secondaryHref="/"
@@ -231,9 +231,6 @@ export function HelpArticleView({ id }: HelpArticleViewProps) {
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-3 border-t border-ink-100 bg-ink-50/50 px-5 py-4 sm:px-8 md:px-10">
-            <p className="text-[11px] leading-5 text-ink-400">
-              以上内容未能解决您的问题？可查看更多帮助文章或前往商城公告了解最新安排。
-            </p>
             <div className="flex flex-wrap items-center gap-2">
               <Link
                 href={categoryHref}

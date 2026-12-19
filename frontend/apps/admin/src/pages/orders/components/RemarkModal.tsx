@@ -54,7 +54,7 @@ export function RemarkModal({ order, onClose, onUpdated }: RemarkModalProps) {
         if (!submitting) onClose();
       }}
       title="商家备注"
-      description={`订单号 ${order.orderNo} · 备注仅后台内部可见`}
+
       closeOnOverlayClick={!submitting}
       footer={
         <>
@@ -79,7 +79,7 @@ export function RemarkModal({ order, onClose, onUpdated }: RemarkModalProps) {
         <FormField
           label="备注内容"
           htmlFor="order-admin-remark"
-          hint="最多 300 字；留空并保存可清空备注"
+
         >
           <Textarea
             id="order-admin-remark"
@@ -97,7 +97,7 @@ export function RemarkModal({ order, onClose, onUpdated }: RemarkModalProps) {
           />
         </FormField>
         <div className="flex items-center justify-between text-xs text-ink-400">
-          <span>买家不可见，仅用于内部跟进与客服协同</span>
+          <span>仅内部可见</span>
           <span className="tabular-nums">
             {remark.length}/{MAX_REMARK_LENGTH}
           </span>

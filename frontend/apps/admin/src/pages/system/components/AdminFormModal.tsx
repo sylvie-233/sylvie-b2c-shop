@@ -13,7 +13,7 @@ import {
   useToast,
 } from '@sylvie/ui';
 import { adminClient, apiCall, getErrorMessage } from '@/lib/api';
-import { FormErrorBanner, FormHint } from './Feedback';
+import { FormErrorBanner } from './Feedback';
 import { ACCOUNT_PATTERN, EMAIL_PATTERN, MOBILE_PATTERN } from './systemMeta';
 
 type AdminItemDto = components['schemas']['AdminItemDto'];
@@ -95,12 +95,6 @@ export function AdminFormModal({
   }, [open, mode, admin]);
 
   const rolesUnavailable = rolesLoading || Boolean(rolesError);
-  const hasSuperRole = selectedRoleIds.some(
-    (id) => roles.find((role) => role.id === id)?.code === 'super_admin',
-  );
-  const missingSuperRole =
-    mode === 'edit' && Boolean(admin?.isSuper) && !rolesUnavailable && !hasSuperRole;
-
   const toggleRole = (roleId: number) => {
     setSelectedRoleIds((prev) =>
       prev.includes(roleId) ? prev.filter((id) => id !== roleId) : [...prev, roleId],
@@ -205,11 +199,7 @@ export function AdminFormModal({
       open={open}
       onClose={close}
       title={mode === 'create' ? '新增管理员' : '编辑管理员'}
-      description={
-        mode === 'create'
-          ? '创建后台账号并分配角色；用户名创建后不可修改。'
-          : `修改 ${admin?.username ?? ''} 的昵称、联系方式、角色与备注。`
-      }
+
       size="lg"
       closeOnOverlayClick={!submitting}
       closeOnEscape={!submitting}
@@ -239,7 +229,7 @@ export function AdminFormModal({
             htmlFor="admin-form-username"
             required={mode === 'create'}
             error={errors.username}
-            hint={mode === 'create' ? '3–32 位字母、数字或下划线' : undefined}
+
           >
             <Input
               id="admin-form-username"
@@ -262,7 +252,7 @@ export function AdminFormModal({
               htmlFor="admin-form-password"
               required
               error={errors.password}
-              hint="6–32 位，建议包含字母、数字与符号"
+
             >
               <Input
                 id="admin-form-password"
@@ -370,7 +360,7 @@ export function AdminFormModal({
 
         <FormField
           label="分配角色"
-          hint="可多选；勾选 super_admin 角色会使该账号成为超级管理员。"
+
         >
           {rolesLoading ? (
             <div className="space-y-2 rounded-xl border border-ink-200 bg-ink-50/60 p-3">
@@ -399,7 +389,7 @@ export function AdminFormModal({
             </div>
           ) : roles.length === 0 ? (
             <div className="rounded-xl border border-ink-200 bg-ink-50/60 px-3 py-3 text-xs text-ink-500">
-              暂无可用角色，可先到「角色权限」创建角色后再分配。
+              暂无可用角色
             </div>
           ) : (
             <div className="max-h-56 space-y-0.5 overflow-y-auto rounded-xl border border-ink-200 bg-ink-50/40 p-2">
@@ -439,12 +429,6 @@ export function AdminFormModal({
             </div>
           )}
         </FormField>
-
-        {missingSuperRole ? (
-          <FormHint tone="warning">
-            该账号为超级管理员，必须保留 super_admin 角色，否则保存会被后端拒绝。
-          </FormHint>
-        ) : null}
 
         <FormField label="备注" htmlFor="admin-form-remark" error={errors.remark}>
           <Textarea

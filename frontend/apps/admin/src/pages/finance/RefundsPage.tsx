@@ -250,7 +250,7 @@ export default function RefundsPage() {
 
   return (
     <div className="space-y-5">
-      <PageHeader title="退款流水" description="查询退款渠道流水与退款单处理状态" />
+      <PageHeader title="退款流水" />
 
       <FilterBar onSearch={handleSearch} onReset={handleReset} loading={query.isFetching}>
         <FormField label="渠道" htmlFor="refunds-channel">
@@ -342,7 +342,7 @@ export default function RefundsPage() {
               size="sm"
               icon="undo"
               title="暂无退款流水"
-              description="所选条件下没有退款记录，可调整渠道、状态或日期后重试"
+
             />
           }
           pagination={{

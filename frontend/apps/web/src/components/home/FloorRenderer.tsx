@@ -33,7 +33,7 @@ export function FloorRenderer({ floor, className }: FloorRendererProps) {
         <NavGrid
           items={floor.navItems}
           title={floor.title || undefined}
-          subtitle={floor.subtitle || undefined}
+
           className={className}
         />
       ) : null;
@@ -45,7 +45,7 @@ export function FloorRenderer({ floor, className }: FloorRendererProps) {
       return floor.products.length > 0 ? (
         <ProductWaterfall
           title={floor.title || floor.name || '精选好物'}
-          subtitle={floor.subtitle || undefined}
+
           products={floor.products}
           moreHref={resolveMoreHref(floor)}
           className={className}

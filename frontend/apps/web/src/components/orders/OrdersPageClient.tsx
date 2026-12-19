@@ -216,20 +216,6 @@ export function OrdersPageClient() {
   const statusLabel = status === undefined ? '' : ORDER_STATUS[status].label;
 
   const emptyTitle = status === undefined ? '还没有订单' : `暂无${statusLabel}订单`;
-  const emptyDescription =
-    status === undefined
-      ? '去挑选心仪的好物，下单后可在这里查看订单进度与物流信息。'
-      : status === 0
-        ? '当前没有待付款的订单，快去挑选好物吧。'
-        : status === 1
-          ? '当前没有待发货的订单，支付成功的订单会显示在这里。'
-          : status === 2
-            ? '当前没有待收货的订单，商家发货后可在这里查看物流。'
-            : status === 3
-              ? '当前没有已完成的订单，确认收货后可在这里评价晒单。'
-              : status === 4
-                ? '当前没有已取消的订单。'
-                : '当前没有售后中的订单，如有售后可在订单详情中申请。';
 
   return (
     <div className="shop-container py-5 pb-28 md:py-8 md:pb-12">
@@ -243,9 +229,6 @@ export function OrdersPageClient() {
             <span className="text-ink-600">我的订单</span>
           </nav>
           <h1 className="text-2xl font-bold tracking-tight text-ink-900 sm:text-[28px]">我的订单</h1>
-          <p className="mt-1 text-sm text-ink-500">
-            查看订单状态、物流进度，进行支付、取消、确认收货与再次购买。
-          </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <Link
@@ -306,7 +289,7 @@ export function OrdersPageClient() {
           <EmptyBlock
             icon="receipt"
             title={emptyTitle}
-            description={emptyDescription}
+
             action={
               <div className="flex flex-wrap items-center justify-center gap-3">
                 <Link
@@ -385,11 +368,7 @@ export function OrdersPageClient() {
         open={confirmState !== null}
         onClose={() => setConfirmState(null)}
         title={confirmState?.type === 'cancel' ? '确认取消订单？' : '确认已收到商品？'}
-        description={
-          confirmState?.type === 'cancel'
-            ? '取消后订单将关闭，占用的库存、优惠券与积分会原路释放，且不可恢复。'
-            : '确认收货后订单将完成，积分将随后发放；请确保已收到并检查商品。'
-        }
+
         confirmText={confirmState?.type === 'cancel' ? '取消订单' : '确认收货'}
         cancelText={confirmState?.type === 'cancel' ? '再想想' : '取消'}
         tone={confirmState?.type === 'cancel' ? 'danger' : 'default'}

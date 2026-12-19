@@ -79,28 +79,3 @@ export function FormErrorBanner({ message }: { message: ReactNode }) {
     </div>
   );
 }
-
-/** 表单内提示条（信息/警告）。 */
-export function FormHint({
-  tone = 'info',
-  children,
-}: {
-  tone?: 'info' | 'warning';
-  children: ReactNode;
-}) {
-  const toneClass =
-    tone === 'warning'
-      ? 'border-warning-200 bg-warning-50 text-warning-700'
-      : 'bg-ink-50 text-ink-500';
-  const iconClass = tone === 'warning' ? 'text-warning-500' : 'text-ink-400';
-  return (
-    <p
-      className={`flex items-start gap-2 rounded-xl border px-3 py-2.5 text-xs leading-5 ${toneClass} ${
-        tone === 'info' ? 'border-transparent' : ''
-      }`}
-    >
-      <Icon name="info" size={14} className={`mt-0.5 shrink-0 ${iconClass}`} />
-      <span className="min-w-0">{children}</span>
-    </p>
-  );
-}

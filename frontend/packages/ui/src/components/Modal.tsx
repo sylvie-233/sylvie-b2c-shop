@@ -27,7 +27,6 @@ export interface ModalProps {
   open: boolean;
   onClose: () => void;
   title?: ReactNode;
-  description?: ReactNode;
   children?: ReactNode;
   footer?: ReactNode;
   size?: ModalSize;
@@ -50,7 +49,6 @@ export const Modal = forwardRef<HTMLDivElement, ModalProps>(function Modal(
     open,
     onClose,
     title,
-    description,
     children,
     footer,
     size = 'md',
@@ -68,7 +66,6 @@ export const Modal = forwardRef<HTMLDivElement, ModalProps>(function Modal(
   const [mounted, setMounted] = useState(false);
   const dialogRef = useRef<HTMLDivElement>(null);
   const titleId = useId();
-  const descriptionId = useId();
 
   useEffect(() => {
     setMounted(true);
@@ -86,7 +83,7 @@ export const Modal = forwardRef<HTMLDivElement, ModalProps>(function Modal(
 
   if (!open || !mounted) return null;
 
-  const hasHeader = Boolean(title || description || showCloseButton);
+  const hasHeader = Boolean(title || showCloseButton);
 
   const content = (
     <div
@@ -109,7 +106,6 @@ export const Modal = forwardRef<HTMLDivElement, ModalProps>(function Modal(
         role="dialog"
         aria-modal="true"
         aria-labelledby={title ? titleId : undefined}
-        aria-describedby={description ? descriptionId : undefined}
         aria-label={!title ? (ariaLabel ?? '对话框') : undefined}
         tabIndex={-1}
         className={cn(
@@ -125,11 +121,6 @@ export const Modal = forwardRef<HTMLDivElement, ModalProps>(function Modal(
                 <h2 id={titleId} className="text-base leading-6 font-semibold text-ink-900">
                   {title}
                 </h2>
-              ) : null}
-              {description ? (
-                <p id={descriptionId} className="mt-1 text-sm leading-5 text-ink-500">
-                  {description}
-                </p>
               ) : null}
             </div>
             {showCloseButton ? (

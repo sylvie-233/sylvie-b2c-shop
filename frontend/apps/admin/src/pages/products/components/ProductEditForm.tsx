@@ -1,33 +1,13 @@
 import { useMemo, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Link, useNavigate } from 'react-router';
-import {
-  Button,
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-  Empty,
-  FormField,
-  Icon,
-  Input,
-  Select,
-  Switch,
-  Tabs,
-  Tag,
-  Textarea,
-  useToast,
-  type TabItem,
-} from '@sylvie/ui';
+import { useNavigate } from 'react-router';
+import { Button, Card, CardContent, CardHeader, CardTitle, Empty, FormField, Icon, Input, Select, Switch, Tabs, Tag, Textarea, useToast, type TabItem } from '@sylvie/ui';
 import { adminClient, apiCall, getErrorMessage } from '@/lib/api';
-import { useAdminPerm } from '@/lib/permissions';
 import { ImageUrlUpload } from '@/components/ImageUrlUpload';
 import { PageHeader } from '@/components/PageHeader';
 import {
   buildLeafCategoryOptions,
   flattenCategoryTree,
-  formatDateTimeSafe,
   isValidMoneyInput,
   isValidWeightInput,
   parseNonNegativeInt,
@@ -111,7 +91,6 @@ export function ProductEditForm({
   const toast = useToast();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const { hasPerm } = useAdminPerm();
 
   const [form, setForm] = useState<BasicFormState>(() => ({
     name: product?.name ?? '',
@@ -711,12 +690,21 @@ export function ProductEditForm({
   return (
     <div className="space-y-5">
       <PageHeader
-        title={mode === 'edit' ? '编辑商品' : '新增商品'}
-        description={
-          mode === 'edit' && product
-            ? `正在编辑「${product.name}」 · 商品编号 ${product.productNo}${product.createdAt ? ` · 创建于 ${formatDateTimeSafe(product.createdAt)}` : ''}`
-            : '填写基础信息、规格 SKU、属性与详情；保存后可在商品列表中上架'
+        title={
+          mode === 'edit' && product ? (
+            <span className="flex min-w-0 items-baseline gap-2">
+              <span className="shrink-0">编辑商品</span>
+              <span className="truncate font-mono text-sm font-normal text-ink-500">
+                {product.name}
+              </span>
+            </span>
+          ) : mode === 'edit' ? (
+            '编辑商品'
+          ) : (
+            '新增商品'
+          )
         }
+
         actions={
           <>
             <Button
@@ -773,9 +761,7 @@ export function ProductEditForm({
         <CardHeader>
           <div>
             <CardTitle>基本信息</CardTitle>
-            <CardDescription className="mt-1">
-              商品名称、类目品牌、主图视频与展示标记
-            </CardDescription>
+            
           </div>
         </CardHeader>
         <CardContent className="space-y-5">
@@ -795,7 +781,7 @@ export function ProductEditForm({
               label="副标题"
               htmlFor="product-subtitle"
               error={err('basic.subtitle')}
-              hint="展示在商品名称下方，突出核心卖点（选填）"
+
             >
               <Input
                 id="product-subtitle"
@@ -812,22 +798,7 @@ export function ProductEditForm({
               required
               htmlFor="product-category"
               error={err('basic.categoryId')}
-              hint={
-                <span>
-                  商品只能挂载三级类目
-                  {hasPerm('category:view') ? (
-                    <>
-                      ；
-                      <Link
-                        to="/products/categories"
-                        className="text-brand-600 hover:text-brand-700 hover:underline"
-                      >
-                        去类目管理
-                      </Link>
-                    </>
-                  ) : null}
-                </span>
-              }
+
             >
               <Select
                 id="product-category"
@@ -856,7 +827,7 @@ export function ProductEditForm({
               label="计量单位"
               htmlFor="product-unit"
               error={err('basic.unit')}
-              hint="如：件、台、盒"
+
             >
               <Input
                 id="product-unit"
@@ -872,7 +843,7 @@ export function ProductEditForm({
               label="商品重量 (kg)"
               htmlFor="product-weight"
               error={err('basic.weight')}
-              hint="用于运费计算，最多 3 位小数"
+
             >
               <Input
                 id="product-weight"
@@ -891,7 +862,7 @@ export function ProductEditForm({
               label="商品主图"
               required
               error={err('basic.mainImage')}
-              hint="建议 800×800 以上 JPG/PNG/WebP，用于列表与详情首图"
+
             >
               <ImageUrlUpload
                 value={form.mainImage ? [form.mainImage] : []}
@@ -900,7 +871,6 @@ export function ProductEditForm({
                 bizType="product"
                 disabled={submitting}
                 uploadText="上传主图"
-                tip="单张不超过 5MB；悬停图片可删除重传"
               />
             </FormField>
 
@@ -909,7 +879,7 @@ export function ProductEditForm({
                 label="视频地址"
                 htmlFor="product-video"
                 error={err('basic.videoUrl')}
-                hint="选填，填写视频直链地址（mp4 等）"
+
               >
                 <Input
                   id="product-video"
@@ -924,7 +894,7 @@ export function ProductEditForm({
               <FormField
                 label="服务标签"
                 error={err('basic.serviceTags')}
-                hint="最多 10 个；含「包邮」时前台展示包邮标签"
+
               >
                 <TagInput
                   value={form.serviceTags}
@@ -951,21 +921,21 @@ export function ProductEditForm({
                     onCheckedChange={(checked) => updateForm('isNew', checked)}
                     disabled={submitting}
                     label="新品"
-                    description="前台新品标签"
+
                   />
                   <Switch
                     checked={form.isHot}
                     onCheckedChange={(checked) => updateForm('isHot', checked)}
                     disabled={submitting}
                     label="热销"
-                    description="前台热销标签"
+
                   />
                   <Switch
                     checked={form.isRecommend}
                     onCheckedChange={(checked) => updateForm('isRecommend', checked)}
                     disabled={submitting}
                     label="推荐"
-                    description="首页推荐优先"
+
                   />
                 </div>
               </FormField>
@@ -986,7 +956,7 @@ export function ProductEditForm({
               <FormField
                 label="状态"
                 htmlFor="product-status"
-                hint="上架需至少一个启用且售价大于 0 的 SKU"
+
               >
                 <Select
                   id="product-status"
@@ -1009,9 +979,7 @@ export function ProductEditForm({
         <CardHeader className="flex-wrap">
           <div>
             <CardTitle>规格与 SKU</CardTitle>
-            <CardDescription className="mt-1">
-              最多 3 个规格维度；点击「生成 SKU 矩阵」按笛卡尔积生成，并保留规格组合相同的已填 SKU
-            </CardDescription>
+            
           </div>
           <div className="flex shrink-0 flex-wrap items-center gap-2">
             <Tag tone="neutral" size="sm">
@@ -1029,7 +997,7 @@ export function ProductEditForm({
                 label="从规格模板载入"
                 htmlFor="product-spec-template"
                 className="w-full sm:max-w-md"
-                hint="载入后替换当前规格维度；已有 SKU 需点击「生成 SKU 矩阵」同步"
+
                 error={templatesError ? `规格模板加载失败：${templatesError}` : undefined}
               >
                 <Select
@@ -1079,12 +1047,7 @@ export function ProductEditForm({
 
           <div>
             <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <h4 className="text-sm font-medium text-ink-800">规格维度</h4>
-                <p className="mt-0.5 text-xs text-ink-500">
-                  每个维度填写名称与规格值（1–10 个，输入后回车或失焦添加）；无规格商品可跳过，直接生成或新增单个 SKU
-                </p>
-              </div>
+              <h4 className="text-sm font-medium text-ink-800">规格维度</h4>
               <div className="flex flex-wrap items-center gap-2">
                 <Button
                   type="button"
@@ -1112,7 +1075,7 @@ export function ProductEditForm({
 
             {specDims.length === 0 ? (
               <div className="rounded-xl border border-dashed border-ink-300 bg-ink-50/40 px-4 py-5 text-center text-xs leading-5 text-ink-500">
-                尚未配置规格维度。可点击下方「生成 SKU 矩阵」创建单个默认 SKU，或添加规格维度（如 颜色 / 容量）。
+                暂无规格维度
               </div>
             ) : (
               <div className="space-y-3">
@@ -1162,7 +1125,7 @@ export function ProductEditForm({
                           label="规格值"
                           required
                           error={valuesError}
-                          hint="最多 10 个，单个值不超过 64 字；按添加顺序生成 SKU"
+
                         >
                           <TagInput
                             value={dim.values}
@@ -1193,7 +1156,7 @@ export function ProductEditForm({
               <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-warning-200 bg-warning-50 px-3.5 py-2.5 text-xs text-warning-700">
                 <span className="flex items-center gap-1.5">
                   <Icon name="alert-circle" size={14} className="shrink-0" />
-                  规格维度已变更，当前 SKU 规格值尚未同步；生成矩阵会保留规格组合相同的已填 SKU。
+                  规格维度已变更，SKU 规格值尚未同步
                 </span>
                 <Button
                   type="button"
@@ -1209,14 +1172,7 @@ export function ProductEditForm({
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-2 border-t border-ink-100 pt-4">
-            <div>
-              <h4 className="text-sm font-medium text-ink-800">SKU 列表</h4>
-              <p className="mt-0.5 text-xs text-ink-500">
-                {mode === 'edit'
-                  ? '已有 SKU 的库存为只读，如需调整请前往库存管理；新增 SKU 可填写初始库存。'
-                  : '新增 SKU 可填写初始库存；SKU 编码需全局唯一，售价必须大于 0。'}
-              </p>
-            </div>
+            <h4 className="text-sm font-medium text-ink-800">SKU 列表</h4>
             <div className="flex flex-wrap items-center gap-2">
               <Button
                 type="button"
@@ -1265,9 +1221,7 @@ export function ProductEditForm({
         <CardHeader>
           <div>
             <CardTitle>商品属性</CardTitle>
-            <CardDescription className="mt-1">
-              按所选类目的属性定义填写，用于商品参数展示与前台筛选
-            </CardDescription>
+            
           </div>
           {categorySelected && attrsQuery.data ? (
             <Tag tone="neutral" size="sm">
@@ -1310,9 +1264,7 @@ export function ProductEditForm({
         <CardHeader>
           <div>
             <CardTitle>商品详情</CardTitle>
-            <CardDescription className="mt-1">
-              编辑商品详情 HTML 与详情图，保存后在前台商品详情页展示
-            </CardDescription>
+            
           </div>
         </CardHeader>
         <CardContent className="space-y-5">
@@ -1335,9 +1287,6 @@ export function ProductEditForm({
                     className="font-mono text-xs leading-5"
                     onChange={(event) => setDetailHtml(event.target.value)}
                   />
-                  <p className="mt-1.5 text-xs leading-4 text-ink-500">
-                    支持常用 HTML 标签（标题、段落、图片、列表等）；预览在沙箱中渲染，不执行脚本。
-                  </p>
                 </div>
               ) : detailHtml.trim() ? (
                 <iframe
@@ -1351,7 +1300,7 @@ export function ProductEditForm({
                   size="sm"
                   icon="file-text"
                   title="暂无详情内容"
-                  description="切换到「HTML 编辑」填写商品详情后再预览"
+
                 />
               )
             }
@@ -1360,7 +1309,7 @@ export function ProductEditForm({
           <FormField
             label="详情图片"
             error={err('detail.images')}
-            hint="最多 9 张，建议宽度 750px；用于详情页图文展示"
+
           >
             <ImageUrlUpload
               value={detailImages}
@@ -1372,7 +1321,6 @@ export function ProductEditForm({
               bizType="product"
               disabled={submitting}
               uploadText="上传详情图"
-              tip="支持 JPG/PNG/WebP，单张不超过 5MB，最多 9 张"
             />
           </FormField>
         </CardContent>

@@ -160,7 +160,7 @@ export function CouponGrantModal({ coupon, onClose }: CouponGrantModalProps) {
       closeOnEscape={!submitting}
       size="lg"
       title={`定向发放 · ${coupon.name}`}
-      description={`券编号 ${coupon.couponNo} · 已领 ${coupon.receivedCount} 张 · 总量 ${totalLabel} · 每人限领 ${coupon.perUserLimit} 张`}
+
       footer={
         result ? (
           <>
@@ -195,9 +195,6 @@ export function CouponGrantModal({ coupon, onClose }: CouponGrantModalProps) {
               <Icon name="check-circle" size={18} />
               发放完成
             </div>
-            <p className="mt-1 text-xs leading-5 text-success-700/85">
-              已根据每人限领上限与券库存完成发放；被跳过的目标不会占用领取额度。
-            </p>
           </div>
 
           <div className="grid grid-cols-2 gap-3">
@@ -251,24 +248,12 @@ export function CouponGrantModal({ coupon, onClose }: CouponGrantModalProps) {
               </div>
             </div>
           ) : result.skippedCount > 0 ? (
-            <p className="text-xs text-ink-500">
-              有 {result.skippedCount} 个目标被跳过，后端未返回跳过明细。
-            </p>
-          ) : (
-            <p className="text-xs text-ink-500">全部目标均发放成功。</p>
-          )}
+            <p className="text-xs text-ink-500">跳过 {result.skippedCount} 个目标</p>
+          ) : null}
         </div>
       ) : (
         <form id="coupon-grant-form" onSubmit={handleSubmit} noValidate className="space-y-4">
           {formError ? <FormErrorAlert message={formError} /> : null}
-          {coupon.status !== 1 ? (
-            <div
-              role="alert"
-              className="rounded-xl border border-warning-200 bg-warning-50 px-3.5 py-2.5 text-xs leading-5 text-warning-700"
-            >
-              当前优惠券状态为「{coupon.status === 2 ? '已作废' : '停用'}」，发放时所有目标都会被跳过；请先启用优惠券。
-            </div>
-          ) : null}
 
           <div className="rounded-xl border border-ink-200/80 bg-ink-50/60 px-3.5 py-3">
             <p className="text-sm font-medium text-ink-900">{coupon.name}</p>
@@ -287,15 +272,11 @@ export function CouponGrantModal({ coupon, onClose }: CouponGrantModalProps) {
                 setFormError(null);
               }}
               label="向全部会员发放"
-              description="向系统内全部会员逐一发放；单次上限 2000 人，超出请分批发放"
+
             />
           </div>
 
-          {allUsers ? (
-            <div className="rounded-xl border border-warning-200 bg-warning-50 px-3.5 py-2.5 text-xs leading-5 text-warning-700">
-              将向全部会员发放优惠券，达到每人限领上限或券已领完的会员会被自动跳过，请确认后再操作。
-            </div>
-          ) : (
+          {allUsers ? null : (
             <div className="space-y-4">
               {errors.targets ? (
                 <p role="alert" className="text-xs leading-4 text-danger-600">
@@ -307,7 +288,7 @@ export function CouponGrantModal({ coupon, onClose }: CouponGrantModalProps) {
                   label="手机号"
                   htmlFor="grant-mobiles"
                   error={errors.mobiles}
-                  hint="每行一个，也支持逗号/空格分隔"
+
                 >
                   <Textarea
                     id="grant-mobiles"
@@ -326,7 +307,7 @@ export function CouponGrantModal({ coupon, onClose }: CouponGrantModalProps) {
                   label="会员 ID"
                   htmlFor="grant-user-ids"
                   error={errors.userIds}
-                  hint="每行一个，也支持逗号/空格分隔"
+
                 >
                   <Textarea
                     id="grant-user-ids"
@@ -342,7 +323,7 @@ export function CouponGrantModal({ coupon, onClose }: CouponGrantModalProps) {
                   />
                 </FormField>
               </div>
-              <FormField label="按会员标签发放（选填）" hint="仅启用的标签参与发放；规则标签按当前满足规则的会员实时解析">
+              <FormField label="按会员标签发放（选填）">
                 {(tagsQuery.data ?? []).length === 0 ? (
                   <p className="text-xs text-ink-400">暂无可选标签，可先在「会员标签」中创建</p>
                 ) : (
@@ -383,10 +364,6 @@ export function CouponGrantModal({ coupon, onClose }: CouponGrantModalProps) {
               </FormField>
             </div>
           )}
-
-          <p className="text-xs leading-5 text-ink-500">
-            发放说明：会员不存在、已达每人限领上限或优惠券总量已领完的目标会被跳过，并在发放结果中展示跳过原因。
-          </p>
         </form>
       )}
     </Modal>

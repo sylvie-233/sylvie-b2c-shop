@@ -13,7 +13,7 @@ export interface LogisticsTimelineProps {
 /** 物流轨迹时间轴（后端已按最新在前返回）。 */
 export function LogisticsTimeline({ traces, className }: LogisticsTimelineProps) {
   if (traces.length === 0) {
-    return <p className="text-sm text-ink-500">暂无物流轨迹，请稍后重试。</p>;
+    return <p className="text-sm text-ink-500">暂无物流轨迹</p>;
   }
 
   return (

@@ -127,7 +127,7 @@ export function InvoiceApplyModal({ open, orderNo, amount, onClose }: InvoiceApp
       open={open}
       onClose={handleClose}
       title="申请发票"
-      description={`订单号：${orderNo}`}
+
       size="md"
       closeOnOverlayClick={!submitting}
       closeOnEscape={!submitting}
@@ -211,7 +211,7 @@ export function InvoiceApplyModal({ open, orderNo, amount, onClose }: InvoiceApp
             label="企业税号"
             required
             error={touched ? errors.taxNo : undefined}
-            hint="请填写统一社会信用代码或纳税人识别号"
+
             htmlFor="invoice-apply-tax"
           >
             <Input
@@ -230,7 +230,7 @@ export function InvoiceApplyModal({ open, orderNo, amount, onClose }: InvoiceApp
           label="接收邮箱"
           required
           error={touched ? errors.email : undefined}
-          hint="电子发票开具后将发送至该邮箱"
+
           htmlFor="invoice-apply-email"
         >
           <Input

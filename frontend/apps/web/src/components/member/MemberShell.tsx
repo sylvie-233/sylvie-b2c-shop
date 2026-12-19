@@ -259,17 +259,13 @@ export function MemberShell({ children }: MemberShellProps) {
               </ul>
             </nav>
 
-            <div className="rounded-2xl border border-ink-200/70 bg-gradient-to-br from-ink-50 to-brand-50/60 p-4 text-xs">
-              <p className="font-semibold text-ink-800">需要帮助？</p>
-              <p className="mt-1 leading-5 text-ink-500">购物、配送、售后常见问题可前往帮助中心查看。</p>
-              <Link
-                href="/help"
-                className="mt-2.5 inline-flex items-center gap-1 font-medium text-brand-700 hover:text-brand-800"
-              >
-                进入帮助中心
-                <Icon name="arrow-right" size={13} />
-              </Link>
-            </div>
+            <Link
+              href="/help"
+              className="inline-flex items-center gap-1 text-xs font-medium text-brand-700 hover:text-brand-800"
+            >
+              帮助中心
+              <Icon name="arrow-right" size={13} />
+            </Link>
           </div>
         </aside>
 

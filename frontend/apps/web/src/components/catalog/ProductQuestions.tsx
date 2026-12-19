@@ -257,7 +257,7 @@ export function ProductQuestions({ productId }: ProductQuestionsProps) {
             ) : null}
           </>
         }
-        subtitle="买前问问，真实用户与商家为你解答"
+
         action={
           <Button
             variant="outline"
@@ -289,7 +289,7 @@ export function ProductQuestions({ productId }: ProductQuestionsProps) {
           size="sm"
           icon="message-square"
           title="还没有人提问"
-          description="对商品有疑问？来问问大家或商家吧"
+
           action={
             <Button
               variant="primary"
@@ -388,7 +388,7 @@ export function ProductQuestions({ productId }: ProductQuestionsProps) {
         open={askOpen}
         onClose={closeAsk}
         title="我要提问"
-        description="提问提交后需审核，审核通过后将公开展示"
+
         size="md"
         footer={
           <>
@@ -411,7 +411,7 @@ export function ProductQuestions({ productId }: ProductQuestionsProps) {
             label="问题内容"
             required
             error={(askTouched && askContentError) || askError || undefined}
-            hint={`${askContent.trim().length}/200`}
+
           >
             <Textarea
               value={askContent}
@@ -429,7 +429,7 @@ export function ProductQuestions({ productId }: ProductQuestionsProps) {
           </FormField>
           <Checkbox
             label="匿名提问"
-            description="匿名后将隐藏你的昵称"
+
             checked={askAnonymous}
             disabled={askMutation.isPending}
             onChange={(event) => setAskAnonymous(event.target.checked)}
@@ -442,7 +442,7 @@ export function ProductQuestions({ productId }: ProductQuestionsProps) {
         open={answerTarget !== null}
         onClose={closeAnswer}
         title="回答问题"
-        description={answerTarget ? `问题：${answerTarget.content}` : undefined}
+
         size="md"
         footer={
           <>
@@ -470,7 +470,7 @@ export function ProductQuestions({ productId }: ProductQuestionsProps) {
             label="回答内容"
             required
             error={(answerTouched && answerContentError) || answerError || undefined}
-            hint={`${answerContent.trim().length}/500`}
+
           >
             <Textarea
               value={answerContent}

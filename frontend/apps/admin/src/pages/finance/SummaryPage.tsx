@@ -1,26 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import {
-  Button,
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-  DataTable,
-  Empty,
-  FormField,
-  Icon,
-  Input,
-  Select,
-  Skeleton,
-  Tag,
-  cn,
-  useToast,
-  type DataTableColumn,
-  type IconName,
-  type SelectOption,
-} from '@sylvie/ui';
+import { Button, Card, CardContent, CardHeader, CardTitle, DataTable, Empty, FormField, Icon, Input, Select, Skeleton, Tag, cn, useToast, type DataTableColumn, type IconName, type SelectOption } from '@sylvie/ui';
 import { formatMoney } from '@sylvie/shared';
 import { adminClient, apiCall, getApiErrorCode, getErrorMessage } from '@/lib/api';
 import { Chart, type ChartOption } from '@/components/Chart';
@@ -168,7 +148,6 @@ interface MetricItem {
   key: string;
   label: string;
   value: string;
-  hint: string;
   icon: IconName;
   iconClass: string;
 }
@@ -190,7 +169,6 @@ function MetricCard({ item }: { item: MetricItem }) {
       <p className="mt-2 text-2xl font-semibold tracking-tight text-ink-900 tabular-nums">
         {item.value}
       </p>
-      <p className="mt-3 text-xs text-ink-500">{item.hint}</p>
     </Card>
   );
 }
@@ -295,7 +273,6 @@ export default function SummaryPage() {
         key: 'orderCount',
         label: '订单数',
         value: totals.orderCount.toLocaleString('zh-CN'),
-        hint: '区间内创建订单总数',
         icon: 'file-text',
         iconClass: 'bg-info-50 text-info-600',
       },
@@ -303,7 +280,6 @@ export default function SummaryPage() {
         key: 'paidOrderCount',
         label: '支付订单数',
         value: totals.paidOrderCount.toLocaleString('zh-CN'),
-        hint: '支付成功订单数',
         icon: 'check-circle',
         iconClass: 'bg-success-50 text-success-600',
       },
@@ -311,7 +287,6 @@ export default function SummaryPage() {
         key: 'payAmount',
         label: '收款',
         value: formatMoney(totals.payAmount),
-        hint: '支付成功订单金额',
         icon: 'wallet',
         iconClass: 'bg-brand-50 text-brand-600',
       },
@@ -319,7 +294,6 @@ export default function SummaryPage() {
         key: 'refundAmount',
         label: '退款',
         value: formatMoney(totals.refundAmount),
-        hint: '成功退款金额',
         icon: 'rotate-ccw',
         iconClass: 'bg-danger-50 text-danger-600',
       },
@@ -327,7 +301,6 @@ export default function SummaryPage() {
         key: 'netAmount',
         label: '净收入',
         value: formatMoney(totals.netAmount),
-        hint: '收款 - 退款',
         icon: 'trending-up',
         iconClass: 'bg-success-50 text-success-600',
       },
@@ -335,7 +308,6 @@ export default function SummaryPage() {
         key: 'feeAmount',
         label: '手续费',
         value: formatMoney(totals.feeAmount),
-        hint: '当前渠道手续费为 0',
         icon: 'receipt',
         iconClass: 'bg-warning-50 text-warning-600',
       },
@@ -343,7 +315,6 @@ export default function SummaryPage() {
         key: 'cancelCount',
         label: '取消数',
         value: totals.cancelCount.toLocaleString('zh-CN'),
-        hint: '区间内取消订单数',
         icon: 'x-circle',
         iconClass: 'bg-ink-100 text-ink-500',
       },
@@ -351,7 +322,6 @@ export default function SummaryPage() {
         key: 'avgOrderAmount',
         label: '客单价',
         value: formatMoney(totals.avgOrderAmount),
-        hint: '收款 ÷ 支付订单数',
         icon: 'calculator',
         iconClass: 'bg-info-50 text-info-600',
       },
@@ -551,7 +521,7 @@ export default function SummaryPage() {
 
   return (
     <div className="space-y-5">
-      <PageHeader title="日/月汇总" description={`按天或按月汇总收款、退款与净收入（区间最长 ${MAX_RANGE_DAYS} 天）`} />
+      <PageHeader title="日/月汇总" />
 
       <FilterBar onSearch={handleSearch} onReset={handleReset} loading={query.isFetching}>
         <FormField label="开始日期" htmlFor="summary-start-date">
@@ -614,9 +584,7 @@ export default function SummaryPage() {
             <CardHeader>
               <div>
                 <CardTitle>收支趋势</CardTitle>
-                <CardDescription className="mt-1">
-                  {applied.granularity === 'month' ? '按月' : '按天'}对比收款、退款与净收入
-                </CardDescription>
+                
               </div>
               <Tag tone="neutral" variant="soft" size="sm">
                 {data.startDate} ~ {data.endDate}
@@ -632,7 +600,7 @@ export default function SummaryPage() {
                       size="sm"
                       icon="bar-chart"
                       title="暂无趋势数据"
-                      description="所选区间内暂无财务汇总数据，试试调整日期范围"
+
                     />
                   </div>
                 )}
@@ -667,7 +635,7 @@ export default function SummaryPage() {
                 size="sm"
                 icon="calculator"
                 title="暂无汇总明细"
-                description="所选区间内没有订单与退款数据，换个时间范围试试"
+
               />
             }
           />

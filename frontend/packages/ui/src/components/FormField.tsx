@@ -7,7 +7,6 @@ export interface FormFieldProps extends Omit<HTMLAttributes<HTMLDivElement>, 'ch
   label?: ReactNode;
   required?: boolean;
   error?: ReactNode;
-  hint?: ReactNode;
   /** 关联表单控件的 id（与 <Input id=...> 对应） */
   htmlFor?: string;
   children: ReactNode;
@@ -15,7 +14,7 @@ export interface FormFieldProps extends Omit<HTMLAttributes<HTMLDivElement>, 'ch
 }
 
 export const FormField = forwardRef<HTMLDivElement, FormFieldProps>(function FormField(
-  { label, required = false, error, hint, htmlFor, children, labelClassName, className, ...rest },
+  { label, required = false, error, htmlFor, children, labelClassName, className, ...rest },
   ref,
 ) {
   return (
@@ -41,8 +40,6 @@ export const FormField = forwardRef<HTMLDivElement, FormFieldProps>(function For
         <p role="alert" className="text-xs leading-4 text-danger-600">
           {error}
         </p>
-      ) : hint ? (
-        <p className="text-xs leading-4 text-ink-500">{hint}</p>
       ) : null}
     </div>
   );

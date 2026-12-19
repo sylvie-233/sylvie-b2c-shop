@@ -11,7 +11,7 @@ import {
   useToast,
 } from '@sylvie/ui';
 import { adminClient, apiCall, getErrorMessage } from '@/lib/api';
-import { FormErrorBanner, FormHint } from './Feedback';
+import { FormErrorBanner } from './Feedback';
 import { CODE_PATTERN, MESSAGE_CHANNEL_OPTIONS } from './systemMeta';
 
 type MessageTemplateDto = components['schemas']['MessageTemplateDto'];
@@ -87,8 +87,6 @@ export function TemplateFormModal({
     if (submitting) return;
     onClose();
   };
-
-  const codeChanged = mode === 'edit' && Boolean(template) && code.trim() !== template?.code;
 
   const validate = (): FieldErrors => {
     const next: FieldErrors = {};
@@ -178,11 +176,7 @@ export function TemplateFormModal({
       open={open}
       onClose={close}
       title={mode === 'create' ? '新增消息模板' : '编辑消息模板'}
-      description={
-        mode === 'create'
-          ? '配置站内信、短信或订阅消息模板，内容中可使用 {变量名} 占位符。'
-          : `编辑模板 ${template?.code ?? ''} 的渠道、内容与状态。`
-      }
+
       size="lg"
       closeOnOverlayClick={!submitting}
       closeOnEscape={!submitting}
@@ -206,7 +200,7 @@ export function TemplateFormModal({
             htmlFor="template-form-code"
             required
             error={errors.code}
-            hint="2–64 位小写字母、数字、下划线"
+
           >
             <Input
               id="template-form-code"
@@ -238,24 +232,12 @@ export function TemplateFormModal({
           </FormField>
         </div>
 
-        {codeChanged ? (
-          <FormHint tone="warning">
-            正在修改模板编码：业务通知可能按编码引用模板，修改前请确认不会影响已有触发逻辑。
-          </FormHint>
-        ) : null}
-
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <FormField
             label="发送渠道"
             htmlFor="template-form-channel"
             required
-            hint={
-              channel === 0
-                ? '站内信：发送至会员消息中心'
-                : channel === 1
-                  ? '短信：调用短信渠道发送，测试发送时需填写手机号'
-                  : '订阅消息：记录日志，后续接入小程序订阅消息'
-            }
+
           >
             <Select
               id="template-form-channel"
@@ -272,7 +254,7 @@ export function TemplateFormModal({
           <FormField
             label="状态"
             htmlFor="template-form-status"
-            hint="停用后业务触发通知时不会使用该模板"
+
           >
             <div className="flex h-10 items-center gap-3 rounded-xl border border-ink-200 bg-ink-50/40 px-3.5">
               <Switch
@@ -295,7 +277,7 @@ export function TemplateFormModal({
           label="消息标题"
           htmlFor="template-form-title"
           error={errors.title}
-          hint="选填，站内信/短信标题，最多 128 个字符"
+
         >
           <Input
             id="template-form-title"
@@ -316,7 +298,7 @@ export function TemplateFormModal({
           htmlFor="template-form-content"
           required
           error={errors.content}
-          hint={`支持 {变量名} 占位符，需与下方变量说明保持一致；当前 ${content.length}/1024 字符`}
+
         >
           <Textarea
             id="template-form-content"
@@ -338,7 +320,7 @@ export function TemplateFormModal({
             label="变量说明"
             htmlFor="template-form-variables"
             error={errors.variables}
-            hint="多个变量用英文逗号分隔，如 orderNo,payAmount"
+
           >
             <Input
               id="template-form-variables"

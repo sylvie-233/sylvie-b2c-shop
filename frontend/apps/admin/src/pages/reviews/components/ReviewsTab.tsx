@@ -456,11 +456,7 @@ export function ReviewsTab() {
       size="sm"
       icon="star"
       title={filterActive ? '未找到匹配的评价' : '暂无评价'}
-      description={
-        filterActive
-          ? '换个筛选条件或重置后再试'
-          : '会员完成订单并发表评价后，会在这里显示'
-      }
+
       action={
         filterActive ? (
           <Button

@@ -103,7 +103,7 @@ function MissingState() {
         <EmptyBlock
           icon="zap"
           title="活动不存在或已下线"
-          description="该活动可能已结束、被删除或链接有误，去看看其他正在进行的活动吧。"
+
           action={
             <div className="flex flex-wrap items-center justify-center gap-2">
               <Link
@@ -341,13 +341,7 @@ function ActivityItemCard({
   );
 }
 
-function RuleSection({
-  activity,
-  phase,
-}: {
-  activity: ActivityDto;
-  phase: ActivityPhase;
-}) {
+function RuleSection({ activity }: { activity: ActivityDto }) {
   const parsed = useMemo(() => parseActivityRule(activity.ruleJson), [activity.ruleJson]);
   const isReduce = activity.type === 1;
   const isGift = activity.type === 2;
@@ -364,16 +358,9 @@ function RuleSection({
         >
           <Icon name={isReduce ? 'ticket' : 'sparkles'} size={19} />
         </span>
-        <div className="min-w-0">
-          <h2 className="text-base font-semibold text-ink-900">
-            {isReduce ? '满减阶梯' : '满赠好礼'}
-          </h2>
-          <p className="mt-1 text-xs leading-5 text-ink-500">
-            {isReduce
-              ? '订单商品金额满足对应门槛自动立减，无需领取，可与优惠券叠加使用（以结算页为准）。'
-              : '订单商品金额满足对应门槛即可获赠好礼，赠品随单发出，数量有限送完即止。'}
-          </p>
-        </div>
+        <h2 className="text-base font-semibold text-ink-900">
+          {isReduce ? '满减阶梯' : '满赠好礼'}
+        </h2>
       </div>
 
       <div className="pt-4">
@@ -402,7 +389,7 @@ function RuleSection({
               {parsed.freeform.join('\n')}
             </div>
           ) : (
-            <p className="text-sm text-ink-500">满足活动门槛即可自动立减，具体以结算页展示为准。</p>
+            <p className="text-sm text-ink-500">暂无活动规则</p>
           )
         ) : parsed.giftTiers.length > 0 ? (
           <ul className="space-y-3">
@@ -415,7 +402,6 @@ function RuleSection({
                   <span className="inline-flex items-center rounded-lg bg-success-600 px-2.5 py-1 text-xs font-semibold text-white">
                     {tier.threshold ? `满 ¥${tier.threshold}` : '满额赠礼'}
                   </span>
-                  <span className="text-xs text-ink-600">即可获赠</span>
                 </div>
                 <div className="mt-2.5 flex flex-wrap gap-2">
                   {tier.gifts.map((gift, giftIndex) => (
@@ -442,16 +428,9 @@ function RuleSection({
             {parsed.freeform.join('\n')}
           </div>
         ) : (
-          <p className="text-sm text-ink-500">赠品清单与门槛以活动结算页展示为准。</p>
+          <p className="text-sm text-ink-500">暂无活动规则</p>
         )}
       </div>
-
-      {isReduce && phase === 'active' ? (
-        <div className="mt-4 flex flex-wrap items-center gap-2 rounded-xl bg-brand-50 px-3.5 py-2.5 text-xs text-brand-700">
-          <Icon name="info" size={14} />
-          满减优惠将在结算时按商品金额自动计算，与其他优惠的叠加规则以结算页为准。
-        </div>
-      ) : null}
     </section>
   );
 }
@@ -514,7 +493,7 @@ export function ActivityDetailView({ id }: ActivityDetailViewProps) {
             <EmptyBlock
               icon="zap"
               title="活动不存在或已下线"
-              description="该活动可能已结束、被删除或链接有误，去看看其他正在进行的活动吧。"
+
               action={
                 <div className="flex flex-wrap items-center justify-center gap-2">
                   <Link
@@ -568,25 +547,10 @@ export function ActivityDetailView({ id }: ActivityDetailViewProps) {
   const isRuleActivity = activity.type === 1 || activity.type === 2;
   const noItemsHint =
     activity.type === 1
-      ? {
-          title: '全场满减，无需挑选指定商品',
-          description: '活动期间购买全场商品，订单金额满足满减阶梯即可自动立减，可与优惠券叠加使用。',
-          cta: '去选购商品',
-          icon: 'ticket' as const,
-        }
+      ? { title: '全场满减', cta: '去选购商品', icon: 'ticket' as const }
       : activity.type === 2
-        ? {
-            title: '全场满赠，满额即赠好礼',
-            description: '活动期间购买全场商品，订单金额满足门槛即可获赠对应好礼，赠品随单发出，数量有限。',
-            cta: '去选购商品',
-            icon: 'sparkles' as const,
-          }
-        : {
-            title: '活动商品准备中',
-            description: '运营同学正在上架活动商品，请稍后再来查看，或先逛逛其他活动。',
-            cta: '查看其他活动',
-            icon: 'package' as const,
-          };
+        ? { title: '全场满赠', cta: '去选购商品', icon: 'sparkles' as const }
+        : { title: '暂无活动商品', cta: '查看其他活动', icon: 'package' as const };
 
   return (
     <div className="shop-container space-y-5 py-5 pb-24 sm:space-y-6 sm:py-6 md:py-8 md:pb-12">
@@ -687,7 +651,7 @@ export function ActivityDetailView({ id }: ActivityDetailViewProps) {
                 </div>
                 <span className="inline-flex items-center gap-1.5 rounded-xl bg-warning-500/90 px-3 py-2 text-sm font-medium text-white">
                   <Icon name="clock" size={15} />
-                  活动未开始，敬请期待
+                  活动未开始
                 </span>
               </>
             ) : (
@@ -709,7 +673,7 @@ export function ActivityDetailView({ id }: ActivityDetailViewProps) {
           <Icon name="clock" size={16} className="mt-0.5 shrink-0" />
           <span>
             活动将于 <strong className="font-semibold">{formatDateTime(activity.startAt)}</strong>{' '}
-            开始，当前可提前查看活动商品与规则，开抢后活动价格方可生效。
+            开始
           </span>
         </div>
       ) : phase === 'ended' ? (
@@ -720,13 +684,13 @@ export function ActivityDetailView({ id }: ActivityDetailViewProps) {
           <Icon name="info" size={16} className="mt-0.5 shrink-0 text-ink-500" />
           <span>
             活动已于 <strong className="font-semibold">{formatDateTime(activity.endAt)}</strong>{' '}
-            结束，活动价格不再生效，点击商品可查看当前售价；去看看其他正在进行的活动吧。
+            结束
           </span>
         </div>
       ) : null}
 
       {/* 满减 / 满赠规则 */}
-      <RuleSection activity={activity} phase={phase} />
+      <RuleSection activity={activity} />
 
       {/* 活动商品 / 全场活动提示 */}
       {items.length > 0 ? (
@@ -734,7 +698,7 @@ export function ActivityDetailView({ id }: ActivityDetailViewProps) {
           <SectionTitle
             as="h2"
             title={isRuleActivity ? '参与活动商品' : '活动商品'}
-            subtitle={`共 ${items.length} 件活动商品，点击可进入商品详情页选择规格购买`}
+
           />
           <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
             {items.map((item) => (
@@ -767,9 +731,6 @@ export function ActivityDetailView({ id }: ActivityDetailViewProps) {
             <h2 className="mt-4 text-base font-bold text-ink-900 sm:text-lg">
               {noItemsHint.title}
             </h2>
-            <p className="mt-1.5 max-w-md text-xs leading-5 text-ink-500 sm:text-sm">
-              {noItemsHint.description}
-            </p>
             <Link
               href={isRuleActivity ? '/search' : '/activities'}
               className="mt-5 inline-flex h-10 items-center justify-center gap-1.5 rounded-xl bg-brand-500 px-5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-brand-600 focus-visible:ring-2 focus-visible:ring-brand-500/40 focus-visible:ring-offset-2 focus-visible:outline-none"
@@ -781,12 +742,8 @@ export function ActivityDetailView({ id }: ActivityDetailViewProps) {
         </section>
       )}
 
-      {/* 底部说明与快捷入口 */}
-      <div className="flex flex-col items-center gap-3 rounded-2xl border border-ink-200/70 bg-surface px-4 py-4 text-center shadow-xs sm:flex-row sm:justify-between sm:text-left">
-        <p className="text-[11px] leading-5 text-ink-500 sm:text-xs">
-          活动价格、库存与限购规则以下单结算页为准；活动商品售罄或下架时以商品详情页展示为准。
-        </p>
-        <div className="flex shrink-0 flex-wrap items-center justify-center gap-2">
+      {/* 快捷入口 */}
+      <div className="flex flex-wrap items-center justify-center gap-2 sm:justify-end">
           <Link
             href="/coupons"
             className="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl border border-ink-200 bg-surface px-3.5 text-xs font-medium text-ink-700 transition-colors hover:border-brand-300 hover:bg-brand-50 hover:text-brand-700 focus-visible:ring-2 focus-visible:ring-brand-500/40 focus-visible:outline-none"
@@ -801,7 +758,6 @@ export function ActivityDetailView({ id }: ActivityDetailViewProps) {
             <Icon name="zap" size={14} />
             更多活动
           </Link>
-        </div>
       </div>
     </div>
   );

@@ -95,7 +95,7 @@ export function RefundModal({ detail, onClose, onUpdated }: RefundModalProps) {
         if (!submitting) onClose();
       }}
       title={failureLog ? '重试退款' : '执行退款'}
-      description={`售后单 ${detail.afterSaleNo} · 审核金额 ${formatMoney(defaultAmount)}`}
+
       closeOnOverlayClick={!submitting}
       footer={
         <>
@@ -154,18 +154,12 @@ export function RefundModal({ detail, onClose, onUpdated }: RefundModalProps) {
           </div>
         ) : null}
 
-        <div className="rounded-xl border border-info-200 bg-info-50 px-3.5 py-3 text-xs leading-5 text-info-700">
-          {detail.refundNo
-            ? `将重试退款单 ${detail.refundNo}；若重试不可用则按相同售后单号重新发起退款（幂等处理）。`
-            : '将按售后单号创建退款单并立即发起退款，请确认金额无误。'}
-        </div>
-
         <FormField
           label="退款金额"
           required
           htmlFor="after-sale-refund-amount"
           error={error}
-          hint={`默认取审核金额，不得高于审核金额 ${formatMoney(defaultAmount)}`}
+
         >
           <Input
             id="after-sale-refund-amount"

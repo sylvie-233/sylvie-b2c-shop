@@ -209,7 +209,7 @@ export function BannerFormModal({ banner, onClose }: BannerFormModalProps) {
       closeOnEscape={!submitting}
       size="lg"
       title={banner ? `编辑 Banner · #${banner.id}` : '新增 Banner'}
-      description="上传 Banner 图片并配置跳转目标、展示位置与生效时间"
+
       footer={
         <>
           <Button variant="outline" onClick={onClose} disabled={submitting}>
@@ -229,13 +229,13 @@ export function BannerFormModal({ banner, onClose }: BannerFormModalProps) {
       <form id="banner-form" onSubmit={handleSubmit} noValidate className="space-y-4">
         {formError ? <FormErrorAlert message={formError} /> : null}
 
-        <FormSection title="展示内容" description="图片、标题与跳转配置">
+        <FormSection title="展示内容">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <FormField
               label="标题"
               htmlFor="banner-title"
               error={errors.title}
-              hint="可选，用于后台识别与前台图片 alt 文案"
+
               className="sm:col-span-2"
             >
               <Input
@@ -266,7 +266,6 @@ export function BannerFormModal({ banner, onClose }: BannerFormModalProps) {
                 max={1}
                 bizType="banner"
                 uploadText="上传 Banner"
-                tip="建议尺寸 1920×600（首页轮播）或 750×320（移动端），支持 JPG/PNG/WebP，≤5MB"
               />
             </FormField>
 
@@ -294,7 +293,7 @@ export function BannerFormModal({ banner, onClose }: BannerFormModalProps) {
                 htmlFor="banner-link-value"
                 required
                 error={errors.linkValue}
-                hint="链接跳转地址或业务目标 ID，需与跳转类型匹配"
+
                 className="sm:col-span-2"
               >
                 <Input
@@ -309,24 +308,18 @@ export function BannerFormModal({ banner, onClose }: BannerFormModalProps) {
                   }}
                 />
               </FormField>
-            ) : (
-              <div className="flex items-end sm:col-span-2">
-                <p className="rounded-lg bg-ink-100/70 px-3 py-2 text-xs leading-5 text-ink-500">
-                  无跳转：该 Banner 仅展示图片与标题，点击不进行页面跳转。
-                </p>
-              </div>
-            )}
+            ) : null}
           </div>
         </FormSection>
 
-        <FormSection title="投放设置" description="排序、状态与生效时间（留空表示长期有效）">
+        <FormSection title="投放设置">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <FormField
               label="排序值"
               htmlFor="banner-sort"
               required
               error={errors.sort}
-              hint="数值越小越靠前"
+
             >
               <Input
                 id="banner-sort"
@@ -355,7 +348,7 @@ export function BannerFormModal({ banner, onClose }: BannerFormModalProps) {
               label="生效开始时间"
               htmlFor="banner-start-at"
               error={errors.startAt}
-              hint="留空表示立即生效"
+
             >
               <Input
                 id="banner-start-at"
@@ -373,7 +366,7 @@ export function BannerFormModal({ banner, onClose }: BannerFormModalProps) {
               label="生效结束时间"
               htmlFor="banner-end-at"
               error={errors.endAt}
-              hint="留空表示长期有效"
+
             >
               <Input
                 id="banner-end-at"

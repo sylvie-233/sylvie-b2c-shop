@@ -164,7 +164,7 @@ export function AnnouncementFormModal({ announcement, onClose }: AnnouncementFor
       closeOnEscape={!submitting}
       size="xl"
       title={announcement ? `编辑公告 · #${announcement.id}` : '新增公告'}
-      description="编辑公告标题与 HTML 正文，实时预览前台展示效果，并设置置顶与生效时间"
+
       footer={
         <>
           <Button variant="outline" onClick={onClose} disabled={submitting}>
@@ -184,7 +184,7 @@ export function AnnouncementFormModal({ announcement, onClose }: AnnouncementFor
       <form id="announcement-form" onSubmit={handleSubmit} noValidate className="space-y-4">
         {formError ? <FormErrorAlert message={formError} /> : null}
 
-        <FormSection title="公告内容" description="标题、HTML 正文与实时预览">
+        <FormSection title="公告内容">
           <div className="space-y-4">
             <FormField
               label="公告标题"
@@ -210,7 +210,7 @@ export function AnnouncementFormModal({ announcement, onClose }: AnnouncementFor
               htmlFor="announcement-content"
               required
               error={errors.content}
-              hint="支持基础 HTML 标签（如 <p>、<br>、<strong>、<a>、<ul>、<li>），不要粘贴脚本"
+
             >
               <Textarea
                 id="announcement-content"
@@ -241,14 +241,14 @@ export function AnnouncementFormModal({ announcement, onClose }: AnnouncementFor
           </div>
         </FormSection>
 
-        <FormSection title="展示与生效设置" description="置顶、启停与生效时间（留空表示长期有效）">
+        <FormSection title="展示与生效设置">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="flex items-center sm:col-span-2">
               <Switch
                 checked={form.isTop}
                 onCheckedChange={(checked) => update('isTop', checked)}
                 label="置顶显示"
-                description="启用后公告将在前台公告栏中优先展示"
+
               />
             </div>
 
@@ -268,7 +268,7 @@ export function AnnouncementFormModal({ announcement, onClose }: AnnouncementFor
               label="生效开始时间"
               htmlFor="announcement-start-at"
               error={errors.startAt}
-              hint="留空表示立即生效"
+
             >
               <Input
                 id="announcement-start-at"
@@ -286,7 +286,7 @@ export function AnnouncementFormModal({ announcement, onClose }: AnnouncementFor
               label="生效结束时间"
               htmlFor="announcement-end-at"
               error={errors.endAt}
-              hint="留空表示长期有效"
+
             >
               <Input
                 id="announcement-end-at"

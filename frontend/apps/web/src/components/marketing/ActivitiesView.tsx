@@ -176,16 +176,9 @@ export function ActivitiesView() {
       {/* 页头 */}
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div className="min-w-0">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-brand-100 bg-brand-50 px-3 py-1 text-xs font-semibold text-brand-700">
-            <Icon name="zap" size={13} />
-            LIMITED TIME
-          </span>
-          <h1 className="mt-3 text-2xl font-bold tracking-tight text-ink-900 sm:text-3xl">
+          <h1 className="text-2xl font-bold tracking-tight text-ink-900 sm:text-3xl">
             限时活动
           </h1>
-          <p className="mt-2 max-w-2xl text-xs leading-6 text-ink-500 sm:text-sm">
-            限时折扣、秒杀、满减与新人专享集中放送，精选科技好物限时特惠，先领券再下单更划算。
-          </p>
         </div>
         <Link
           href="/coupons"
@@ -220,11 +213,7 @@ export function ActivitiesView() {
           <EmptyBlock
             icon="zap"
             title={type !== undefined ? `暂无进行中的「${activeLabel}」活动` : '暂无进行中的活动'}
-            description={
-              type !== undefined
-                ? '当前分类下没有正在进行的活动，可查看全部活动或稍后再来。'
-                : '新的限时活动正在筹备中，先逛逛精选好物或去领券中心看看吧。'
-            }
+
             action={
               type !== undefined ? (
                 <button
@@ -260,10 +249,6 @@ export function ActivitiesView() {
             <span>
               共 <strong className="font-semibold text-ink-800">{activities.length}</strong>{' '}
               个进行中的{type !== undefined ? `「${activeLabel}」` : ''}活动
-            </span>
-            <span className="inline-flex items-center gap-1">
-              <Icon name="clock" size={13} />
-              按结束时间排序，先结束的活动优先展示
             </span>
           </div>
 

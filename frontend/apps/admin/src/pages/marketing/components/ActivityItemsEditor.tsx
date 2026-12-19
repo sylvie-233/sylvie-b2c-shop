@@ -167,9 +167,6 @@ export function ActivityItemsEditor({ items, onChange, errors, error }: Activity
               搜索商品
             </Button>
           </div>
-          <p className="text-xs leading-4 text-ink-500">
-            点击「选择 SKU」展开商品规格，将需要参与活动的 SKU 添加到下方；活动价必须大于 0 且低于商品原价。
-          </p>
         </div>
 
         <div
@@ -372,10 +369,7 @@ export function ActivityItemsEditor({ items, onChange, errors, error }: Activity
             <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-ink-100 text-ink-400">
               <Icon name="shopping-cart" size={20} />
             </span>
-            <p className="mt-2.5 text-sm font-medium text-ink-700">还没有活动商品</p>
-            <p className="mt-1 text-xs text-ink-500">
-              请在上方搜索商品并选择 SKU 添加，单品活动至少需要 1 个活动商品
-            </p>
+            <p className="mt-2.5 text-sm font-medium text-ink-700">暂无活动商品</p>
           </div>
         ) : (
           <div className="overflow-x-auto rounded-xl border border-ink-200 bg-surface">

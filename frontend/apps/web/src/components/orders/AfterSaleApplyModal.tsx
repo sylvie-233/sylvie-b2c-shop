@@ -306,7 +306,7 @@ export function AfterSaleApplyModal({ open, order, item, onClose }: AfterSaleApp
       open={open}
       onClose={handleClose}
       title="申请售后"
-      description={`订单号：${order.orderNo}`}
+
       size="lg"
       closeOnOverlayClick={!submitting}
       closeOnEscape={!submitting}
@@ -402,7 +402,7 @@ export function AfterSaleApplyModal({ open, order, item, onClose }: AfterSaleApp
                               {option.label}
                             </span>
                           }
-                          description={option.description}
+
                         />
                       );
                     },
@@ -448,7 +448,7 @@ export function AfterSaleApplyModal({ open, order, item, onClose }: AfterSaleApp
                   )}
                 </FormField>
 
-                <FormField label="申请数量" required error={errors.quantity} hint={`最多可申请 ${maxQty} 件`}>
+                <FormField label="申请数量" required error={errors.quantity}>
                   <div className="flex h-10 items-center">
                     <QuantityStepper
                       value={quantity}
@@ -471,7 +471,7 @@ export function AfterSaleApplyModal({ open, order, item, onClose }: AfterSaleApp
                   label="申请退款金额"
                   required
                   error={errors.applyAmount}
-                  hint={`可退金额上限 ${formatMoney(centsToYuan(maxAmountCents))}，按实付比例建议 ${formatMoney(suggestedAmount)}`}
+
                   htmlFor="after-sale-amount"
                 >
                   <div className="flex flex-wrap items-start gap-2">
@@ -500,15 +500,11 @@ export function AfterSaleApplyModal({ open, order, item, onClose }: AfterSaleApp
                     </Button>
                   </div>
                 </FormField>
-              ) : (
-                <div className="rounded-xl bg-info-50 px-3.5 py-2.5 text-xs leading-5 text-info-700">
-                  换货无需填写退款金额，审核通过后请寄回商品，商家将为您重新发货。
-                </div>
-              )}
+              ) : null}
 
               <FormField
                 label="问题描述"
-                hint={`选填，请描述商品问题或诉求（最多 500 字，${description.length}/500）`}
+
                 error={errors.description}
                 htmlFor="after-sale-description"
               >
@@ -528,7 +524,7 @@ export function AfterSaleApplyModal({ open, order, item, onClose }: AfterSaleApp
 
               <FormField
                 label="凭证图片"
-                hint="选填，最多上传 5 张图片，单张不超过 5MB"
+
                 error={errors.images}
               >
                 <ImageUpload
@@ -540,7 +536,6 @@ export function AfterSaleApplyModal({ open, order, item, onClose }: AfterSaleApp
                   upload={(file) => uploadPortalImage(file, 'aftersale')}
                   max={5}
                   onError={(uploadError) => toast.error(getErrorMessage(uploadError))}
-                  tip="支持 JPG/PNG/WebP，单张不超过 5MB"
                 />
               </FormField>
             </>

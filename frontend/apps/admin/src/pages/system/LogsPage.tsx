@@ -253,7 +253,7 @@ export default function LogsPage() {
     <div className="space-y-5">
       <PageHeader
         title="操作日志"
-        description="审计后台关键操作记录，支持按管理员、模块、结果、日期与关键词检索；点击行查看完整详情。"
+
         actions={
           <Button
             variant="outline"
@@ -391,11 +391,6 @@ export default function LogsPage() {
             empty={
               <div className="py-2 text-center">
                 <p className="text-sm font-medium text-ink-700">暂无操作日志</p>
-                <p className="mt-1 text-xs text-ink-500">
-                  {hasFilter
-                    ? '没有符合筛选条件的日志，试试调整条件或重置筛选'
-                    : '后台产生写操作后，审计记录会显示在这里'}
-                </p>
                 {hasFilter ? (
                   <Button variant="outline" size="sm" className="mt-3" onClick={handleReset}>
                     重置筛选

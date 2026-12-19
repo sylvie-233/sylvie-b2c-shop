@@ -1,27 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { components } from '@sylvie/api-client';
-import {
-  Button,
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-  ConfirmDialog,
-  DataTable,
-  Empty,
-  FormField,
-  Icon,
-  SearchInput,
-  Select,
-  Skeleton,
-  StatusBadge,
-  Tag,
-  cn,
-  useToast,
-  type DataTableColumn,
-} from '@sylvie/ui';
+import { Button, Card, CardContent, CardHeader, CardTitle, ConfirmDialog, DataTable, Empty, FormField, Icon, SearchInput, Select, Skeleton, StatusBadge, Tag, cn, useToast, type DataTableColumn } from '@sylvie/ui';
 import { formatDateTime } from '@sylvie/shared';
 import { adminClient, apiCall, getErrorMessage } from '@/lib/api';
 import { useAdminPerm } from '@/lib/permissions';
@@ -358,7 +338,7 @@ export default function HelpPage() {
     <div className="space-y-5">
       <PageHeader
         title="帮助中心"
-        description="管理帮助分类与文章（支持 HTML 正文预览、发布状态与浏览量展示）"
+
         actions={
           <Button
             variant="outline"
@@ -377,9 +357,7 @@ export default function HelpPage() {
           <CardHeader>
             <div className="min-w-0">
               <CardTitle>帮助分类</CardTitle>
-              <CardDescription className="mt-1">
-                共 {categories.length} 个分类 · {totalArticles} 篇文章
-              </CardDescription>
+              
             </div>
             {canManage ? (
               <Button
@@ -541,7 +519,7 @@ export default function HelpPage() {
                     size="sm"
                     icon="folder"
                     title="暂无帮助分类"
-                    description="创建分类后即可按分类组织帮助文章"
+
                     action={
                       canManage ? (
                         <Button
@@ -674,15 +652,7 @@ export default function HelpPage() {
                       title={
                         hasActiveArticleFilter ? '没有符合条件的文章' : '还没有帮助文章'
                       }
-                      description={
-                        hasActiveArticleFilter
-                          ? '试试调整关键词、状态或切换左侧分类，或重置查询条件'
-                          : categories.length === 0
-                            ? '请先创建帮助分类，再新增文章'
-                            : canManage
-                              ? '新增文章并发布后，将在前台帮助中心展示'
-                              : '暂无文章数据，请稍后再试'
-                      }
+
                       action={
                         canManage && categories.length > 0 && !hasActiveArticleFilter ? (
                           <Button
@@ -727,13 +697,7 @@ export default function HelpPage() {
           setCategoryDeleteError(null);
         }}
         title="确认删除帮助分类？"
-        description={
-          categoryDeleteTarget
-            ? categoryDeleteTarget.articleCount > 0
-              ? `分类「${categoryDeleteTarget.name}」下仍有 ${categoryDeleteTarget.articleCount} 篇文章，需先移走或删除文章后才能删除分类。`
-              : `删除分类「${categoryDeleteTarget.name}」后不可恢复，前台帮助中心将不再展示该分类。`
-            : undefined
-        }
+
         tone="danger"
         confirmText="确认删除"
         onConfirm={handleCategoryDeleteConfirm}
@@ -748,11 +712,7 @@ export default function HelpPage() {
           setArticleDeleteError(null);
         }}
         title="确认删除文章？"
-        description={
-          articleDeleteTarget
-            ? `删除文章「${articleDeleteTarget.title}」后，前台帮助中心将不再展示，且不可恢复。`
-            : undefined
-        }
+
         tone="danger"
         confirmText="确认删除"
         onConfirm={handleArticleDeleteConfirm}

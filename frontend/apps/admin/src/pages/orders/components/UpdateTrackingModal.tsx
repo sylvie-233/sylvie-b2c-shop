@@ -91,7 +91,7 @@ export function UpdateTrackingModal({ order, onClose, onUpdated }: UpdateTrackin
         if (!submitting) onClose();
       }}
       title="修改物流"
-      description={`订单号 ${order.orderNo} · 仅发货后 24 小时内可修改`}
+
       closeOnOverlayClick={!submitting}
       footer={
         <>
@@ -149,7 +149,7 @@ export function UpdateTrackingModal({ order, onClose, onUpdated }: UpdateTrackin
           required
           htmlFor="order-tracking-no"
           error={errors.trackingNo}
-          hint="物流单号全局唯一，最多 64 个字符"
+
         >
           <Input
             id="order-tracking-no"

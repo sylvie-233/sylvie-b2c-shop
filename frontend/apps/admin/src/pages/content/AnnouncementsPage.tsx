@@ -240,7 +240,7 @@ export default function AnnouncementsPage() {
     <div className="space-y-5">
       <PageHeader
         title="公告管理"
-        description="维护前台公告栏与公告弹窗内容，支持置顶、定时生效与 HTML 正文"
+
         actions={
           <>
             <Button
@@ -327,13 +327,7 @@ export default function AnnouncementsPage() {
                 <Empty
                   icon="bell"
                   title={hasActiveFilter ? '没有符合条件的公告' : '还没有公告'}
-                  description={
-                    hasActiveFilter
-                      ? '试试调整关键词或状态筛选，或重置查询条件'
-                      : canManage
-                        ? '创建公告并设置生效时间，启用后将在前台公告栏展示'
-                        : '暂无公告数据，请稍后再试'
-                  }
+
                   action={
                     canManage && !hasActiveFilter ? (
                       <Button
@@ -366,11 +360,7 @@ export default function AnnouncementsPage() {
           setDeleteError(null);
         }}
         title="确认删除公告？"
-        description={
-          deleteTarget
-            ? `删除公告「${deleteTarget.title}」后，前台公告栏将不再展示，且不可恢复。`
-            : undefined
-        }
+
         tone="danger"
         confirmText="确认删除"
         onConfirm={handleDeleteConfirm}

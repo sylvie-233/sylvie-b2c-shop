@@ -68,7 +68,7 @@ export function LogisticsModal({ open, orderNo, onClose }: LogisticsModalProps) 
       open={open}
       onClose={onClose}
       title="物流信息"
-      description={orderNo ? `订单号：${orderNo}` : undefined}
+
       size="md"
       footer={
         <Button variant="outline" size="md" onClick={onClose}>
@@ -99,7 +99,7 @@ export function LogisticsModal({ open, orderNo, onClose }: LogisticsModalProps) 
           icon="truck"
           size="sm"
           title="暂无物流信息"
-          description="订单发货后，可在这里查看快递公司与物流轨迹。"
+
         />
       ) : (
         <div>

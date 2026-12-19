@@ -1,22 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import {
-  Button,
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-  DataTable,
-  Empty,
-  Icon,
-  Skeleton,
-  Tag,
-  cn,
-  useToast,
-  type DataTableColumn,
-  type IconName,
-} from '@sylvie/ui';
+import { Button, Card, CardContent, CardHeader, CardTitle, DataTable, Empty, Icon, Skeleton, Tag, cn, useToast, type DataTableColumn, type IconName } from '@sylvie/ui';
 import { formatMoney } from '@sylvie/shared';
 import { adminClient, apiCall, getApiErrorCode, getErrorMessage } from '@/lib/api';
 import { Chart, type ChartOption } from '@/components/Chart';
@@ -101,7 +85,6 @@ interface MetricItem {
   key: string;
   label: string;
   value: string;
-  hint: string;
   icon: IconName;
   iconClass: string;
 }
@@ -123,7 +106,6 @@ function MetricCard({ item }: { item: MetricItem }) {
       <p className="mt-2 text-2xl font-semibold tracking-tight text-ink-900 tabular-nums">
         {item.value}
       </p>
-      <p className="mt-3 text-xs text-ink-500">{item.hint}</p>
     </Card>
   );
 }
@@ -212,7 +194,6 @@ export default function InventoryReportPage() {
         key: 'skuCount',
         label: 'SKU 总数',
         value: data.skuCount.toLocaleString('zh-CN'),
-        hint: '全部商品 SKU 数量',
         icon: 'box',
         iconClass: 'bg-info-50 text-info-600',
       },
@@ -220,7 +201,6 @@ export default function InventoryReportPage() {
         key: 'totalStock',
         label: '库存总量',
         value: data.totalStock.toLocaleString('zh-CN'),
-        hint: '各 SKU 库存数量合计',
         icon: 'boxes',
         iconClass: 'bg-brand-50 text-brand-600',
       },
@@ -228,7 +208,6 @@ export default function InventoryReportPage() {
         key: 'totalStockValue',
         label: '库存总金额',
         value: formatMoney(data.totalStockValue),
-        hint: '按成本价估算的库存金额',
         icon: 'wallet',
         iconClass: 'bg-success-50 text-success-600',
       },
@@ -236,8 +215,6 @@ export default function InventoryReportPage() {
         key: 'lowStockCount',
         label: '低库存 SKU',
         value: data.lowStockCount.toLocaleString('zh-CN'),
-        hint:
-          data.lowStockCount > 0 ? '低于库存预警值，建议及时补货' : '当前没有低于预警值的 SKU',
         icon: 'alert-circle',
         iconClass:
           data.lowStockCount > 0 ? 'bg-warning-50 text-warning-600' : 'bg-ink-100 text-ink-500',
@@ -246,7 +223,6 @@ export default function InventoryReportPage() {
         key: 'slowMovingCount',
         label: '滞销 SKU',
         value: data.slowMovingCount.toLocaleString('zh-CN'),
-        hint: '近 90 天无销售记录的 SKU 数量',
         icon: 'history',
         iconClass:
           data.slowMovingCount > 0 ? 'bg-danger-50 text-danger-600' : 'bg-ink-100 text-ink-500',
@@ -255,7 +231,6 @@ export default function InventoryReportPage() {
         key: 'turnoverDays',
         label: '库存周转天数',
         value: data.turnoverDays ? `${data.turnoverDays} 天` : '—',
-        hint: '库存总金额 ÷ 近 30 天日均销售成本',
         icon: 'clock',
         iconClass: 'bg-info-50 text-info-600',
       },
@@ -365,7 +340,7 @@ export default function InventoryReportPage() {
     <div className="space-y-5">
       <PageHeader
         title="库存报表"
-        description="查看 SKU 库存总量、库存金额、低库存与滞销库存情况"
+
         actions={
           <Button
             variant="outline"
@@ -403,9 +378,7 @@ export default function InventoryReportPage() {
             <CardHeader>
               <div>
                 <CardTitle>滞销库存金额 Top 10</CardTitle>
-                <CardDescription className="mt-1">
-                  按库存金额降序展示前 10 个滞销 SKU（近 90 天无销量）
-                </CardDescription>
+                
               </div>
               <Tag
                 tone={chartRows.length > 0 ? 'danger' : 'neutral'}
@@ -425,7 +398,7 @@ export default function InventoryReportPage() {
                       size="sm"
                       icon="boxes"
                       title="暂无滞销库存"
-                      description="近 90 天内所有 SKU 均有销售，暂无滞销库存"
+
                     />
                   </div>
                 )}
@@ -463,7 +436,7 @@ export default function InventoryReportPage() {
                 size="sm"
                 icon="boxes"
                 title="暂无滞销 SKU"
-                description="近 90 天内所有 SKU 均有销售，库存周转良好"
+
               />
             }
           />

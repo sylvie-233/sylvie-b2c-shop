@@ -5,7 +5,6 @@ import { Icon } from '@sylvie/ui';
 
 export interface SectionTitleProps {
   title: ReactNode;
-  subtitle?: ReactNode;
   /** 右侧「查看更多」跳转地址；传 undefined 不展示 */
   moreHref?: string;
   moreLabel?: ReactNode;
@@ -16,10 +15,9 @@ export interface SectionTitleProps {
   className?: string;
 }
 
-/** 统一区块标题：橙色竖条 + 主标题 + 副标题 + 右侧操作/查看更多。 */
+/** 统一区块标题：主标题 + 右侧操作/查看更多。 */
 export function SectionTitle({
   title,
-  subtitle,
   moreHref,
   moreLabel = '查看更多',
   action,
@@ -30,18 +28,13 @@ export function SectionTitle({
   const Heading = as;
 
   return (
-    <div className={cn('flex items-end justify-between gap-4', className)}>
-      <div className="min-w-0">
-        <Heading
-          id={id}
-          className="truncate text-lg font-semibold tracking-tight text-ink-900 sm:text-xl"
-        >
-          {title}
-        </Heading>
-        {subtitle ? (
-          <p className="mt-1 text-xs leading-5 text-ink-500 sm:text-[13px]">{subtitle}</p>
-        ) : null}
-      </div>
+    <div className={cn('flex items-center justify-between gap-4', className)}>
+      <Heading
+        id={id}
+        className="min-w-0 truncate text-lg font-semibold tracking-tight text-ink-900 sm:text-xl"
+      >
+        {title}
+      </Heading>
 
       {action ? (
         <div className="shrink-0">{action}</div>

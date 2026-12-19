@@ -298,7 +298,7 @@ export function DiffsTab({ initialBillId }: DiffsTabProps) {
               size="sm"
               icon="alert-circle"
               title="暂无对账差异"
-              description="当前筛选条件下没有对账差异记录，可调整账单 ID 或处理状态"
+
             />
           }
           pagination={{

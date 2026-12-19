@@ -97,7 +97,7 @@ export function PriceModal({ order, onClose, onUpdated }: PriceModalProps) {
         if (!submitting) onClose();
       }}
       title="订单改价"
-      description={`订单号 ${order.orderNo} · 仅待付款订单可改价`}
+
       closeOnOverlayClick={!submitting}
       footer={
         <>
@@ -139,7 +139,7 @@ export function PriceModal({ order, onClose, onUpdated }: PriceModalProps) {
           required
           htmlFor="order-price-amount"
           error={errors.payAmount}
-          hint="需大于 0，且不高于原应付金额、不低于成本价"
+
         >
           <Input
             id="order-price-amount"

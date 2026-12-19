@@ -11,13 +11,9 @@ import {
   useToast,
 } from '@sylvie/ui';
 import { adminClient, apiCall, getErrorMessage } from '@/lib/api';
-import { FormErrorBanner, FormHint } from './Feedback';
+import { FormErrorBanner } from './Feedback';
 import { PermissionTree } from './PermissionTree';
-import {
-  ACCOUNT_PATTERN,
-  DATA_SCOPE_HINTS,
-  DATA_SCOPE_OPTIONS,
-} from './systemMeta';
+import { ACCOUNT_PATTERN, DATA_SCOPE_OPTIONS } from './systemMeta';
 
 type RoleItemDto = components['schemas']['RoleItemDto'];
 type RoleSaveRequest = components['schemas']['RoleSaveRequest'];
@@ -177,18 +173,14 @@ export function RoleFormModal({
       open={open}
       onClose={close}
       title={mode === 'create' ? '新增角色' : '编辑角色'}
-      description={
-        mode === 'create'
-          ? '创建角色并配置数据范围与菜单/按钮权限，可随后分配给管理员。'
-          : `编辑角色 ${role?.code ?? ''} 的基础信息与权限。内置角色不可停用或删除。`
-      }
+
       size="xl"
       closeOnOverlayClick={!submitting}
       closeOnEscape={!submitting}
       footer={
         <>
           {treeUnavailable ? (
-            <span className="mr-auto text-xs text-ink-500">权限树加载完成后才可保存角色</span>
+            <span className="mr-auto text-xs text-ink-500">权限树未加载</span>
           ) : null}
           <Button variant="outline" size="md" onClick={close} disabled={submitting}>
             取消
@@ -215,7 +207,7 @@ export function RoleFormModal({
               htmlFor="role-form-code"
               required={mode === 'create'}
               error={errors.code}
-              hint={mode === 'create' ? '2–32 位字母、数字或下划线，创建后不可修改' : '角色编码创建后不可修改'}
+
             >
               <Input
                 id="role-form-code"
@@ -250,7 +242,7 @@ export function RoleFormModal({
               label="数据范围"
               htmlFor="role-form-data-scope"
               required
-              hint={DATA_SCOPE_HINTS[dataScope]}
+
             >
               <Select
                 id="role-form-data-scope"
@@ -267,11 +259,7 @@ export function RoleFormModal({
             <FormField
               label="状态"
               htmlFor="role-form-status"
-              hint={
-                isSystem
-                  ? '内置角色受系统保护，不可停用'
-                  : '停用后，拥有该角色的管理员将无法使用对应权限'
-              }
+
             >
               <div className="flex items-center gap-3 rounded-xl border border-ink-200 bg-ink-50/40 px-3.5 py-2.5">
                 <Switch
@@ -315,11 +303,6 @@ export function RoleFormModal({
               </span>
               <span className="text-xs text-ink-400">菜单 / 按钮 / 接口权限</span>
             </div>
-            {isSystem ? (
-              <FormHint tone="warning">
-                当前为内置角色：可调整权限与名称，但不可停用；修改权限将立即影响拥有该角色的管理员。
-              </FormHint>
-            ) : null}
             <PermissionTree
               nodes={tree}
               selectedIds={permissionIds}

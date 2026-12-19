@@ -225,9 +225,6 @@ export function FilterControls({
       {/* 商品属性（同属性多值 OR，不同属性 AND） */}
       <section aria-labelledby="filter-attr-title" className="border-t border-ink-100 pt-5">
         <SectionHeading id="filter-attr-title" title="商品属性" />
-        <p className="mb-3 text-[11px] leading-4 text-ink-400">
-          同一属性可多选（任一满足），不同属性需同时满足
-        </p>
         {attrsLoading ? (
           <div className="space-y-4">
             <div>

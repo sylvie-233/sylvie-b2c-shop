@@ -212,7 +212,7 @@ export function FavoritesView() {
   if (favoritesQuery.isError && !favoritesQuery.data) {
     return (
       <div className="space-y-5">
-        <MemberPageHeader title="我的收藏" description="收藏心仪好物，随时回来看" />
+        <MemberPageHeader title="我的收藏" />
         <MemberQueryError
           title="收藏列表加载失败"
           message={getErrorMessage(favoritesQuery.error)}
@@ -253,7 +253,7 @@ export function FavoritesView() {
     <div className="space-y-5">
       <MemberPageHeader
         title="我的收藏"
-        description="收藏心仪好物，随时回来查看与购买"
+
         action={
           <Link
             href="/search"
@@ -277,7 +277,7 @@ export function FavoritesView() {
           <EmptyBlock
             icon="heart"
             title="还没有收藏的商品"
-            description="看到喜欢的商品点击收藏，方便随时回来看；收藏的商品也会保存在这里。"
+
             actionLabel="去逛逛"
             actionHref="/search"
           />
@@ -425,7 +425,7 @@ export function FavoritesView() {
         onClose={() => setBatchConfirmOpen(false)}
         onConfirm={handleBatchRemove}
         title={`确认取消收藏选中的 ${selectedIds.size} 件商品？`}
-        description="取消后商品将从收藏列表中移除，可随时在商品详情页重新收藏。"
+
         confirmText="确认取消收藏"
         tone="danger"
         loading={batchRemoving}

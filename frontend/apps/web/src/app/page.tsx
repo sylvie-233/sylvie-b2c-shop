@@ -6,7 +6,6 @@ import { Icon } from '@sylvie/ui';
 import { AnnouncementBar } from '@/components/home/AnnouncementBar';
 import { FloorRenderer } from '@/components/home/FloorRenderer';
 import { ProductWaterfall } from '@/components/home/ProductWaterfall';
-import { ServicePromises } from '@/components/home/ServicePromises';
 import { createServerClient } from '@/lib/api';
 import type {
   HomeAnnouncementDto,
@@ -74,11 +73,6 @@ function HomeFallback({ variant }: { variant: 'error' | 'empty' }) {
         <h2 className="mt-4 text-lg font-semibold tracking-tight text-ink-900 sm:text-xl">
           {isError ? '首页内容暂时无法加载' : '首页内容准备中'}
         </h2>
-        <p className="mt-2 text-sm leading-6 text-ink-500">
-          {isError
-            ? '可能是网络或服务暂时不可用，请稍后重试，或直接逛逛全部商品。'
-            : '运营正在配置首页内容，你可以先逛逛全部商品。'}
-        </p>
         <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
           <a
             href="/"
@@ -137,12 +131,10 @@ export default async function HomePage() {
           <HomeFallback variant="error" />
         )}
 
-        <ServicePromises />
-
         {recommendations.length > 0 ? (
           <ProductWaterfall
             title="为你推荐"
-            subtitle="懂你的喜好，精选科技好物"
+
             products={recommendations}
             moreHref="/search"
           />

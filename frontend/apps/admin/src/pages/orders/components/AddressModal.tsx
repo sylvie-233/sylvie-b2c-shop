@@ -129,7 +129,7 @@ export function AddressModal({ order, onClose, onUpdated }: AddressModalProps) {
         if (!submitting) onClose();
       }}
       title="修改收货地址"
-      description={`订单号 ${order.orderNo} · 仅待发货订单可修改`}
+
       size="lg"
       closeOnOverlayClick={!submitting}
       footer={
@@ -258,7 +258,7 @@ export function AddressModal({ order, onClose, onUpdated }: AddressModalProps) {
             label="邮政编码"
             htmlFor="order-address-postal"
             error={errors.postalCode}
-            hint="选填，最多 10 位"
+
           >
             <Input
               id="order-address-postal"

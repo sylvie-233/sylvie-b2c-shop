@@ -106,7 +106,7 @@ export function DiffHandleModal({ diff, onClose, onSuccess }: DiffHandleModalPro
       open
       onClose={submitting ? () => undefined : onClose}
       title="处理对账差异"
-      description={`账单 #${diff.billId} · ${diffTypeLabel(diff.diffType, diff.diffTypeText)}`}
+
       size="md"
       closeOnOverlayClick={!submitting}
       closeOnEscape={!submitting}
@@ -160,7 +160,7 @@ export function DiffHandleModal({ diff, onClose, onSuccess }: DiffHandleModalPro
               disabled={submitting}
               onChange={() => setResultStatus('1')}
               label="已处理"
-              description="已核实并完成调账或线下处理"
+
             />
             <Radio
               name="diff-handle-result"
@@ -169,7 +169,7 @@ export function DiffHandleModal({ diff, onClose, onSuccess }: DiffHandleModalPro
               disabled={submitting}
               onChange={() => setResultStatus('2')}
               label="已忽略"
-              description="确认无需处理，仅留档记录"
+
             />
           </div>
         </FormField>
@@ -179,7 +179,7 @@ export function DiffHandleModal({ diff, onClose, onSuccess }: DiffHandleModalPro
           required
           htmlFor="diff-handle-remark"
           error={remarkError}
-          hint={`最多 ${REMARK_MAX_LENGTH} 字，将记录到差异处理信息中`}
+
         >
           <Textarea
             id="diff-handle-remark"

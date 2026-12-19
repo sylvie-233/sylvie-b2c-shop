@@ -311,7 +311,7 @@ export default function StockOrdersPage() {
     <div className="space-y-5">
       <PageHeader
         title="入出库单"
-        description="简化入库/出库单据：选择商品与数量并确认后批量变更库存、写入流水；入库将触发到货提醒通知"
+
         actions={
           <>
             <Button
@@ -399,7 +399,7 @@ export default function StockOrdersPage() {
             <Empty
               icon="boxes"
               title="暂无入库/出库单"
-              description="新建入库单或出库单，确认后批量调整库存"
+
             />
           }
         />
@@ -444,7 +444,7 @@ export default function StockOrdersPage() {
             </FormField>
           </div>
 
-          <FormField label="添加商品" hint="按商品名称 / SKU 编码搜索，点击加入明细">
+          <FormField label="添加商品">
             <SearchInput
               value={skuKeyword}
               onChange={setSkuKeyword}
@@ -593,13 +593,7 @@ export default function StockOrdersPage() {
         onClose={() => setActionTarget(null)}
         tone={actionTarget?.action === 'confirm' ? 'default' : 'danger'}
         title={actionTarget?.action === 'confirm' ? '确认单据并变更库存？' : '确认取消单据？'}
-        description={
-          actionTarget
-            ? actionTarget.action === 'confirm'
-              ? `确认后将按${actionTarget.order.typeText}明细批量${actionTarget.order.type === 0 ? '增加' : '减少'}库存并写入流水，操作不可撤销。`
-              : `取消后单据 ${actionTarget.order.orderNo} 不会影响库存，且不可恢复。`
-            : ''
-        }
+
         confirmText={actionTarget?.action === 'confirm' ? '确认执行' : '取消单据'}
         onConfirm={handleAction}
       />

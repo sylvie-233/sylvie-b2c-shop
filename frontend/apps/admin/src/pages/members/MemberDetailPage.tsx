@@ -2,23 +2,7 @@ import { useCallback, useMemo, useState } from 'react';
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate, useParams } from 'react-router';
 import type { components } from '@sylvie/api-client';
-import {
-  Button,
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-  DataTable,
-  Empty,
-  Icon,
-  Skeleton,
-  StatusBadge,
-  Tag,
-  cn,
-  useToast,
-  type DataTableColumn,
-} from '@sylvie/ui';
+import { Button, Card, CardContent, CardHeader, CardTitle, DataTable, Empty, Icon, Skeleton, StatusBadge, Tag, cn, useToast, type DataTableColumn } from '@sylvie/ui';
 import { AFTER_SALE_STATUS, ORDER_STATUS, formatDateTime, formatMoney } from '@sylvie/shared';
 import { adminClient, apiCall, getApiErrorCode, getErrorMessage } from '@/lib/api';
 import { useAdminPerm } from '@/lib/permissions';
@@ -422,7 +406,7 @@ export default function MemberDetailPage() {
   if (!validId) {
     return (
       <div className="space-y-5">
-        <PageHeader title="会员详情" description={`会员 ID ${idParam || '—'}`} />
+        <PageHeader title="会员详情" />
         <MemberDetailError message="会员 ID 无效，无法加载会员详情" onBack={goBack} />
       </div>
     );
@@ -433,7 +417,7 @@ export default function MemberDetailPage() {
       <div className="space-y-5">
         <PageHeader
           title="会员详情"
-          description={`会员 ID #${memberId}`}
+
           actions={headerBackButton}
         />
         <MemberDetailSkeleton />
@@ -447,7 +431,7 @@ export default function MemberDetailPage() {
       <div className="space-y-5">
         <PageHeader
           title="会员详情"
-          description={`会员 ID #${memberId}`}
+
           actions={headerBackButton}
         />
         <MemberDetailError
@@ -467,7 +451,6 @@ export default function MemberDetailPage() {
   const pointLogs = logsQuery.data?.list ?? [];
   const pointTotal = logsQuery.data?.total ?? 0;
   const recentOrders = ordersQuery.data?.list ?? [];
-  const recentOrdersTotal = ordersQuery.data?.total ?? 0;
   const logsRefreshError = logsQuery.error && logsQuery.data ? logsQuery.error : null;
   const ordersRefreshError = ordersQuery.error && ordersQuery.data ? ordersQuery.error : null;
   const disabling = profile.status === 0;
@@ -513,8 +496,14 @@ export default function MemberDetailPage() {
   return (
     <div className="space-y-5">
       <PageHeader
-        title="会员详情"
-        description={`会员 #${profile.id} · ${profile.nickname || '未设置昵称'} · ${profile.mobile || '—'}`}
+        title={
+          <span className="flex min-w-0 items-baseline gap-2">
+            <span className="shrink-0">会员详情</span>
+            <span className="truncate font-mono text-sm font-normal text-ink-500">
+              #{profile.id}
+            </span>
+          </span>
+        }
         actions={headerActions}
       />
 
@@ -631,9 +620,7 @@ export default function MemberDetailPage() {
             <CardHeader>
               <div>
                 <CardTitle>优惠券</CardTitle>
-                <CardDescription className="mt-1">
-                  会员领取与使用的优惠券记录
-                </CardDescription>
+                
               </div>
               <Tag tone="neutral" variant="soft" size="sm">
                 共 {(couponsQuery.data?.total ?? 0).toLocaleString('zh-CN')} 张
@@ -646,7 +633,7 @@ export default function MemberDetailPage() {
                   <Skeleton className="h-10 w-full" />
                 </div>
               ) : (couponsQuery.data?.list ?? []).length === 0 ? (
-                <Empty size="sm" icon="ticket" title="暂无优惠券记录" description="该会员尚未领取过优惠券" />
+                <Empty size="sm" icon="ticket" title="暂无优惠券记录" />
               ) : (
                 <ul className="divide-y divide-ink-100">
                   {(couponsQuery.data?.list ?? []).map((item: MemberCouponItemDto) => {
@@ -686,7 +673,7 @@ export default function MemberDetailPage() {
               <CardHeader>
                 <div>
                   <CardTitle>售后记录</CardTitle>
-                  <CardDescription className="mt-1">该会员最近提交的售后申请</CardDescription>
+                  
                 </div>
                 <Tag tone="neutral" variant="soft" size="sm">
                   共 {(afterSalesQuery.data?.total ?? 0).toLocaleString('zh-CN')} 条
@@ -703,7 +690,7 @@ export default function MemberDetailPage() {
                     {getErrorMessage(afterSalesQuery.error, '售后记录加载失败')}
                   </p>
                 ) : (afterSalesQuery.data?.list ?? []).length === 0 ? (
-                  <Empty size="sm" icon="undo" title="暂无售后记录" description="该会员暂无售后申请" />
+                  <Empty size="sm" icon="undo" title="暂无售后记录" />
                 ) : (
                   <ul className="divide-y divide-ink-100">
                     {(afterSalesQuery.data?.list ?? []).map((item: AdminAfterSaleItemDto) => (
@@ -738,7 +725,7 @@ export default function MemberDetailPage() {
             <CardHeader>
               <div>
                 <CardTitle>积分流水</CardTitle>
-                <CardDescription className="mt-1">记录积分获取、抵扣与后台调整明细</CardDescription>
+                
               </div>
               <Tag tone="neutral" variant="soft" size="sm">
                 当前余额 {formatPoints(profile.pointsBalance)}
@@ -802,7 +789,7 @@ export default function MemberDetailPage() {
                         size="sm"
                         icon="history"
                         title="暂无积分流水"
-                        description="该会员尚无积分变动记录"
+
                       />
                     }
                     pagination={{
@@ -830,11 +817,7 @@ export default function MemberDetailPage() {
             <CardHeader>
               <div>
                 <CardTitle>最近订单</CardTitle>
-                <CardDescription className="mt-1">
-                  {canViewOrders && ordersQuery.data
-                    ? `共 ${recentOrdersTotal.toLocaleString('zh-CN')} 笔订单，展示最近 ${recentOrders.length} 笔`
-                    : '该会员最近的 10 笔订单'}
-                </CardDescription>
+                
               </div>
               {canViewOrders ? (
                 <Link
@@ -852,7 +835,7 @@ export default function MemberDetailPage() {
                   size="sm"
                   icon="eye-off"
                   title="无订单查看权限"
-                  description="当前账号未授予 order:view 权限，无法查看该会员的订单记录"
+
                 />
               ) : ordersQuery.isError && !ordersQuery.data ? (
                 <div
@@ -909,7 +892,7 @@ export default function MemberDetailPage() {
                         size="sm"
                         icon="file-text"
                         title="暂无订单"
-                        description="该会员尚未在商城下单"
+
                       />
                     }
                   />
@@ -926,7 +909,7 @@ export default function MemberDetailPage() {
             <CardHeader>
               <div>
                 <CardTitle>收货地址</CardTitle>
-                <CardDescription className="mt-1">会员维护的收货地址列表</CardDescription>
+                
               </div>
               <Tag tone="neutral" variant="soft" size="sm">
                 {addresses.length} 个
@@ -938,7 +921,7 @@ export default function MemberDetailPage() {
                   size="sm"
                   icon="map-pin"
                   title="暂无收货地址"
-                  description="该会员尚未添加收货地址"
+
                 />
               ) : (
                 <ul className="space-y-3">
@@ -981,7 +964,7 @@ export default function MemberDetailPage() {
             <CardHeader>
               <div>
                 <CardTitle>登录日志</CardTitle>
-                <CardDescription className="mt-1">最近 10 次登录记录</CardDescription>
+                
               </div>
               <Tag tone="neutral" variant="soft" size="sm">
                 {loginLogs.length} 条
@@ -993,7 +976,7 @@ export default function MemberDetailPage() {
                   size="sm"
                   icon="shield"
                   title="暂无登录日志"
-                  description="该会员尚无登录记录"
+
                 />
               ) : (
                 <ul className="divide-y divide-ink-100">

@@ -149,9 +149,7 @@ export function AttributeFormModal({
         if (!saving) onClose();
       }}
       title={isEdit ? `编辑属性「${attribute.name}」` : '新增类目属性'}
-      description={
-        isEdit ? '修改属性配置与可选值（同名属性值会保留）' : '为该类目添加用于商品参数展示或前台筛选的属性'
-      }
+
       size="lg"
       closeOnOverlayClick={!saving}
       closeOnEscape={!saving}
@@ -179,7 +177,7 @@ export function AttributeFormModal({
             label="所属类目"
             required
             htmlFor="attribute-category"
-            hint="新建时默认选中当前浏览类目"
+
           >
             <Select
               id="attribute-category"
@@ -214,13 +212,7 @@ export function AttributeFormModal({
             label="录入方式"
             required
             htmlFor="attribute-input-type"
-            hint={
-              inputType === 0
-                ? '从可选值中单选一个'
-                : inputType === 1
-                  ? '从可选值中勾选多个'
-                  : '手动输入文本，可不预设可选值'
-            }
+
           >
             <Select
               id="attribute-input-type"
@@ -233,7 +225,7 @@ export function AttributeFormModal({
               }}
             />
           </FormField>
-          <FormField label="状态" htmlFor="attribute-status" hint="停用后不作为前台筛选项展示">
+          <FormField label="状态" htmlFor="attribute-status">
             <Select
               id="attribute-status"
               value={status}
@@ -251,11 +243,7 @@ export function AttributeFormModal({
           label={needValues ? '可选值' : '可选值（自由输入类型可留空）'}
           required={needValues}
           id="attribute-values-field"
-          hint={
-            needValues
-              ? '输入后按回车或点击「添加」，按添加顺序保存；单个值不超过 128 个字符'
-              : '自由输入类型由运营在编辑商品时手动填写；也可预置建议值作为参考'
-          }
+
         >
           <TagInput
             value={values}
@@ -272,7 +260,7 @@ export function AttributeFormModal({
         </FormField>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-          <FormField label="排序" required htmlFor="attribute-sort" hint="数值越小越靠前">
+          <FormField label="排序" required htmlFor="attribute-sort">
             <Input
               id="attribute-sort"
               value={sort}
@@ -293,14 +281,14 @@ export function AttributeFormModal({
                 onCheckedChange={setIsFilter}
                 disabled={saving}
                 label="用于前台筛选"
-                description="开启且属性启用时出现在商品列表筛选条件中"
+
               />
               <Switch
                 checked={isParam}
                 onCheckedChange={setIsParam}
                 disabled={saving}
                 label="作为商品参数展示"
-                description="开启后在商品详情页参数区展示"
+
               />
             </div>
           </div>

@@ -210,7 +210,7 @@ export function HelpArticleFormModal({
       closeOnEscape={!submitting}
       size="xl"
       title={article ? `编辑文章 · #${article.id}` : '新增帮助文章'}
-      description="编写帮助中心文章，支持 HTML 正文预览、封面上传与定时发布"
+
       footer={
         <>
           <Button variant="outline" onClick={onClose} disabled={submitting}>
@@ -235,11 +235,11 @@ export function HelpArticleFormModal({
             role="alert"
             className="rounded-xl border border-warning-200 bg-warning-50 px-3.5 py-2.5 text-sm text-warning-700"
           >
-            还没有帮助分类，请先在左侧创建分类后再新增文章。
+            暂无帮助分类
           </div>
         ) : null}
 
-        <FormSection title="基础信息" description="所属分类、标题、封面与发布状态">
+        <FormSection title="基础信息">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <FormField
               label="所属分类"
@@ -304,20 +304,19 @@ export function HelpArticleFormModal({
                 max={1}
                 bizType="article"
                 uploadText="上传封面"
-                tip="可选；建议尺寸 1200×675，支持 JPG/PNG/WebP，单张不超过 5MB"
               />
             </FormField>
           </div>
         </FormSection>
 
-        <FormSection title="文章正文" description="支持 HTML，右侧/下方实时预览前台展示效果">
+        <FormSection title="文章正文">
           <div className="space-y-4">
             <FormField
               label="正文（HTML）"
               htmlFor="help-article-content"
               required
               error={errors.content}
-              hint="支持基础 HTML 标签（如 <h3>、<p>、<ul>、<strong>、<a>），不要粘贴脚本"
+
             >
               <Textarea
                 id="help-article-content"
@@ -344,14 +343,14 @@ export function HelpArticleFormModal({
           </div>
         </FormSection>
 
-        <FormSection title="排序与发布时间" description="排序值越小越靠前；发布时间可选">
+        <FormSection title="排序与发布时间">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <FormField
               label="排序值"
               htmlFor="help-article-sort"
               required
               error={errors.sort}
-              hint="同分类下按排序值升序展示"
+
             >
               <Input
                 id="help-article-sort"
@@ -369,7 +368,7 @@ export function HelpArticleFormModal({
               label="发布时间"
               htmlFor="help-article-published-at"
               error={errors.publishedAt}
-              hint="留空时：发布状态自动取当前时间，草稿不记录发布时间"
+
             >
               <Input
                 id="help-article-published-at"

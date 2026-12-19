@@ -10,7 +10,7 @@ import {
   useToast,
 } from '@sylvie/ui';
 import { adminClient, apiCall, getErrorMessage } from '@/lib/api';
-import { FormErrorBanner, FormHint } from './Feedback';
+import { FormErrorBanner } from './Feedback';
 import { ADMIN_STATUS_MAP } from './systemMeta';
 
 type AdminItemDto = components['schemas']['AdminItemDto'];
@@ -75,11 +75,7 @@ export function AdminStatusModal({ target, onClose, onSaved }: AdminStatusModalP
       open={open}
       onClose={close}
       title={disabling ? '确认禁用管理员？' : '确认启用管理员？'}
-      description={
-        disabling
-          ? '禁用后该管理员将无法登录后台，且现有登录令牌会立即失效。'
-          : '启用后该管理员可重新登录后台并恢复原有角色权限。'
-      }
+
       size="sm"
       closeOnOverlayClick={!submitting}
       closeOnEscape={!submitting}
@@ -122,9 +118,7 @@ export function AdminStatusModal({ target, onClose, onSaved }: AdminStatusModalP
               </span>
             ) : null}
           </div>
-          <FormHint tone={disabling ? 'warning' : 'info'}>
-            系统限制：不能修改自己的账号状态，也不能禁用超级管理员；如触发限制，后端会返回具体原因。
-          </FormHint>
+          
         </div>
       ) : null}
     </Modal>
@@ -211,11 +205,7 @@ export function AdminPasswordModal({ target, onClose, onSaved }: AdminPasswordMo
       open={Boolean(target)}
       onClose={close}
       title="重置管理员密码"
-      description={
-        target
-          ? `为 ${target.nickname}（@${target.username}）设置新密码，重置后其全部登录令牌将立即吊销。`
-          : undefined
-      }
+
       size="md"
       closeOnOverlayClick={!submitting}
       closeOnEscape={!submitting}
@@ -242,7 +232,7 @@ export function AdminPasswordModal({ target, onClose, onSaved }: AdminPasswordMo
           htmlFor="admin-reset-password"
           required
           error={errors.newPassword}
-          hint="6–32 位，建议包含字母、数字与符号"
+
         >
           <Input
             id="admin-reset-password"
@@ -282,7 +272,7 @@ export function AdminPasswordModal({ target, onClose, onSaved }: AdminPasswordMo
             invalid={Boolean(errors.confirmPassword)}
           />
         </FormField>
-        <FormHint>新密码保存后立即生效；该管理员下次登录需使用新密码，当前会话将被强制退出。</FormHint>
+        
       </form>
     </Modal>
   );

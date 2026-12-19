@@ -23,7 +23,6 @@ import { MemberQueryError } from './ui';
 interface QuickEntry {
   href: string;
   label: string;
-  description: string;
   icon: IconName;
   iconClass: string;
   bgClass: string;
@@ -33,7 +32,6 @@ const QUICK_ENTRIES: ReadonlyArray<QuickEntry> = [
   {
     href: '/member/addresses',
     label: '收货地址',
-    description: '管理常用地址',
     icon: 'map-pin',
     iconClass: 'text-brand-600',
     bgClass: 'bg-brand-50',
@@ -41,7 +39,6 @@ const QUICK_ENTRIES: ReadonlyArray<QuickEntry> = [
   {
     href: '/member/favorites',
     label: '我的收藏',
-    description: '心仪好物随时看',
     icon: 'heart',
     iconClass: 'text-danger-600',
     bgClass: 'bg-danger-50',
@@ -49,7 +46,6 @@ const QUICK_ENTRIES: ReadonlyArray<QuickEntry> = [
   {
     href: '/member/footprints',
     label: '我的足迹',
-    description: '找回浏览过的商品',
     icon: 'history',
     iconClass: 'text-info-600',
     bgClass: 'bg-info-50',
@@ -57,7 +53,6 @@ const QUICK_ENTRIES: ReadonlyArray<QuickEntry> = [
   {
     href: '/member/points',
     label: '我的积分',
-    description: '积分抵现与明细',
     icon: 'star',
     iconClass: 'text-warning-600',
     bgClass: 'bg-warning-50',
@@ -65,7 +60,6 @@ const QUICK_ENTRIES: ReadonlyArray<QuickEntry> = [
   {
     href: '/member/coupons',
     label: '我的优惠券',
-    description: '查看可用与过期券',
     icon: 'ticket',
     iconClass: 'text-brand-600',
     bgClass: 'bg-brand-50',
@@ -73,7 +67,6 @@ const QUICK_ENTRIES: ReadonlyArray<QuickEntry> = [
   {
     href: '/coupons',
     label: '领券中心',
-    description: '每日领专属好券',
     icon: 'sparkles',
     iconClass: 'text-success-600',
     bgClass: 'bg-success-50',
@@ -81,7 +74,6 @@ const QUICK_ENTRIES: ReadonlyArray<QuickEntry> = [
   {
     href: '/activities',
     label: '限时活动',
-    description: '秒杀满减不错过',
     icon: 'zap',
     iconClass: 'text-danger-600',
     bgClass: 'bg-danger-50',
@@ -89,7 +81,6 @@ const QUICK_ENTRIES: ReadonlyArray<QuickEntry> = [
   {
     href: '/help',
     label: '帮助中心',
-    description: '购物问题快速解答',
     icon: 'book-open',
     iconClass: 'text-ink-600',
     bgClass: 'bg-ink-100',
@@ -99,7 +90,6 @@ const QUICK_ENTRIES: ReadonlyArray<QuickEntry> = [
 interface StatCardConfig {
   key: string;
   label: string;
-  hint: string;
   href: string;
   icon: IconName;
   iconClass: string;
@@ -163,7 +153,6 @@ export function MemberOverview() {
     {
       key: 'unpaid',
       label: '待付款',
-      hint: '待支付订单',
       href: '/orders?status=0',
       icon: 'wallet',
       iconClass: 'text-warning-600',
@@ -173,7 +162,6 @@ export function MemberOverview() {
     {
       key: 'unshipped',
       label: '待发货',
-      hint: '等待商家发货',
       href: '/orders?status=1',
       icon: 'package',
       iconClass: 'text-info-600',
@@ -183,7 +171,6 @@ export function MemberOverview() {
     {
       key: 'unreceived',
       label: '待收货',
-      hint: '包裹运输中',
       href: '/orders?status=2',
       icon: 'truck',
       iconClass: 'text-brand-600',
@@ -193,7 +180,6 @@ export function MemberOverview() {
     {
       key: 'unread',
       label: '未读消息',
-      hint: '订单与系统通知',
       href: '/member/messages',
       icon: 'bell',
       iconClass: 'text-danger-600',
@@ -203,7 +189,6 @@ export function MemberOverview() {
     {
       key: 'coupons',
       label: '可用优惠券',
-      hint: '结算时直接抵扣',
       href: '/member/coupons',
       icon: 'ticket',
       iconClass: 'text-brand-600',
@@ -213,7 +198,6 @@ export function MemberOverview() {
     {
       key: 'points',
       label: '可用积分',
-      hint: '积分可抵扣现金',
       href: '/member/points',
       icon: 'star',
       iconClass: 'text-success-600',
@@ -408,7 +392,6 @@ export function MemberOverview() {
                   </p>
                 )}
                 <p className="mt-2 text-xs font-medium text-ink-700">{stat.label}</p>
-                <p className="mt-0.5 text-[11px] leading-4 text-ink-400">{stat.hint}</p>
               </div>
             </Link>
           ))}
@@ -436,13 +419,8 @@ export function MemberOverview() {
               >
                 <Icon name={entry.icon} size={19} />
               </span>
-              <span className="min-w-0">
-                <span className="block truncate text-sm font-semibold text-ink-900 group-hover:text-brand-700">
-                  {entry.label}
-                </span>
-                <span className="mt-0.5 block truncate text-[11px] text-ink-500">
-                  {entry.description}
-                </span>
+              <span className="min-w-0 truncate text-sm font-semibold text-ink-900 group-hover:text-brand-700">
+                {entry.label}
               </span>
             </Link>
           ))}
@@ -455,7 +433,7 @@ export function MemberOverview() {
           id="member-orders-title"
           as="h2"
           title="最近订单"
-          subtitle="查看最新订单状态与物流进度"
+
           moreHref="/orders"
           moreLabel="全部订单"
         />
@@ -494,7 +472,7 @@ export function MemberOverview() {
             <EmptyBlock
               icon="receipt"
               title="还没有订单"
-              description="快去挑选心仪的好物，下单后可在这里查看订单进度。"
+
               actionLabel="去逛逛"
               actionHref="/search"
               size="sm"
@@ -582,14 +560,6 @@ export function MemberOverview() {
           </ul>
         )}
       </section>
-
-      <p className="pt-1 text-center text-[11px] text-ink-400">
-        如需帮助，可前往{' '}
-        <Link href="/help" className="font-medium text-brand-600 hover:text-brand-700">
-          帮助中心
-        </Link>{' '}
-        或联系在线客服。
-      </p>
     </div>
   );
 }

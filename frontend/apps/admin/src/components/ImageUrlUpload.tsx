@@ -1,4 +1,4 @@
-import { useCallback, type ReactNode } from 'react';
+import { useCallback } from 'react';
 import { ImageUpload, useToast } from '@sylvie/ui';
 import { getErrorMessage } from '@/lib/api';
 import { uploadAdminFile, type AdminUploadBizType } from '@/lib/upload';
@@ -19,7 +19,6 @@ export interface ImageUrlUploadProps {
   disabled?: boolean;
   /** 单文件大小上限（MB），默认 5；传 0 不校验 */
   maxSizeMB?: number;
-  tip?: ReactNode;
   uploadText?: string;
   className?: string;
   /** 额外错误回调（失败时同时会 Toast 具体原因） */
@@ -39,7 +38,6 @@ export function ImageUrlUpload({
   multiple,
   disabled = false,
   maxSizeMB = 5,
-  tip,
   uploadText = '上传图片',
   className,
   onError,
@@ -69,7 +67,6 @@ export function ImageUrlUpload({
       multiple={multiple ?? max > 1}
       disabled={disabled}
       maxSizeMB={maxSizeMB}
-      tip={tip}
       uploadText={uploadText}
       className={className}
       onError={onError}

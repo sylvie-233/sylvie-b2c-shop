@@ -477,12 +477,7 @@ export function Header() {
             </div>
           ) : (
             <div className="space-y-3">
-              <div>
-                <p className="text-sm font-semibold text-ink-900">登录 Sylvie 商城</p>
-                <p className="mt-1 text-xs leading-5 text-ink-500">
-                  登录后可同步购物车、查看订单与专属优惠。
-                </p>
-              </div>
+              <p className="text-sm font-semibold text-ink-900">登录 Sylvie 商城</p>
               <Link
                 href="/login"
                 onClick={() => setMobileOpen(false)}
@@ -494,8 +489,6 @@ export function Header() {
             </div>
           )}
         </div>
-
-        <p className="text-center text-[11px] text-ink-400">正品保障 · 极速发货 · 7 天无理由退换</p>
       </Drawer>
     </header>
   );

@@ -184,17 +184,19 @@ export default function TrafficReportPage() {
   ];
 
   const summaryCards = [
-    { label: '访客数 UV', value: (summary?.uv ?? 0).toLocaleString('zh-CN'), hint: '页面浏览去重访客' },
-    { label: '浏览量 PV', value: (summary?.pv ?? 0).toLocaleString('zh-CN'), hint: '页面浏览总次数' },
-    { label: '下单数', value: (summary?.orderCount ?? 0).toLocaleString('zh-CN'), hint: `下单转化率 ${formatRate(summary?.orderConversionRate)}` },
-    { label: '支付数', value: (summary?.paidCount ?? 0).toLocaleString('zh-CN'), hint: `支付转化率 ${formatRate(summary?.payConversionRate)}` },
+    { label: '访客数 UV', value: (summary?.uv ?? 0).toLocaleString('zh-CN') },
+    { label: '浏览量 PV', value: (summary?.pv ?? 0).toLocaleString('zh-CN') },
+    { label: '下单数', value: (summary?.orderCount ?? 0).toLocaleString('zh-CN') },
+    { label: '支付数', value: (summary?.paidCount ?? 0).toLocaleString('zh-CN') },
+    { label: '下单转化率', value: formatRate(summary?.orderConversionRate) },
+    { label: '支付转化率', value: formatRate(summary?.payConversionRate) },
   ];
 
   return (
     <div className="space-y-5">
       <PageHeader
         title="流量来源"
-        description="按直接访问、搜索、分享、广告统计访客数、浏览量及各来源的下单/支付转化率"
+
         actions={
           <>
             <Button
@@ -246,8 +248,8 @@ export default function TrafficReportPage() {
 
       {query.isLoading ? (
         <div className="space-y-4">
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            {[0, 1, 2, 3].map((i) => (
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            {[0, 1, 2, 3, 4, 5].map((i) => (
               <Skeleton key={i} className="h-24 w-full" />
             ))}
           </div>
@@ -262,24 +264,18 @@ export default function TrafficReportPage() {
         </Card>
       ) : data ? (
         <div className="space-y-5">
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
             {summaryCards.map((item) => (
               <Card key={item.label} variant="outline" className="p-5">
                 <p className="text-xs text-ink-500">{item.label}</p>
                 <p className="mt-2 text-2xl font-semibold text-ink-900 tabular-nums">{item.value}</p>
-                <p className="mt-1.5 text-xs text-ink-400">{item.hint}</p>
               </Card>
             ))}
           </div>
 
           <Card>
             <CardHeader className="flex flex-row items-center justify-between gap-2">
-              <div>
-                <CardTitle>来源明细</CardTitle>
-                <p className="mt-1 text-xs text-ink-500">
-                  统计区间 {data.range.startDate} ~ {data.range.endDate}
-                </p>
-              </div>
+              <CardTitle>来源明细</CardTitle>
             </CardHeader>
             <CardContent className="px-0 pb-0">
               <DataTable
@@ -288,7 +284,7 @@ export default function TrafficReportPage() {
                 rowKey="source"
                 minWidth={860}
                 showColumnSettings={false}
-                empty={<Empty icon="trending-up" title="暂无流量数据" description="访客访问前台后将逐步产生统计数据" />}
+                empty={<Empty icon="trending-up" title="暂无流量数据" />}
               />
             </CardContent>
           </Card>

@@ -18,12 +18,7 @@ import {
 import { getErrorMessage, portalClient } from '@/lib/api';
 import { queryKeys } from '@/lib/query-keys';
 import { useAuthStore } from '@/stores/auth';
-import {
-  DevCodeHint,
-  FormErrorBanner,
-  MemberPageHeader,
-  MemberQueryError,
-} from './ui';
+import { FormErrorBanner, MemberPageHeader, MemberQueryError } from './ui';
 import { useSmsCountdown, type SmsCountdown } from './use-countdown';
 
 const MOBILE_PATTERN = /^1[3-9]\d{9}$/;
@@ -92,7 +87,6 @@ function SectionCard({
   iconClass,
   iconBgClass,
   title,
-  description,
   children,
   tone = 'default',
 }: {
@@ -100,7 +94,6 @@ function SectionCard({
   iconClass: string;
   iconBgClass: string;
   title: string;
-  description: string;
   children: ReactNode;
   tone?: 'default' | 'danger';
 }) {
@@ -120,7 +113,6 @@ function SectionCard({
         </span>
         <div className="min-w-0">
           <h2 className="text-base font-semibold text-ink-900">{title}</h2>
-          <p className="mt-1 text-xs leading-5 text-ink-500">{description}</p>
         </div>
       </div>
       <div className="pt-5">{children}</div>
@@ -241,8 +233,6 @@ export function SecurityView() {
   const [sendingOldCode, setSendingOldCode] = useState(false);
   const [sendingNewCode, setSendingNewCode] = useState(false);
   const [changingMobile, setChangingMobile] = useState(false);
-  const [oldDevCode, setOldDevCode] = useState<string | null>(null);
-  const [newDevCode, setNewDevCode] = useState<string | null>(null);
   const oldCountdown = useSmsCountdown(60);
   const newCountdown = useSmsCountdown(60);
 
@@ -268,12 +258,11 @@ export function SecurityView() {
     setSendingOldCode(true);
     setMobileError(null);
     try {
-      const result = await apiCall(
+      await apiCall(
         portalClient.POST('/api/portal/auth/sms-code', {
           body: { mobile: currentMobile, scene: 'bind' },
         }),
       );
-      setOldDevCode(result.devCode || null);
       setOldCode('');
       clearMobileError('oldCode');
       oldCountdown.start(60);
@@ -306,12 +295,11 @@ export function SecurityView() {
     setSendingNewCode(true);
     setMobileError(null);
     try {
-      const result = await apiCall(
+      await apiCall(
         portalClient.POST('/api/portal/auth/sms-code', {
           body: { mobile: target, scene: 'bind' },
         }),
       );
-      setNewDevCode(result.devCode || null);
       setNewCode('');
       clearMobileError('newCode');
       newCountdown.start(60);
@@ -373,8 +361,6 @@ export function SecurityView() {
       setOldCode('');
       setNewCode('');
       setNewMobile('');
-      setOldDevCode(null);
-      setNewDevCode(null);
       oldCountdown.reset();
       newCountdown.reset();
       setMobileErrors({});
@@ -423,7 +409,7 @@ export function SecurityView() {
     <div className="space-y-5">
       <MemberPageHeader
         title="账户安全"
-        description="管理登录密码、绑定手机与账户注销，保障您的账号安全"
+
       />
 
       {/* 修改密码 */}
@@ -432,7 +418,7 @@ export function SecurityView() {
         iconClass="text-brand-600"
         iconBgClass="bg-brand-50"
         title="修改登录密码"
-        description="定期更换密码可提升账户安全性；修改成功后需要使用新密码重新登录"
+
       >
         <form onSubmit={handlePasswordSubmit} noValidate className="space-y-4">
           <FormErrorBanner message={passwordError} />
@@ -440,7 +426,7 @@ export function SecurityView() {
           <FormField
             label="原密码"
             error={passwordErrors.oldPassword}
-            hint="如您是通过验证码自动注册、尚未设置过密码，可留空直接设置新密码"
+
             htmlFor="security-old-password"
           >
             <PasswordInput
@@ -463,7 +449,7 @@ export function SecurityView() {
               label="新密码"
               required
               error={passwordErrors.newPassword}
-              hint="6-32 位字符"
+
               htmlFor="security-new-password"
             >
               <PasswordInput
@@ -491,7 +477,7 @@ export function SecurityView() {
               label="确认新密码"
               required
               error={passwordErrors.confirmPassword}
-              hint="请再次输入新密码"
+
               htmlFor="security-confirm-password"
             >
               <PasswordInput
@@ -519,7 +505,6 @@ export function SecurityView() {
             >
               确认修改密码
             </Button>
-            <p className="text-xs text-ink-500">修改成功后将退出当前登录，需重新登录。</p>
           </div>
         </form>
       </SectionCard>
@@ -530,7 +515,7 @@ export function SecurityView() {
         iconClass="text-info-600"
         iconBgClass="bg-info-50"
         title="更换绑定手机号"
-        description="需同时验证当前手机号与新手机号，换绑后新手机号将用于登录与接收通知"
+
       >
         {profileQuery.isError && !profile ? (
           <MemberQueryError
@@ -612,16 +597,6 @@ export function SecurityView() {
                     </Button>
                   </div>
                 </FormField>
-                <DevCodeHint
-                  code={oldDevCode}
-                  onFill={() => {
-                    if (oldDevCode) {
-                      setOldCode(oldDevCode);
-                      clearMobileError('oldCode');
-                    }
-                  }}
-                  label="旧号验证码"
-                />
               </div>
 
               <div className="space-y-3 rounded-xl border border-ink-200/70 bg-surface p-4">
@@ -650,7 +625,6 @@ export function SecurityView() {
                     disabled={changingMobile}
                     onChange={(event) => {
                       setNewMobile(event.target.value.replace(/[^\d]/g, '').slice(0, 11));
-                      setNewDevCode(null);
                       clearMobileError('newMobile');
                     }}
                   />
@@ -696,16 +670,6 @@ export function SecurityView() {
                     </Button>
                   </div>
                 </FormField>
-                <DevCodeHint
-                  code={newDevCode}
-                  onFill={() => {
-                    if (newDevCode) {
-                      setNewCode(newDevCode);
-                      clearMobileError('newCode');
-                    }
-                  }}
-                  label="新号验证码"
-                />
               </div>
             </div>
 
@@ -719,9 +683,6 @@ export function SecurityView() {
               >
                 确认换绑手机号
               </Button>
-              <p className="text-xs text-ink-500">
-                换绑后请使用新手机号 + 验证码或密码登录，原手机号将无法登录。
-              </p>
             </div>
           </form>
         )}
@@ -733,32 +694,11 @@ export function SecurityView() {
         iconClass="text-danger-600"
         iconBgClass="bg-danger-50"
         title="注销账户"
-        description="注销申请提交后进入 7 天冷静期，冷静期结束后账号将被匿名化且无法恢复"
+
         tone="danger"
       >
         <div className="space-y-4">
-          <ul className="space-y-2 text-xs leading-5 text-ink-600 sm:text-sm">
-            <li className="flex items-start gap-2">
-              <Icon name="circle" size={7} className="mt-2 shrink-0 text-danger-500" />
-              <span>提交注销申请后，账号将立即退出登录且无法再次登录，进入 7 天冷静期。</span>
-            </li>
-            <li className="flex items-start gap-2">
-              <Icon name="circle" size={7} className="mt-2 shrink-0 text-danger-500" />
-              <span>
-                冷静期结束后系统将匿名化您的手机号并完成注销，届时账号、积分、优惠券与收藏等数据将不可恢复。
-              </span>
-            </li>
-            <li className="flex items-start gap-2">
-              <Icon name="circle" size={7} className="mt-2 shrink-0 text-danger-500" />
-              <span>为遵守法律法规，您的历史订单、售后与财务相关记录仍会依法留存。</span>
-            </li>
-            <li className="flex items-start gap-2">
-              <Icon name="circle" size={7} className="mt-2 shrink-0 text-danger-500" />
-              <span>申请前请确认已完成所有未完成订单、售后与退款处理。</span>
-            </li>
-          </ul>
-
-          <div className="flex flex-wrap items-center gap-3 border-t border-danger-200/70 pt-4">
+          <div className="border-t border-danger-200/70 pt-4">
             <Button
               variant="danger"
               size="lg"
@@ -767,7 +707,6 @@ export function SecurityView() {
             >
               申请注销账户
             </Button>
-            <p className="text-xs text-ink-500">此操作不可撤销，请谨慎确认。</p>
           </div>
         </div>
       </SectionCard>
@@ -779,30 +718,19 @@ export function SecurityView() {
         }}
         onConfirm={handleCancelAccount}
         title="确认申请注销账户？"
-        description="提交后账号将立即退出并进入 7 天冷静期，冷静期结束后完成匿名化注销。"
+
         confirmText="确认申请注销"
         tone="danger"
         loading={cancelling}
         confirmDisabled={!cancelAck}
         cancelDisabled={cancelling}
       >
-        <div className="space-y-3">
-          <div className="rounded-xl border border-danger-200 bg-danger-50 px-3.5 py-3 text-xs leading-5 text-danger-700">
-            <p className="font-semibold">注销后将产生以下影响：</p>
-            <ul className="mt-1.5 list-disc space-y-1 pl-4">
-              <li>账号立即退出登录，冷静期内无法再次登录；</li>
-              <li>7 天冷静期结束后手机号被匿名化，账号无法恢复；</li>
-              <li>积分、优惠券、收藏与足迹等权益将失效；</li>
-              <li>历史订单与财务数据按法律法规留存。</li>
-            </ul>
-          </div>
-          <Checkbox
-            checked={cancelAck}
-            disabled={cancelling}
-            onChange={(event) => setCancelAck(event.target.checked)}
-            label="我已阅读并理解上述注销影响，确认申请注销账号"
-          />
-        </div>
+        <Checkbox
+          checked={cancelAck}
+          disabled={cancelling}
+          onChange={(event) => setCancelAck(event.target.checked)}
+          label="确认申请注销账号"
+        />
       </ConfirmDialog>
     </div>
   );

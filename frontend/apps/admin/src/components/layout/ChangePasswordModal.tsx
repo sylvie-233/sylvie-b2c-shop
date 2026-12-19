@@ -117,7 +117,7 @@ export function ChangePasswordModal({ open, onClose }: ChangePasswordModalProps)
       open={open}
       onClose={close}
       title="修改密码"
-      description="修改成功后当前登录会话将失效，需要使用新密码重新登录。"
+
       size="md"
       closeOnOverlayClick={!submitting}
       closeOnEscape={!submitting}
@@ -195,10 +195,6 @@ export function ChangePasswordModal({ open, onClose }: ChangePasswordModalProps)
           />
         </FormField>
 
-        <p className="flex items-start gap-2 rounded-xl bg-ink-50 px-3 py-2.5 text-xs leading-5 text-ink-500">
-          <Icon name="info" size={14} className="mt-0.5 shrink-0 text-ink-400" />
-          <span>新密码长度需为 6–32 位，且不能与原密码相同。修改后该管理员的所有登录令牌将被吊销。</span>
-        </p>
       </form>
     </Modal>
   );

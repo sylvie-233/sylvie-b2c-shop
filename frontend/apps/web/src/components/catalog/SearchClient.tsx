@@ -225,7 +225,7 @@ function RecommendBlock({
   return (
     <ProductWaterfall
       title="热门推荐"
-      subtitle="大家正在关注的热销好物"
+
       products={products}
       moreHref={null}
     />
@@ -509,16 +509,7 @@ export function SearchClient() {
         </div>
 
         <div className="relative mx-auto max-w-2xl text-center">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-brand-100 bg-surface/80 px-3 py-1 text-xs font-medium text-brand-700 shadow-xs">
-            <Icon name="sparkles" size={13} />
-            发现好物
-          </span>
-          <h1 className="mt-3 text-2xl font-bold tracking-tight text-ink-900 sm:text-3xl">
-            搜一搜，找到心仪好物
-          </h1>
-          <p className="mt-2 text-sm leading-6 text-ink-500">
-            搜索商品名称、品牌或类目，如「手机」「耳机」「笔记本」
-          </p>
+          <h1 className="text-2xl font-bold tracking-tight text-ink-900 sm:text-3xl">商品搜索</h1>
 
           <div className="relative z-30 mx-auto mt-5 max-w-2xl">
             <form
@@ -725,9 +716,7 @@ export function SearchClient() {
               {history.length === 0 ? (
                 <div className="mt-3 flex flex-col items-center justify-center rounded-xl border border-dashed border-ink-200 px-4 py-8 text-center">
                   <Icon name="history" size={24} className="text-ink-300" />
-                  <p className="mt-2 text-xs leading-5 text-ink-400">
-                    暂无搜索历史，搜索过的关键词会保存在这里（最多 10 条）
-                  </p>
+                  <p className="mt-2 text-xs leading-5 text-ink-400">暂无搜索历史</p>
                 </div>
               ) : (
                 <div className="mt-3 flex flex-wrap gap-2">
@@ -858,7 +847,7 @@ export function SearchClient() {
                 <Empty
                   icon="search"
                   title={`没有找到与「${state.keyword}」相关的商品`}
-                  description="换个关键词试试，或者看看大家都在搜什么"
+
                   action={
                     activePrice ? (
                       <Button variant="outline" size="md" onClick={clearPrice}>
@@ -917,7 +906,7 @@ export function SearchClient() {
         onClose={() => setClearHistoryOpen(false)}
         tone="warning"
         title="清空搜索历史？"
-        description="清空后将删除本地保存的全部搜索记录，且无法恢复。"
+
         confirmText="清空"
         onConfirm={() => {
           setHistory([]);

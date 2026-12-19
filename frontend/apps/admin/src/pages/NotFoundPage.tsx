@@ -20,9 +20,6 @@ export default function NotFoundPage() {
         </div>
         <p className="mt-5 text-xs font-semibold tracking-[0.22em] text-brand-600">404 NOT FOUND</p>
         <h1 className="mt-2 text-2xl font-semibold tracking-tight text-ink-900">页面不存在</h1>
-        <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-ink-500">
-          您访问的页面可能已被移动、删除，或链接地址有误。请检查地址后重试。
-        </p>
         <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
           <Button
             leftIcon={<Icon name="home" size={16} />}

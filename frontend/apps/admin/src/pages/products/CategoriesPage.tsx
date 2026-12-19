@@ -1,20 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import {
-  Button,
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-  ConfirmDialog,
-  Empty,
-  Icon,
-  Skeleton,
-  StatusBadge,
-  Tag,
-  useToast,
-} from '@sylvie/ui';
+import { Button, Card, CardContent, CardHeader, CardTitle, ConfirmDialog, Empty, Icon, Skeleton, StatusBadge, Tag, useToast } from '@sylvie/ui';
 import { adminClient, apiCall, getApiErrorCode, getErrorMessage } from '@/lib/api';
 import { useAdminPerm } from '@/lib/permissions';
 import { PageHeader } from '@/components/PageHeader';
@@ -252,11 +238,7 @@ export default function CategoriesPage() {
     <div className="space-y-5">
       <PageHeader
         title="类目管理"
-        description={
-          treeQuery.data
-            ? `共 ${flat.length} 个类目 · 最多支持三级，同级按排序值升序展示`
-            : '维护多级商品类目与展示排序'
-        }
+
         actions={
           <>
             <Button
@@ -296,9 +278,7 @@ export default function CategoriesPage() {
             <CardHeader className="flex-wrap">
               <div className="min-w-0">
                 <CardTitle>类目树</CardTitle>
-                <CardDescription className="mt-1">
-                  点击箭头展开或收起子类目；同级类目可通过上移/下移调整展示顺序
-                </CardDescription>
+                
               </div>
               <div className="flex shrink-0 flex-wrap items-center gap-2">
                 <Button
@@ -326,11 +306,7 @@ export default function CategoriesPage() {
                 <Empty
                   icon="folder"
                   title="暂无类目"
-                  description={
-                    canManage
-                      ? '创建一级类目开始搭建商品分类体系，最多支持三级'
-                      : '尚未配置任何商品类目'
-                  }
+
                   action={
                     canManage ? (
                       <Button
@@ -498,11 +474,7 @@ export default function CategoriesPage() {
         }}
         tone="danger"
         title="确认删除类目？"
-        description={
-          deleteTarget
-            ? `「${deleteTarget.name}」删除后不可恢复；存在子类目或关联商品时无法删除。`
-            : undefined
-        }
+
         confirmText="确认删除"
         onConfirm={handleDeleteConfirm}
       >

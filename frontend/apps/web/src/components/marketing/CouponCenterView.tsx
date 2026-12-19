@@ -239,14 +239,12 @@ function CouponCenterCard({
         <div className="mt-auto flex items-center justify-between gap-3 border-t border-ink-100 pt-4">
           <span className="min-w-0 text-[11px] leading-4 text-ink-500">
             {soldOut
-              ? '本券已全部领完'
+              ? '已领完'
               : reachedLimit
-                ? `已达每人限领上限（${coupon.perUserLimit} 张）`
+                ? `已达上限（${coupon.perUserLimit} 张）`
                 : loggedIn && claimedOnce
                   ? `已领 ${coupon.claimedCount} 张，还可领 ${remainingForUser} 张`
-                  : !loggedIn
-                    ? '登录后即可领取'
-                    : '领取后可在「我的优惠券」查看'}
+                  : ''}
           </span>
 
           {soldOut ? (
@@ -429,16 +427,9 @@ export function CouponCenterView() {
         />
         <div className="relative flex flex-wrap items-center justify-between gap-4">
           <div className="min-w-0">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-surface px-3 py-1 text-xs font-semibold text-brand-600 shadow-xs ring-1 ring-brand-100">
-              <Icon name="ticket" size={13} />
-              COUPON CENTER
-            </span>
-            <h1 className="mt-3 text-2xl font-bold tracking-tight text-ink-900 sm:text-3xl">
+            <h1 className="text-2xl font-bold tracking-tight text-ink-900 sm:text-3xl">
               领券中心
             </h1>
-            <p className="mt-2 max-w-xl text-xs leading-6 text-ink-500 sm:text-sm">
-              先领券，再下单。满减券、折扣券与新人专享券每日放送，结算时满足门槛即可自动抵扣。
-            </p>
           </div>
           <div className="flex flex-wrap items-center gap-2.5">
             <Link
@@ -489,15 +480,10 @@ export function CouponCenterView() {
                 className="inline-flex items-center gap-1 rounded-lg px-1.5 py-1 text-xs font-medium text-brand-600 transition-colors hover:bg-brand-50 hover:text-brand-700 focus-visible:ring-2 focus-visible:ring-brand-500/40 focus-visible:outline-none"
               >
                 <Icon name="user" size={13} />
-                登录后领取，查看已领数量
+                登录后领取
                 <Icon name="chevron-right" size={13} />
               </button>
-            ) : (
-              <span className="inline-flex items-center gap-1 text-xs text-ink-400">
-                <Icon name="check-circle" size={13} className="text-success-600" />
-                已登录，可领取优惠券
-              </span>
-            )}
+            ) : null}
           </div>
 
           {couponsQuery.isError ? (
@@ -512,11 +498,7 @@ export function CouponCenterView() {
               <EmptyBlock
                 icon="ticket"
                 title="暂无可领取的优惠券"
-                description={
-                  onlyClaimable && allCoupons.length > 0
-                    ? '当前没有您还可领取的优惠券，可查看全部优惠券或稍后再来。'
-                    : '优惠券正在加紧筹备中，先去看看限时活动与精选好物吧。'
-                }
+
                 action={
                   onlyClaimable && allCoupons.length > 0 ? (
                     <Button variant="outline" onClick={() => setOnlyClaimable(false)}>
@@ -557,10 +539,6 @@ export function CouponCenterView() {
                   </li>
                 ))}
               </ul>
-
-              <p className="text-center text-[11px] leading-5 text-ink-400">
-                优惠券的具体适用范围与叠加规则以结算页为准；领取后可在「我的优惠券」查看与使用。
-              </p>
             </>
           )}
         </>

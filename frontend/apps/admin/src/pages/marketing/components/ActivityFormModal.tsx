@@ -11,7 +11,7 @@ import {
   Textarea,
   useToast,
 } from '@sylvie/ui';
-import { formatDateTime, formatMoney } from '@sylvie/shared';
+import { formatMoney } from '@sylvie/shared';
 import {
   adminClient,
   apiCall,
@@ -262,8 +262,8 @@ function validateActivityForm(
     if (!raw) {
       errors.ruleJson =
         typeNum === 1
-          ? '请填写满减规则（或点击「填入示例」）'
-          : '请填写满赠规则（或点击「填入示例」）';
+          ? '请填写满减规则'
+          : '请填写满赠规则';
     } else {
       let parseOk = true;
       let parsed: unknown = null;
@@ -450,11 +450,7 @@ export function ActivityFormModal({ detail, onClose }: ActivityFormModalProps) {
       closeOnEscape={!submitting}
       size="xl"
       title={detail ? `编辑活动 · ${detail.activityNo}` : '新增活动'}
-      description={
-        detail
-          ? `创建于 ${formatDateTime(detail.createdAt)}；仅草稿或启用中的活动可编辑，修改商品项不可低于已售与锁定数量。`
-          : '配置活动类型、时间、规则或活动商品；单品活动同一 SKU 在重叠时间仅可参与一个活动。'
-      }
+
       footer={
         <>
           <Button variant="outline" onClick={onClose} disabled={submitting}>
@@ -489,7 +485,7 @@ export function ActivityFormModal({ detail, onClose }: ActivityFormModalProps) {
         ) : null}
         {formError ? <FormErrorAlert message={formError} /> : null}
 
-        <FormSection title="基础信息" description="活动名称、类型与说明">
+        <FormSection title="基础信息">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <FormField
               label="活动名称"
@@ -530,7 +526,7 @@ export function ActivityFormModal({ detail, onClose }: ActivityFormModalProps) {
               label="活动说明"
               htmlFor="activity-description"
               error={errors.description}
-              hint="展示在前台活动详情，最多 255 字"
+
               className="sm:col-span-2"
             >
               <Textarea
@@ -545,7 +541,7 @@ export function ActivityFormModal({ detail, onClose }: ActivityFormModalProps) {
           </div>
         </FormSection>
 
-        <FormSection title="时间与展示设置" description="活动起止时间、限购、封面与排序">
+        <FormSection title="时间与展示设置">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <FormField
               label="开始时间"
@@ -575,7 +571,7 @@ export function ActivityFormModal({ detail, onClose }: ActivityFormModalProps) {
               label="每人限购"
               htmlFor="activity-limit"
               error={errors.limitPerUser}
-              hint="0 表示不限；单品活动还会受商品项限购约束"
+
             >
               <Input
                 id="activity-limit"
@@ -587,7 +583,7 @@ export function ActivityFormModal({ detail, onClose }: ActivityFormModalProps) {
                 onChange={(event) => update('limitPerUser', event.target.value)}
               />
             </FormField>
-            <FormField label="排序值" htmlFor="activity-sort" error={errors.sort} hint="数值越小越靠前">
+            <FormField label="排序值" htmlFor="activity-sort" error={errors.sort}>
               <Input
                 id="activity-sort"
                 value={form.sort}
@@ -601,7 +597,7 @@ export function ActivityFormModal({ detail, onClose }: ActivityFormModalProps) {
             <FormField
               label="范围类型"
               htmlFor="activity-scope"
-              hint="用于前台分类展示；实际参与商品由活动商品项或规则决定"
+
             >
               <Select
                 id="activity-scope"
@@ -622,7 +618,6 @@ export function ActivityFormModal({ detail, onClose }: ActivityFormModalProps) {
                 max={1}
                 bizType="content"
                 uploadText="上传封面"
-                tip="用于前台活动列表/会场展示，建议 16:9；支持 JPG/PNG/WebP，单张不超过 5MB"
               />
             </FormField>
           </div>
@@ -631,7 +626,7 @@ export function ActivityFormModal({ detail, onClose }: ActivityFormModalProps) {
         {isItemType ? (
           <FormSection
             title="活动商品设置"
-            description="搜索商品并添加 SKU；活动价须大于 0 且低于原价，活动库存 / 限购为 0 表示不限"
+
           >
             <ActivityItemsEditor
               items={form.items}
@@ -643,11 +638,7 @@ export function ActivityFormModal({ detail, onClose }: ActivityFormModalProps) {
         ) : ruleType !== null ? (
           <FormSection
             title={ruleType === 1 ? '满减规则' : '满赠规则'}
-            description={
-              ruleType === 1
-                ? '满减活动按订单金额达到最高档位减对应金额'
-                : '满赠活动以 JSON 配置满额赠品或权益说明'
-            }
+
           >
             <ActivityRuleEditor
               key={ruleType}

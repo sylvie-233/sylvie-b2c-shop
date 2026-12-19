@@ -652,11 +652,7 @@ export function CartPageClient() {
           <EmptyBlock
             icon="shopping-cart"
             title="购物车还是空的"
-            description={
-              isLoggedIn
-                ? '去挑选心仪的好物，加入购物车后在这里统一结算。'
-                : '登录后购物车将自动同步到账户，随时随地下单更方便。'
-            }
+
             action={
               <div className="flex flex-wrap items-center justify-center gap-3">
                 <Link
@@ -749,13 +745,11 @@ export function CartPageClient() {
         >
           去结算
         </Button>
-        <p className="mt-2.5 text-center text-xs leading-5 text-ink-500">
-          {isLoggedIn
-            ? selectedQuantity > 0
-              ? '运费与优惠将在结算页计算'
-              : '请先勾选要结算的商品'
-            : '登录后结算，购物车商品将自动合并'}
-        </p>
+        {!isLoggedIn || selectedQuantity === 0 ? (
+          <p className="mt-2.5 text-center text-xs leading-5 text-ink-500">
+            {isLoggedIn ? '请先勾选要结算的商品' : '登录后结算，购物车商品将自动合并'}
+          </p>
+        ) : null}
       </div>
     </aside>
   );
@@ -1022,11 +1016,7 @@ export function CartPageClient() {
         open={confirmClearOpen}
         onClose={() => setConfirmClearOpen(false)}
         title="确认清空购物车？"
-        description={
-          isLoggedIn && invalidCount > 0
-            ? `将移除全部 ${lines.length} 件商品（含 ${invalidCount} 件失效商品），此操作不可恢复。`
-            : `将移除全部 ${lines.length} 件商品，此操作不可恢复。`
-        }
+
         confirmText="清空购物车"
         cancelText="再想想"
         tone="danger"

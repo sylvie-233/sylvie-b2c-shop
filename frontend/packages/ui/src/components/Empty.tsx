@@ -15,7 +15,7 @@ export interface EmptyProps extends Omit<HTMLAttributes<HTMLDivElement>, 'title'
 export const Empty = forwardRef<HTMLDivElement, EmptyProps>(function Empty(
   {
     title = '暂无数据',
-    description = '换个条件试试，或稍后再来看看',
+    description,
     icon = 'package',
     action,
     size = 'md',

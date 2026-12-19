@@ -139,11 +139,7 @@ export function DictTypeModal({
       open={open}
       onClose={close}
       title={mode === 'create' ? '新增字典类型' : '编辑字典类型'}
-      description={
-        mode === 'create'
-          ? '字典编码用于前台/接口按编码获取选项，创建后不可修改。'
-          : `修改字典类型 ${dictType?.code ?? ''} 的名称、状态与备注。`
-      }
+
       size="md"
       closeOnOverlayClick={!submitting}
       closeOnEscape={!submitting}
@@ -165,11 +161,7 @@ export function DictTypeModal({
           htmlFor="dict-type-code"
           required={mode === 'create'}
           error={errors.code}
-          hint={
-            mode === 'create'
-              ? '2–64 位小写字母、数字、下划线，如 order_source'
-              : '字典编码创建后不可修改'
-          }
+
         >
           <Input
             id="dict-type-code"
@@ -203,7 +195,7 @@ export function DictTypeModal({
         <FormField
           label="状态"
           htmlFor="dict-type-status"
-          hint="停用后前台公开字典接口将不再返回该类型下的字典项"
+
         >
           <div className="flex items-center gap-3 rounded-xl border border-ink-200 bg-ink-50/40 px-3.5 py-2.5">
             <Switch

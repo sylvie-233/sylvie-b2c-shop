@@ -86,11 +86,6 @@ export default function AttributesPage() {
       ? selectedCategoryId
       : (firstLeaf?.id ?? flat[0]?.id ?? null);
 
-  const activeCategory = useMemo(
-    () => flat.find((item) => item.id === activeCategoryId),
-    [activeCategoryId, flat],
-  );
-
   const categoryOptions = useMemo(
     () =>
       buildCategoryOptions(flat).map((item) => ({
@@ -165,11 +160,7 @@ export default function AttributesPage() {
       }}
       tone="danger"
       title="确认删除属性？"
-      description={
-        deleteTarget
-          ? `「${deleteTarget.name}」删除后不可恢复；商品中已填写的该属性值将不再展示。`
-          : undefined
-      }
+
       confirmText="确认删除"
       onConfirm={handleDeleteConfirm}
     >
@@ -200,11 +191,7 @@ export default function AttributesPage() {
     <div className="space-y-5">
       <PageHeader
         title="属性管理"
-        description={
-          activeCategory
-            ? `当前类目：${activeCategory.path} · 属性用于商品参数展示与前台筛选`
-            : '按类目维护商品属性、可选值与前台筛选条件'
-        }
+
         actions={
           <>
             <Button
@@ -251,7 +238,7 @@ export default function AttributesPage() {
           <Empty
             icon="folder"
             title="暂无可选类目"
-            description="类目属性需挂载在类目下，请先在类目管理中创建三级类目后再配置属性。"
+
             action={
               canViewCategories ? (
                 <Button
@@ -273,7 +260,7 @@ export default function AttributesPage() {
                 label="选择类目"
                 htmlFor="attribute-category-select"
                 className="w-full sm:max-w-lg"
-                hint="默认选中第一个三级类目，可按需切换其他类目"
+
               >
                 <Select
                   id="attribute-category-select"
@@ -314,7 +301,7 @@ export default function AttributesPage() {
                 size="sm"
                 icon="sliders"
                 title="请选择类目"
-                description="选择类目后即可查看并维护该类目的属性"
+
               />
             </Card>
           ) : attrsQuery.isLoading ? (
@@ -332,11 +319,7 @@ export default function AttributesPage() {
               <Empty
                 icon="sliders"
                 title="该类目暂无属性"
-                description={
-                  canManage
-                    ? '为该类目添加属性后，可在编辑商品时填写参数值，并用于前台列表筛选'
-                    : '该类目尚未配置任何属性'
-                }
+
                 action={
                   canManage ? (
                     <Button

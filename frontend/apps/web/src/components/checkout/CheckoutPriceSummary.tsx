@@ -170,11 +170,7 @@ export function CheckoutPriceSummary({
           </Button>
           {disabledReason ? (
             <p className="mt-2.5 text-center text-xs leading-5 text-warning-600">{disabledReason}</p>
-          ) : (
-            <p className="mt-2.5 text-center text-xs leading-5 text-ink-500">
-              提交后请尽快完成支付，超时订单将自动关闭
-            </p>
-          )}
+          ) : null}
         </div>
       ) : null}
     </div>

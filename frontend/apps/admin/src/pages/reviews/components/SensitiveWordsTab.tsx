@@ -85,7 +85,7 @@ function AddWordModal({ onClose, onSaved }: AddWordModalProps) {
         if (!saving) onClose();
       }}
       title="添加敏感词"
-      description="新增敏感词默认启用；命中后会员发布的评价、提问与回答将进入待审核状态"
+
       size="md"
       closeOnOverlayClick={!saving}
       closeOnEscape={!saving}
@@ -113,7 +113,7 @@ function AddWordModal({ onClose, onSaved }: AddWordModalProps) {
           required
           htmlFor="sensitive-word-input"
           error={error ?? undefined}
-          hint="1–64 个字符；已存在的敏感词会提示冲突"
+
         >
           <Input
             id="sensitive-word-input"
@@ -206,7 +206,7 @@ function ImportWordsModal({ onClose, onImported }: ImportWordsModalProps) {
       open
       onClose={handleClose}
       title="批量导入敏感词"
-      description="每行一个敏感词；重复词或长度超过 64 字的词会被自动跳过"
+
       size="lg"
       closeOnOverlayClick={!importing}
       closeOnEscape={!importing}
@@ -261,7 +261,7 @@ function ImportWordsModal({ onClose, onImported }: ImportWordsModalProps) {
           <div className="flex items-start gap-2 rounded-xl border border-info-200 bg-info-50 px-3.5 py-2.5 text-xs leading-5 text-info-700">
             <Icon name="info" size={15} className="mt-0.5 shrink-0" />
             <span>
-              本次提交 {words.length} 行；导入成功的敏感词默认启用。重复词、空行及超过 64 字的词会计入跳过数量。
+              本次提交 {words.length} 行
             </span>
           </div>
         </div>
@@ -289,9 +289,6 @@ function ImportWordsModal({ onClose, onImported }: ImportWordsModalProps) {
                 if (error) setError(null);
               }}
             />
-            <p className="mt-1.5 text-xs leading-4 text-ink-500">
-              空行会被忽略；单次建议不超过 500 行，重复词不会重复入库。
-            </p>
           </div>
 
           {error ? (
@@ -485,13 +482,7 @@ export function SensitiveWordsTab() {
       size="sm"
       icon="shield"
       title={filterActive ? '未找到匹配的敏感词' : '暂无敏感词'}
-      description={
-        filterActive
-          ? '换个关键词或清空筛选后再试'
-          : canManage
-            ? '添加或批量导入敏感词后，命中内容将自动进入待审核状态'
-            : '敏感词库为空'
-      }
+
       action={
         filterActive ? (
           <Button
@@ -638,11 +629,7 @@ export function SensitiveWordsTab() {
         }}
         tone="danger"
         title="确认删除敏感词？"
-        description={
-          deleteTarget
-            ? `删除「${deleteTarget.word}」后，该词将不再参与评价与问答敏感词检测，历史内容不受影响。`
-            : undefined
-        }
+
         confirmText="确认删除"
         onConfirm={handleDeleteConfirm}
       >

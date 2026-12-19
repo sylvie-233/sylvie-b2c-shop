@@ -33,9 +33,6 @@ export function NoPermissionPage({ permission }: NoPermissionPageProps) {
           403 FORBIDDEN
         </p>
         <h1 className="mt-2 text-2xl font-semibold tracking-tight text-ink-900">无访问权限</h1>
-        <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-ink-500">
-          当前账号没有访问该页面的权限。如需开通，请联系超级管理员为您的角色分配对应权限。
-        </p>
         {permission ? (
           <p className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-ink-100 px-2.5 py-1 font-mono text-xs text-ink-600">
             <span className="text-ink-400">所需权限</span>

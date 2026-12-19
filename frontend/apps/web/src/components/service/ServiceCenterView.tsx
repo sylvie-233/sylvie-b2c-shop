@@ -185,9 +185,6 @@ export function ServiceCenterView() {
     <div className="shop-container py-6 pb-24 md:py-8 md:pb-12">
       <div className="mb-6">
         <h1 className="text-2xl font-bold tracking-tight text-ink-900">客服中心</h1>
-        <p className="mt-1.5 text-sm text-ink-500">
-          遇到问题可联系在线客服，或提交投诉与建议，我们会在 24 小时内回复。
-        </p>
       </div>
 
       <div className="grid gap-5 lg:grid-cols-[1fr_360px]">
@@ -241,15 +238,11 @@ export function ServiceCenterView() {
           {/* 投诉与建议 */}
           <section className="rounded-2xl border border-ink-200 bg-surface p-5 sm:p-6">
             <h2 className="text-base font-semibold text-ink-900">投诉与建议</h2>
-            <p className="mt-1 text-sm text-ink-500">提交后自动生成工单，可在下方查看处理进度。</p>
 
             {createdTicket ? (
               <div className="mt-4 rounded-xl border border-success-200 bg-success-50/70 p-4">
                 <p className="text-sm font-medium text-success-700">
                   工单已提交，编号 {createdTicket.ticketNo}
-                </p>
-                <p className="mt-1 text-xs text-success-700/80">
-                  我们会尽快分配客服处理，回复将通过站内信通知您。
                 </p>
                 <div className="mt-3 flex gap-2">
                   <Button
@@ -301,7 +294,7 @@ export function ServiceCenterView() {
                   </FormField>
                 </div>
 
-                <FormField label="联系方式" hint="便于客服回访，默认使用账号手机号">
+                <FormField label="联系方式">
                   <Input
                     value={contact}
                     onChange={(event) => setContact(event.target.value)}
@@ -314,7 +307,7 @@ export function ServiceCenterView() {
                   label="问题描述"
                   required
                   error={errors.description}
-                  hint={`${description.length}/1000`}
+
                 >
                   <Textarea
                     value={description}
@@ -337,7 +330,6 @@ export function ServiceCenterView() {
                     maxSizeMB={PORTAL_IMAGE_MAX_SIZE_MB}
                     max={5}
                     onError={(error) => toast.error(getErrorMessage(error))}
-                    tip="支持 JPG/PNG/WebP，单张不超过 5MB"
                   />
                 </FormField>
 
@@ -364,7 +356,7 @@ export function ServiceCenterView() {
 
           {!isLoggedIn ? (
             <div className="mt-4 rounded-xl bg-ink-50 p-4 text-sm text-ink-500">
-              登录后可查看已提交的工单及客服回复。
+              登录后可查看工单
               <div className="mt-3">
                 <Link
                   href="/login?redirect=%2Fservice"
@@ -392,7 +384,7 @@ export function ServiceCenterView() {
             </div>
           ) : tickets.length === 0 ? (
             <div className="mt-4 rounded-xl bg-ink-50 p-4 text-sm text-ink-500">
-              暂无工单记录，有问题可在左侧提交。
+              暂无工单记录
             </div>
           ) : (
             <ul className="mt-4 space-y-2.5">

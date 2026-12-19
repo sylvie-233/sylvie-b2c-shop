@@ -208,13 +208,6 @@ function CategoryNav({
             })}
           </ul>
         )}
-
-        <div className="mt-2 rounded-xl bg-gradient-to-br from-ink-50 to-brand-50/60 px-3 py-3 text-xs">
-          <p className="font-semibold text-ink-800">没找到答案？</p>
-          <p className="mt-1 leading-5 text-ink-500">
-            可尝试更换关键词搜索，或查看商城公告了解最新活动与服务安排。
-          </p>
-        </div>
       </div>
     </aside>
   );
@@ -423,16 +416,9 @@ export function HelpCenterView() {
         />
         <div className="relative flex flex-wrap items-end justify-between gap-4">
           <div className="min-w-0">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-surface px-3 py-1 text-xs font-semibold text-brand-600 shadow-xs ring-1 ring-brand-100">
-              <Icon name="book-open" size={13} />
-              HELP CENTER
-            </span>
-            <h1 className="mt-3 text-2xl font-bold tracking-tight text-ink-900 sm:text-3xl">
+            <h1 className="text-2xl font-bold tracking-tight text-ink-900 sm:text-3xl">
               帮助中心
             </h1>
-            <p className="mt-2 max-w-xl text-xs leading-6 text-ink-500 sm:text-sm">
-              购物指南、配送方式、支付方式与售后服务常见问题解答，输入关键词快速找到答案。
-            </p>
           </div>
           <div className="flex flex-wrap items-center gap-3 text-xs text-ink-500">
             {categoriesQuery.isSuccess ? (
@@ -579,11 +565,7 @@ export function HelpCenterView() {
                   <EmptyBlock
                     icon="book-open"
                     title={hasFilter ? '没有找到相关文章' : '暂无帮助文章'}
-                    description={
-                      hasFilter
-                        ? '试试更换关键词、选择其他分类，或清空筛选查看全部帮助文章。'
-                        : '帮助内容正在整理中，如需协助可先查看商城公告或稍后再来。'
-                    }
+
                     action={
                       hasFilter ? (
                         <Button variant="outline" onClick={clearFilters}>

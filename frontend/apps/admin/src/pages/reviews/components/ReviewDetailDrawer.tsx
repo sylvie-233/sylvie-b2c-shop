@@ -66,7 +66,7 @@ export function ReviewDetailDrawer({
       onClose={onClose}
       size="lg"
       title={`评价详情 #${review.id}`}
-      description={`商品：${review.productName || '—'}`}
+
       footer={
         <>
           <Button variant="outline" size="md" onClick={onClose}>
@@ -147,7 +147,7 @@ export function ReviewDetailDrawer({
             </p>
           ) : (
             <p className="rounded-xl border border-dashed border-ink-200 px-3.5 py-3 text-xs text-ink-400">
-              用户未填写文字内容，仅提交了评分
+              未填写文字内容
             </p>
           )}
         </section>

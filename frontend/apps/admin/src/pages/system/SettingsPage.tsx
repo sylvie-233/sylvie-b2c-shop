@@ -1,20 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import type { components } from '@sylvie/api-client';
-import {
-  Button,
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-  ConfirmDialog,
-  Empty,
-  Icon,
-  Skeleton,
-  Tag,
-  useToast,
-} from '@sylvie/ui';
+import { Button, Card, CardContent, CardHeader, CardTitle, ConfirmDialog, Empty, Icon, Skeleton, Tag, useToast } from '@sylvie/ui';
 import { adminClient, apiCall, getErrorMessage } from '@/lib/api';
 import { useAdminPerm } from '@/lib/permissions';
 import { PageHeader } from '@/components/PageHeader';
@@ -225,7 +212,7 @@ export default function SettingsPage() {
     <div className="space-y-5">
       <PageHeader
         title="参数配置"
-        description="维护交易、运费、积分、库存等业务参数；仅提交发生变更的配置项，保存后即时生效。"
+
         actions={
           <>
             <Button
@@ -259,7 +246,7 @@ export default function SettingsPage() {
       {!canManage ? (
         <div className="flex items-start gap-2.5 rounded-xl border border-ink-200 bg-ink-50 px-4 py-3 text-sm text-ink-600">
           <Icon name="info" size={16} className="mt-0.5 shrink-0 text-ink-400" />
-          <span>当前账号没有参数配置修改权限，仅可查看参数内容。</span>
+          <span>仅可查看</span>
         </div>
       ) : null}
 
@@ -310,7 +297,7 @@ export default function SettingsPage() {
               <span className="flex min-w-0 items-center gap-2">
                 <Icon name="info" size={16} className="shrink-0" />
                 <span>
-                  已修改 <span className="font-semibold">{changedCount}</span> 项参数，尚未保存；保存时仅提交变更项。
+                  已修改 <span className="font-semibold">{changedCount}</span> 项参数
                 </span>
               </span>
               <div className="flex items-center gap-2">
@@ -339,7 +326,7 @@ export default function SettingsPage() {
               <Empty
                 icon="sliders"
                 title="暂无系统参数"
-                description="系统中还没有可配置的参数，请确认数据库种子数据已初始化"
+
                 action={
                   <Button variant="outline" onClick={() => void settingsQuery.refetch()}>
                     重新加载
@@ -371,9 +358,7 @@ export default function SettingsPage() {
                               </Tag>
                             ) : null}
                           </div>
-                          <CardDescription className="mt-1">
-                            {meta.description} · 共 {group.items.length} 项参数
-                          </CardDescription>
+                          
                         </div>
                       </div>
                     </CardHeader>
@@ -403,7 +388,7 @@ export default function SettingsPage() {
         onClose={() => setRefreshConfirmOpen(false)}
         tone="warning"
         title="放弃未保存的修改并刷新？"
-        description={`当前有 ${changedCount} 项修改尚未保存，刷新后将恢复为服务器上的最新值。`}
+
         confirmText="放弃并刷新"
         onConfirm={async () => {
           await doRefresh();

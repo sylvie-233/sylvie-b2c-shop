@@ -250,11 +250,7 @@ export function PriceFilter({
           <p role="alert" className="mt-1.5 text-xs leading-4 text-danger-600">
             {validation.error}
           </p>
-        ) : (
-          <p className="mt-1.5 text-[11px] leading-4 text-ink-400">
-            输入自定义价格（元），留空表示不限
-          </p>
-        )}
+        ) : null}
       </div>
     </div>
   );

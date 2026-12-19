@@ -4,7 +4,7 @@ import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiCall } from '@sylvie/api-client';
-import { cn, formatDateTime } from '@sylvie/shared';
+import { cn } from '@sylvie/shared';
 import {
   Button,
   Empty,
@@ -339,7 +339,7 @@ export function ProductReviews({ productId }: ProductReviewsProps) {
             ) : null}
           </>
         }
-        subtitle="真实用户评价，帮助你做出更好的购买决策"
+
       />
 
       {reviewsQuery.isPending ? (
@@ -500,9 +500,7 @@ export function ProductReviews({ productId }: ProductReviewsProps) {
               size="sm"
               icon={hasFilter ? 'search' : 'message-square'}
               title={hasFilter ? '没有符合条件的评价' : '还没有评价'}
-              description={
-                hasFilter ? '试试切换其他筛选条件，或查看全部评价' : '成为第一个分享使用体验的人吧'
-              }
+
               action={
                 hasFilter ? (
                   <Button
@@ -563,11 +561,7 @@ export function ProductReviews({ productId }: ProductReviewsProps) {
         open={appendTarget !== null}
         onClose={closeAppendModal}
         title="追评"
-        description={
-          appendTarget
-            ? `评价人：${appendTarget.userNickname} · ${formatDateTime(appendTarget.createdAt)}`
-            : undefined
-        }
+
         size="md"
         footer={
           <>
@@ -595,7 +589,7 @@ export function ProductReviews({ productId }: ProductReviewsProps) {
             label="追评内容"
             required
             error={(appendTouched && appendContentError) || appendError || undefined}
-            hint={`${appendContent.trim().length}/500`}
+
           >
             <Textarea
               value={appendContent}
@@ -612,7 +606,7 @@ export function ProductReviews({ productId }: ProductReviewsProps) {
             />
           </FormField>
 
-          <FormField label="追评图片（选填）" hint="最多 9 张，单张不超过 5MB">
+          <FormField label="追评图片（选填）">
             <ImageUpload
               value={appendImages}
               onChange={setAppendImages}
@@ -622,7 +616,6 @@ export function ProductReviews({ productId }: ProductReviewsProps) {
               maxSizeMB={PORTAL_IMAGE_MAX_SIZE_MB}
               disabled={appendMutation.isPending}
               onError={(error) => toast.error(getErrorMessage(error))}
-              tip="支持 JPG/PNG/WebP/GIF，单张不超过 5MB，最多 9 张"
             />
           </FormField>
         </div>

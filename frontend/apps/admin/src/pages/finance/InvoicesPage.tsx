@@ -294,7 +294,7 @@ export default function InvoicesPage() {
     <div className="space-y-5">
       <PageHeader
         title="发票管理"
-        description="登记、开具与红冲发票，跟踪发票状态与开票时间"
+
         actions={
           canManage ? (
             <Button leftIcon={<Icon name="plus" size={16} />} onClick={() => setCreateOpen(true)}>
@@ -358,7 +358,7 @@ export default function InvoicesPage() {
               size="sm"
               icon="file-text"
               title="暂无发票记录"
-              description="当前筛选条件下没有发票，可调整状态或订单号后重试"
+
             />
           }
           pagination={{

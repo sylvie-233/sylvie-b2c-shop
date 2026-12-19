@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useState } from 'react';
 import { Button, FormField, Icon, Modal, Textarea, useToast } from '@sylvie/ui';
 import type { components } from '@sylvie/api-client';
 import { adminClient, apiCall, getErrorMessage } from '@/lib/api';
@@ -8,13 +8,11 @@ type AdminReviewDto = components['schemas']['AdminReviewDto'];
 interface TextActionModalProps {
   formId: string;
   title: string;
-  description?: ReactNode;
   label: string;
   required?: boolean;
   initialValue?: string;
   placeholder: string;
   maxLength: number;
-  hint?: ReactNode;
   submitText: string;
   onClose: () => void;
   onSubmit: (value: string) => Promise<void>;
@@ -23,13 +21,11 @@ interface TextActionModalProps {
 function TextActionModal({
   formId,
   title,
-  description,
   label,
   required = false,
   initialValue = '',
   placeholder,
   maxLength,
-  hint,
   submitText,
   onClose,
   onSubmit,
@@ -74,7 +70,7 @@ function TextActionModal({
         if (!saving) onClose();
       }}
       title={title}
-      description={description}
+
       size="md"
       closeOnOverlayClick={!saving}
       closeOnEscape={!saving}
@@ -101,14 +97,7 @@ function TextActionModal({
           label={label}
           required={required}
           htmlFor={`${formId}-input`}
-          hint={
-            <span className="flex items-center justify-between gap-2">
-              <span>{hint}</span>
-              <span className="shrink-0 tabular-nums">
-                {value.length}/{maxLength}
-              </span>
-            </span>
-          }
+
         >
           <Textarea
             id={`${formId}-input`}
@@ -153,13 +142,13 @@ export function ReviewReplyModal({ review, onClose, onSuccess }: ReviewActionMod
     <TextActionModal
       formId="review-reply-form"
       title={review.merchantReply ? `修改回复 #${review.id}` : `回复评价 #${review.id}`}
-      description={`商品：${review.productName} · 用户：${review.userNickname}`}
+
       label="回复内容"
       required
       initialValue={review.merchantReply}
       placeholder="请输入商家回复内容（1–500 字）"
       maxLength={500}
-      hint="回复将展示在评价下方；再次提交会覆盖原回复"
+
       submitText={review.merchantReply ? '保存回复' : '发布回复'}
       onClose={onClose}
       onSubmit={async (content) => {
@@ -183,12 +172,12 @@ export function ReviewHideModal({ review, onClose, onSuccess }: ReviewActionModa
     <TextActionModal
       formId="review-hide-form"
       title={`隐藏评价 #${review.id}`}
-      description={`商品：${review.productName} · 用户：${review.userNickname}`}
+
       label="隐藏原因"
       required
       placeholder="请填写隐藏原因（必填，最多 255 字）"
       maxLength={255}
-      hint="隐藏后该评价将不在前台展示，可随时恢复；原因仅后台可见"
+
       submitText="确认隐藏"
       onClose={onClose}
       onSubmit={async (reason) => {
@@ -212,11 +201,11 @@ export function ReviewRejectModal({ review, onClose, onSuccess }: ReviewActionMo
     <TextActionModal
       formId="review-reject-form"
       title={`驳回评价 #${review.id}`}
-      description={`商品：${review.productName} · 用户：${review.userNickname}`}
+
       label="驳回原因"
       placeholder="可选，不填默认“审核驳回”"
       maxLength={255}
-      hint="驳回后审核状态变为「已驳回」并隐藏该评价"
+
       submitText="确认驳回"
       onClose={onClose}
       onSubmit={async (reason) => {

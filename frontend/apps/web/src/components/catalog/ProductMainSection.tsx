@@ -126,9 +126,6 @@ export function ProductMainSection({ product, onRefreshProduct }: ProductMainSec
   const limitHints = getSkuLimitHints(matchedSku);
   const skuImage = (matchedSku?.imageUrl ?? '').trim();
   const hasPriceRange = isPriceRange(product.priceMin, product.priceMax);
-  const hasActivitySku = product.skus.some((sku) =>
-    Boolean(sku.activityName || sku.activityId != null || sku.activityType != null),
-  );
   const matchedHasActivity = Boolean(
     matchedSku &&
     (matchedSku.activityName || matchedSku.activityId != null || matchedSku.activityType != null),
@@ -570,13 +567,6 @@ export function ProductMainSection({ product, onRefreshProduct }: ProductMainSec
             </div>
           ) : null}
 
-          {!complete && product.specs.length > 0 ? (
-            <p className="mt-2 flex items-center gap-1.5 text-xs text-ink-500">
-              <Icon name="info" size={13} className="text-ink-400" />
-              请选择商品规格查看最终价格与库存
-            </p>
-          ) : null}
-
           {productSoldOut ? (
             <p className="mt-2 flex items-center gap-1.5 text-xs font-medium text-danger-600">
               <Icon name="alert-circle" size={14} />
@@ -589,12 +579,6 @@ export function ProductMainSection({ product, onRefreshProduct }: ProductMainSec
             </p>
           ) : null}
 
-          {!matchedSku && !complete && hasActivitySku ? (
-            <p className="mt-2 flex items-center gap-1.5 text-xs text-brand-700">
-              <Icon name="zap" size={13} />
-              部分规格参与限时活动，选择规格查看活动价
-            </p>
-          ) : null}
         </div>
 
         {/* 规格选择 */}
@@ -633,9 +617,7 @@ export function ProductMainSection({ product, onRefreshProduct }: ProductMainSec
                     ? `限购 ${purchaseLimit} 件`
                     : `库存 ${matchedSku.stockAvailable} 件`}
                 </span>
-              ) : (
-                <span className="text-xs text-ink-400">选择规格后可调整</span>
-              )}
+              ) : null}
             </div>
             <QuantityStepper
               value={safeQuantity}
@@ -691,8 +673,6 @@ export function ProductMainSection({ product, onRefreshProduct }: ProductMainSec
             <p role="status" className="text-xs font-medium text-danger-600">
               {disabledReason}
             </p>
-          ) : !complete && product.specs.length > 0 ? (
-            <p className="text-xs text-ink-400">请先选择完整规格后加入购物车或立即购买</p>
           ) : null}
         </div>
       </div>

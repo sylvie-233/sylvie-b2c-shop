@@ -17,7 +17,7 @@ const THRESHOLD_DISCOUNT_EXAMPLE = '[{"threshold":300,"discount":40},{"threshold
 const GIFT_EXAMPLE =
   '[{"threshold":300,"gift":"定制帆布袋","quantity":1},{"threshold":600,"gift":"品牌保温杯","quantity":1}]';
 const LADDER_SYNC_WARNING =
-  '当前 JSON 不是满减阶梯数组（应为 [{ "threshold": 满额, "discount": 减额 }]），阶梯编辑器已暂停同步，请修正下方 JSON 或填入示例。';
+  '当前 JSON 不是满减阶梯数组（应为 [{ "threshold": 满额, "discount": 减额 }]），阶梯编辑器已暂停同步，请修正下方 JSON。';
 
 function parseLadder(json: string): LadderRow[] | null {
   try {
@@ -68,7 +68,7 @@ export interface ActivityRuleEditorProps {
 /**
  * 活动规则编辑器：
  * - 满减（type=1）：阶梯编辑器（满 X 减 Y）+ JSON 文本框双向同步
- * - 满赠（type=2）：JSON 文本框 + 示例
+ * - 满赠（type=2）：JSON 文本框
  */
 export function ActivityRuleEditor({ type, value, onChange, error }: ActivityRuleEditorProps) {
   const [rows, setRows] = useState<LadderRow[]>(() => {
@@ -138,37 +138,9 @@ export function ActivityRuleEditor({ type, value, onChange, error }: ActivityRul
     updateRows(rows.filter((row) => row.id !== id));
   };
 
-  const applyExample = () => {
-    const example = type === 1 ? THRESHOLD_DISCOUNT_EXAMPLE : GIFT_EXAMPLE;
-    lastEmittedRef.current = example;
-    onChange(example);
-    if (type === 1) {
-      setRows(parseLadder(example) ?? []);
-      setSyncWarning(null);
-    }
-  };
-
   if (type === 2) {
     return (
       <div className="space-y-2.5">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className="text-xs leading-5 text-ink-500">
-            满赠规则须为合法 JSON 数组或对象，可自定义满额门槛与赠品说明（如{' '}
-            <code className="rounded bg-ink-100 px-1 font-mono text-[11px] text-ink-700">
-              {'[{"threshold":300,"gift":"定制帆布袋","quantity":1}]'}
-            </code>
-            ）。
-          </p>
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            leftIcon={<Icon name="sparkles" size={13} />}
-            onClick={applyExample}
-          >
-            填入示例
-          </Button>
-        </div>
         <div className="space-y-1.5">
           <label htmlFor="activity-rule-json" className="text-xs font-medium text-ink-700">
             满赠规则 JSON <span className="text-danger-500">*</span>
@@ -196,21 +168,6 @@ export function ActivityRuleEditor({ type, value, onChange, error }: ActivityRul
 
   return (
     <div className="space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-xs leading-5 text-ink-500">
-          阶梯编辑器：每档设置「满 X 元减 Y 元」，与下方 JSON 双向同步；下单时按满足的最高档位优惠。
-        </p>
-        <Button
-          type="button"
-          variant="ghost"
-          size="sm"
-          leftIcon={<Icon name="sparkles" size={13} />}
-          onClick={applyExample}
-        >
-          填入示例
-        </Button>
-      </div>
-
       {syncWarning ? (
         <div
           role="status"
@@ -223,7 +180,7 @@ export function ActivityRuleEditor({ type, value, onChange, error }: ActivityRul
       <div className="space-y-2 rounded-xl border border-ink-200 bg-surface p-3">
         {rows.length === 0 ? (
           <p className="py-1.5 text-center text-xs text-ink-500">
-            暂未配置满减阶梯，点击下方「添加一档」开始配置
+            暂无满减阶梯
           </p>
         ) : (
           rows.map((row, index) => (
@@ -298,9 +255,6 @@ export function ActivityRuleEditor({ type, value, onChange, error }: ActivityRul
           className="font-mono text-xs leading-5"
           onChange={(event) => handleTextareaChange(event.target.value)}
         />
-        <p className="text-[11px] leading-4 text-ink-400">
-          示例：{THRESHOLD_DISCOUNT_EXAMPLE}
-        </p>
       </div>
 
       {error ? (

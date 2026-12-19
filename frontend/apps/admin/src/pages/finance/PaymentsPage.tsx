@@ -219,7 +219,7 @@ export default function PaymentsPage() {
 
   return (
     <div className="space-y-5">
-      <PageHeader title="收款流水" description="查询支付渠道流水与支付单状态" />
+      <PageHeader title="收款流水" />
 
       <FilterBar onSearch={handleSearch} onReset={handleReset} loading={query.isFetching}>
         <FormField label="渠道" htmlFor="payments-channel">
@@ -317,7 +317,7 @@ export default function PaymentsPage() {
               size="sm"
               icon="receipt"
               title="暂无收款流水"
-              description="所选条件下没有支付记录，可调整渠道、状态或日期后重试"
+
             />
           }
           pagination={{

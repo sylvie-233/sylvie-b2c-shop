@@ -62,29 +62,31 @@ export function ProductInfoSections({ product }: ProductInfoSectionsProps) {
       </section>
 
       {/* 包装清单 */}
-      <section
-        id="packing"
-        aria-labelledby="product-packing-title"
-        className="scroll-mt-24 rounded-xl border border-ink-200 bg-surface p-5 sm:p-6"
-      >
-        <h2
-          id="product-packing-title"
-          className="text-base font-semibold tracking-tight text-ink-900 sm:text-lg"
+      {packingList.length > 0 ? (
+        <section
+          id="packing"
+          aria-labelledby="product-packing-title"
+          className="scroll-mt-24 rounded-xl border border-ink-200 bg-surface p-5 sm:p-6"
         >
-          包装清单
-        </h2>
-        <ul className="mt-4 grid gap-2 text-sm text-ink-700 sm:grid-cols-2">
-          {(packingList.length > 0
-            ? packingList
-            : ['商品主体 × 1', '配件 × 1', '使用说明 × 1', '包装 × 1']
-          ).map((item, index) => (
-            <li key={`${item}-${index}`} className="flex items-center gap-2 rounded-lg bg-ink-50/70 px-3 py-2">
-              <Icon name="check-circle" size={15} className="shrink-0 text-success-600" />
-              <span>{item}</span>
-            </li>
-          ))}
-        </ul>
-      </section>
+          <h2
+            id="product-packing-title"
+            className="text-base font-semibold tracking-tight text-ink-900 sm:text-lg"
+          >
+            包装清单
+          </h2>
+          <ul className="mt-4 grid gap-2 text-sm text-ink-700 sm:grid-cols-2">
+            {packingList.map((item, index) => (
+              <li
+                key={`${item}-${index}`}
+                className="flex items-center gap-2 rounded-lg bg-ink-50/70 px-3 py-2"
+              >
+                <Icon name="check-circle" size={15} className="shrink-0 text-success-600" />
+                <span>{item}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
 
       {/* 图文详情 */}
       <section

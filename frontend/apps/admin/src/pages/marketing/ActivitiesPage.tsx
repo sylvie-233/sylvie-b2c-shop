@@ -74,7 +74,6 @@ const STATUS_ACTION_COPY: Record<
   NextActivityStatus,
   {
     title: string;
-    description: (name: string) => string;
     tone: ConfirmTone;
     confirmText: string;
     successText: string;
@@ -82,23 +81,18 @@ const STATUS_ACTION_COPY: Record<
 > = {
   1: {
     title: '确认启用活动？',
-    description: (name) =>
-      `启用后活动「${name}」将按设定时间生效；单品活动需已配置活动商品，否则启用会失败。`,
     tone: 'default',
     confirmText: '确认启用',
     successText: '已启用',
   },
   2: {
     title: '确认停用活动？',
-    description: (name) => `停用后活动「${name}」将立即停止生效并从前台下线，可随时重新启用。`,
     tone: 'warning',
     confirmText: '确认停用',
     successText: '已停用',
   },
   3: {
     title: '确认结束活动？',
-    description: (name) =>
-      `结束后活动「${name}」将停止生效且不再参与前台展示，结束后不可再通过状态按钮恢复。`,
     tone: 'danger',
     confirmText: '确认结束',
     successText: '已结束',
@@ -446,7 +440,7 @@ export default function ActivitiesPage() {
     <div className="space-y-5">
       <PageHeader
         title="活动管理"
-        description="配置限时折扣、秒杀、新人专享与满减/满赠活动，并管理启停与活动商品"
+
         actions={
           <>
             <Button
@@ -542,13 +536,7 @@ export default function ActivitiesPage() {
                 <Empty
                   icon="zap"
                   title={hasActiveFilter ? '没有符合条件的活动' : '还没有活动'}
-                  description={
-                    hasActiveFilter
-                      ? '试试调整关键词、活动类型或状态筛选，或重置查询条件'
-                      : canManage
-                        ? '创建限时折扣/秒杀/满减/满赠活动，配置后即可在前台生效'
-                        : '暂无活动数据，请稍后再试'
-                  }
+
                   action={
                     canManage && !hasActiveFilter ? (
                       <Button
@@ -581,9 +569,7 @@ export default function ActivitiesPage() {
           setStatusError(null);
         }}
         title={statusCopy?.title}
-        description={
-          statusTarget && statusCopy ? statusCopy.description(statusTarget.activity.name) : undefined
-        }
+
         tone={statusCopy?.tone ?? 'default'}
         confirmText={statusCopy?.confirmText ?? '确认'}
         onConfirm={handleStatusConfirm}
@@ -598,11 +584,7 @@ export default function ActivitiesPage() {
           setDeleteError(null);
         }}
         title="确认删除活动？"
-        description={
-          deleteTarget
-            ? `删除活动「${deleteTarget.name}」后不可恢复；存在进行中的活动订单预占时将无法删除。`
-            : undefined
-        }
+
         tone="danger"
         confirmText="确认删除"
         onConfirm={handleDeleteConfirm}

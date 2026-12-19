@@ -254,11 +254,6 @@ export function AddressModal({
   };
 
   const title = view === 'form' ? (editing ? '编辑收货地址' : '新增收货地址') : '选择收货地址';
-  const description =
-    view === 'form'
-      ? '请填写真实有效的收货信息，保存后将自动用于本次订单。'
-      : '请选择本次订单的收货地址，也可以新增或编辑已有地址。';
-
   const footer =
     view === 'form' ? (
       <div className="flex w-full flex-wrap items-center justify-between gap-2">
@@ -318,7 +313,7 @@ export function AddressModal({
         onClose();
       }}
       title={title}
-      description={description}
+
       size="lg"
       footer={footer}
       closeOnOverlayClick={!submitting}
@@ -349,7 +344,7 @@ export function AddressModal({
             icon="map-pin"
             size="sm"
             title="还没有收货地址"
-            description="新增一个收货地址后即可继续下单。"
+
             action={
               <Button size="sm" onClick={startCreate} leftIcon={<Icon name="plus" size={14} />}>
                 新增收货地址
@@ -507,7 +502,7 @@ export function AddressModal({
             label="详细地址"
             required
             error={errors.detailAddress}
-            hint="街道、门牌号、小区、楼栋及房间号等，5-100 个字符"
+
             htmlFor="addr-detail"
           >
             <Textarea
@@ -523,7 +518,7 @@ export function AddressModal({
           </FormField>
 
           <div className="grid gap-4 sm:grid-cols-2">
-            <FormField label="邮政编码" error={errors.postalCode} hint="选填，6 位数字" htmlFor="addr-postal">
+            <FormField label="邮政编码" error={errors.postalCode} htmlFor="addr-postal">
               <Input
                 id="addr-postal"
                 value={form.postalCode}
@@ -534,7 +529,7 @@ export function AddressModal({
                 onChange={(event) => updateField('postalCode', event.target.value)}
               />
             </FormField>
-            <FormField label="地址标签" error={errors.tag} hint="选填，如：家 / 公司 / 学校" htmlFor="addr-tag">
+            <FormField label="地址标签" error={errors.tag} htmlFor="addr-tag">
               <Input
                 id="addr-tag"
                 value={form.tag}
@@ -551,7 +546,7 @@ export function AddressModal({
               checked={form.isDefault}
               onCheckedChange={(checked) => updateField('isDefault', checked)}
               label="设为默认地址"
-              description="下单时优先使用该地址，每条地址仅可设置一个默认。"
+
               disabled={submitting}
             />
           </div>

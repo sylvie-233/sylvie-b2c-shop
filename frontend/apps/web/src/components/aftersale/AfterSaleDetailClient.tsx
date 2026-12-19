@@ -401,7 +401,7 @@ export function AfterSaleDetailClient() {
           <EmptyBlock
             icon="undo"
             title="售后单号缺失"
-            description="请从「售后 / 退款」列表中进入售后详情。"
+
             actionLabel="返回售后列表"
             actionHref="/after-sales"
           />
@@ -426,7 +426,7 @@ export function AfterSaleDetailClient() {
             <EmptyBlock
               icon="undo"
               title="售后单不存在或无权查看"
-              description="该售后单可能已被删除，或不属于当前登录账号。"
+
               action={
                 <div className="flex flex-wrap items-center justify-center gap-3">
                   <Link
@@ -999,16 +999,8 @@ export function AfterSaleDetailClient() {
                         </span>
                       </InfoRow>
                     </dl>
-                  ) : status === 4 || status === 5 ? (
-                    <p className="mt-3 text-xs leading-5 text-ink-500">
-                      {status === 4
-                        ? '商家正在安排换货发货，发货后将在此展示物流信息。'
-                        : '暂无换货发货物流信息。'}
-                    </p>
                   ) : (
-                    <p className="mt-3 text-xs leading-5 text-ink-500">
-                      商家收到退回商品并确认后，将为您重新发货。
-                    </p>
+                    <p className="mt-3 text-xs leading-5 text-ink-500">暂无物流信息</p>
                   )}
                 </div>
               ) : null}
@@ -1090,7 +1082,7 @@ export function AfterSaleDetailClient() {
         open={cancelOpen}
         onClose={() => setCancelOpen(false)}
         title="确认取消售后申请？"
-        description="取消后售后单将关闭，订单将恢复至申请售后前的状态；如仍有问题可重新发起申请。"
+
         confirmText="取消售后"
         cancelText="再想想"
         tone="danger"

@@ -2,22 +2,7 @@ import { useCallback, useMemo, useState, type ReactNode } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate, useParams } from 'react-router';
 import type { components } from '@sylvie/api-client';
-import {
-  Button,
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-  Empty,
-  Icon,
-  Modal,
-  Skeleton,
-  StatusBadge,
-  Tag,
-  cn,
-  useToast,
-} from '@sylvie/ui';
+import { Button, Card, CardContent, CardHeader, CardTitle, Empty, Icon, Modal, Skeleton, StatusBadge, Tag, cn, useToast } from '@sylvie/ui';
 import {
   AFTER_SALE_STATUS,
   ORDER_STATUS,
@@ -256,7 +241,7 @@ export default function AfterSaleDetailPage() {
   if (!no) {
     return (
       <div className="space-y-5">
-        <PageHeader title="售后详情" description="查看售后凭证、处理记录与退款信息" />
+        <PageHeader title="售后详情" />
         <AfterSaleDetailError message="缺少售后单号，无法加载售后详情" onBack={goBack} />
       </div>
     );
@@ -267,7 +252,7 @@ export default function AfterSaleDetailPage() {
       <div className="space-y-5">
         <PageHeader
           title="售后详情"
-          description={`售后单号 ${no}`}
+
           actions={
             <Button
               variant="outline"
@@ -289,7 +274,7 @@ export default function AfterSaleDetailPage() {
       <div className="space-y-5">
         <PageHeader
           title="售后详情"
-          description={`售后单号 ${no}`}
+
           actions={
             <Button
               variant="outline"
@@ -363,8 +348,14 @@ export default function AfterSaleDetailPage() {
   return (
     <div className="space-y-5">
       <PageHeader
-        title="售后详情"
-        description={`售后单号 ${detail.afterSaleNo} · 订单号 ${detail.orderNo}`}
+        title={
+          <span className="flex min-w-0 items-baseline gap-2">
+            <span className="shrink-0">售后详情</span>
+            <span className="truncate font-mono text-sm font-normal text-ink-500">
+              {detail.afterSaleNo}
+            </span>
+          </span>
+        }
         actions={headerActions}
       />
 
@@ -426,7 +417,7 @@ export default function AfterSaleDetailPage() {
             >
               <Icon name="alert-circle" size={15} className="mt-0.5 shrink-0" />
               <div className="min-w-0">
-                <p className="font-medium">用户已对拒绝结果发起申诉，售后单已重新进入待审核</p>
+                <p className="font-medium">用户已申诉，重新进入待审核</p>
                 {detail.appealText ? (
                   <p className="mt-1 break-words">申诉原因：{detail.appealText}</p>
                 ) : null}
@@ -446,8 +437,7 @@ export default function AfterSaleDetailPage() {
             >
               <Icon name="alert-circle" size={15} className="mt-0.5 shrink-0" />
               <span className="min-w-0">
-                审核已超时 {Math.abs(detail.remainingHours).toFixed(1)}{' '}
-                小时，请尽快处理；超时未审核系统将按规则自动同意。
+                审核已超时 {Math.abs(detail.remainingHours).toFixed(1)} 小时
               </span>
             </div>
           ) : null}
@@ -490,24 +480,11 @@ export default function AfterSaleDetailPage() {
                 className="flex items-start gap-2 rounded-xl border border-info-200 bg-info-50 px-3.5 py-3 text-xs leading-5 text-info-700"
               >
                 <Icon name="info" size={15} className="mt-0.5 shrink-0" />
-                <span className="min-w-0">
-                  退款处理中。如退款长时间未完成，可点击「执行退款」按审核金额手动发起或重试退款。
-                </span>
+                <span className="min-w-0">退款处理中</span>
               </div>
             )
           ) : null}
 
-          {detail.type === 2 && detail.status === 4 ? (
-            <div
-              role="note"
-              className="flex items-start gap-2 rounded-xl border border-info-200 bg-info-50 px-3.5 py-3 text-xs leading-5 text-info-700"
-            >
-              <Icon name="info" size={15} className="mt-0.5 shrink-0" />
-              <span className="min-w-0">
-                已确认收到退回商品，请安排换货商品重新发出并填写换货物流单号。
-              </span>
-            </div>
-          ) : null}
         </CardContent>
       </Card>
 
@@ -519,7 +496,7 @@ export default function AfterSaleDetailPage() {
             <CardHeader>
               <div>
                 <CardTitle>商品与订单</CardTitle>
-                <CardDescription className="mt-1">售后关联的商品与订单摘要</CardDescription>
+                
               </div>
               {canViewOrder ? (
                 <Link
@@ -608,7 +585,7 @@ export default function AfterSaleDetailPage() {
             <CardHeader>
               <div>
                 <CardTitle>申请信息</CardTitle>
-                <CardDescription className="mt-1">买家提交的售后原因、描述与凭证</CardDescription>
+                
               </div>
               <Tag tone="neutral" variant="soft" size="sm">
                 凭证 {detail.images.length} 张
@@ -692,7 +669,7 @@ export default function AfterSaleDetailPage() {
             <CardHeader>
               <div>
                 <CardTitle>物流信息</CardTitle>
-                <CardDescription className="mt-1">买家退回物流与商家换货发货记录</CardDescription>
+                
               </div>
             </CardHeader>
             <CardContent>
@@ -701,7 +678,7 @@ export default function AfterSaleDetailPage() {
                   size="sm"
                   icon="package"
                   title="无需寄回商品"
-                  description="仅退款售后不涉及商品退回，无物流信息"
+
                 />
               ) : (
                 <div
@@ -765,7 +742,7 @@ export default function AfterSaleDetailPage() {
             <CardHeader>
               <div>
                 <CardTitle>处理记录</CardTitle>
-                <CardDescription className="mt-1">售后状态变更与操作日志时间轴</CardDescription>
+                
               </div>
               <Tag tone="neutral" variant="soft" size="sm">
                 共 {detail.logs.length} 条
@@ -777,7 +754,7 @@ export default function AfterSaleDetailPage() {
                   size="sm"
                   icon="history"
                   title="暂无处理记录"
-                  description="售后单尚未产生操作记录"
+
                 />
               ) : (
                 <ol className="relative">
@@ -873,7 +850,7 @@ export default function AfterSaleDetailPage() {
             <CardHeader>
               <div>
                 <CardTitle>金额信息</CardTitle>
-                <CardDescription className="mt-1">申请、审核与实际退款金额</CardDescription>
+                
               </div>
             </CardHeader>
             <CardContent>
@@ -907,11 +884,6 @@ export default function AfterSaleDetailPage() {
                   {formatMoney(detail.order.payAmount)}
                 </span>
               </div>
-              {detail.type === 2 ? (
-                <p className="mt-2.5 text-[11px] leading-4 text-ink-400">
-                  换货类型不涉及退款金额，审核金额固定为 0。
-                </p>
-              ) : null}
             </CardContent>
           </Card>
 
@@ -920,7 +892,7 @@ export default function AfterSaleDetailPage() {
             <CardHeader>
               <div>
                 <CardTitle>订单与时间</CardTitle>
-                <CardDescription className="mt-1">关联订单与售后关键节点</CardDescription>
+                
               </div>
             </CardHeader>
             <CardContent>
@@ -987,7 +959,7 @@ export default function AfterSaleDetailPage() {
               <CardHeader>
                 <div>
                   <CardTitle>申诉信息</CardTitle>
-                  <CardDescription className="mt-1">买家对拒绝结果的申诉记录</CardDescription>
+                  
                 </div>
               </CardHeader>
               <CardContent>

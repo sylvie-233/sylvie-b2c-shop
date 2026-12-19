@@ -275,7 +275,7 @@ export default function FloorsPage() {
     <div className="space-y-5">
       <PageHeader
         title="首页楼层"
-        description="按顺序配置首页展示楼层（轮播、导航、专题、商品瀑布、公告），调整排序与生效时间"
+
         actions={
           <>
             <a
@@ -341,11 +341,7 @@ export default function FloorsPage() {
                 <Empty
                   icon="layout-grid"
                   title="还没有首页楼层"
-                  description={
-                    canManage
-                      ? '新建楼层后，前台首页将按排序依次展示；启用楼层最多 12 个'
-                      : '暂无楼层数据，请稍后再试'
-                  }
+
                   action={
                     canManage ? (
                       <Button
@@ -378,11 +374,7 @@ export default function FloorsPage() {
           setDeleteError(null);
         }}
         title="确认删除楼层？"
-        description={
-          deleteTarget
-            ? `删除楼层「${deleteTarget.name}」后，前台首页将不再展示该楼层，且不可恢复。`
-            : undefined
-        }
+
         tone="danger"
         confirmText="确认删除"
         onConfirm={handleDeleteConfirm}

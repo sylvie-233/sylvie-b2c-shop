@@ -190,7 +190,7 @@ export function SpecTemplateFormModal({ template, onClose, onSaved }: SpecTempla
         if (!saving) onClose();
       }}
       title={isEdit ? `编辑规格模板「${template.name}」` : '新增规格模板'}
-      description="规格模板可在编辑商品时载入，自动生成规格维度与 SKU 组合"
+
       size="lg"
       closeOnOverlayClick={!saving}
       closeOnEscape={!saving}
@@ -231,7 +231,7 @@ export function SpecTemplateFormModal({ template, onClose, onSaved }: SpecTempla
         </FormField>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <FormField label="排序" required htmlFor="spec-template-sort" error={errors.sort} hint="数值越小越靠前">
+          <FormField label="排序" required htmlFor="spec-template-sort" error={errors.sort}>
             <Input
               id="spec-template-sort"
               value={sort}
@@ -247,7 +247,7 @@ export function SpecTemplateFormModal({ template, onClose, onSaved }: SpecTempla
               }}
             />
           </FormField>
-          <FormField label="状态" htmlFor="spec-template-status" hint="停用模板仍可被编辑查看，但载入时建议选择启用模板">
+          <FormField label="状态" htmlFor="spec-template-status">
             <Select
               id="spec-template-status"
               value={status}
@@ -329,7 +329,7 @@ export function SpecTemplateFormModal({ template, onClose, onSaved }: SpecTempla
                       label="规格值"
                       required
                       error={valuesError}
-                      hint="按添加顺序决定 SKU 组合顺序；支持输入后按回车或失焦添加"
+
                     >
                       <TagInput
                         value={dim.values}

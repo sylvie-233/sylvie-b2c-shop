@@ -62,7 +62,7 @@ export function MemberTagsModal({ member, onClose }: MemberTagsModalProps) {
       open
       onClose={saving ? () => undefined : onClose}
       title={`调整标签 · ${member.nickname || `会员 #${member.id}`}`}
-      description="标签可用于优惠券定向发放；规则标签由系统自动计算，无需手动选择"
+
       footer={
         <>
           <Button variant="outline" onClick={onClose} disabled={saving}>
@@ -94,7 +94,7 @@ export function MemberTagsModal({ member, onClose }: MemberTagsModalProps) {
       ) : (
         <div className="space-y-3">
           {(tagsQuery.data ?? []).length === 0 ? (
-            <p className="py-4 text-center text-sm text-ink-500">暂未配置标签，请先在会员标签页创建。</p>
+            <p className="py-4 text-center text-sm text-ink-500">暂无标签</p>
           ) : (
             (tagsQuery.data ?? []).map((tag) => {
               const isRule = tag.ruleType !== 0;

@@ -57,7 +57,7 @@ export function InvoiceIssueModal({ invoice, onClose, onSuccess }: InvoiceIssueM
       open
       onClose={handleClose}
       title="开具发票"
-      description={`${invoice.invoiceNo} · ${invoice.title}`}
+
       size="md"
       closeOnOverlayClick={!submitting}
       closeOnEscape={!submitting}
@@ -126,15 +126,11 @@ export function InvoiceIssueModal({ invoice, onClose, onSuccess }: InvoiceIssueM
           </div>
         </dl>
 
-        <p className="rounded-xl border border-info-200 bg-info-50 px-3.5 py-2.5 text-xs leading-5 text-info-700">
-          确认开具后，发票状态将变更为「已开票」，开票时间记录为当前时间，此操作不可撤销。
-        </p>
-
         <FormField
           label="开票备注"
           htmlFor="invoice-issue-remark"
           error={remarkError}
-          hint={`可选，最多 ${REMARK_MAX_LENGTH} 字；将更新发票备注字段`}
+
         >
           <Textarea
             id="invoice-issue-remark"

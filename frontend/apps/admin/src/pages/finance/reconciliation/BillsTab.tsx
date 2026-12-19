@@ -258,7 +258,7 @@ export function BillsTab({ onViewDiffs }: BillsTabProps) {
               size="sm"
               icon="file-check"
               title="暂无对账单"
-              description="尚未导入渠道对账单，或当前筛选条件下没有记录"
+
             />
           }
           pagination={{

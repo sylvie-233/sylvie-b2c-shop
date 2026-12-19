@@ -68,7 +68,7 @@ export function ExchangeDeliverModal({ detail, onClose, onUpdated }: ExchangeDel
         if (!submitting) onClose();
       }}
       title="换货发货"
-      description={`售后单 ${detail.afterSaleNo} · 重新发出换货商品`}
+
       closeOnOverlayClick={!submitting}
       footer={
         <>
@@ -128,7 +128,7 @@ export function ExchangeDeliverModal({ detail, onClose, onUpdated }: ExchangeDel
           required
           htmlFor="after-sale-exchange-tracking"
           error={errors.trackingNo}
-          hint="最多 64 个字符，请确保填写准确"
+
         >
           <Input
             id="after-sale-exchange-tracking"
@@ -144,10 +144,6 @@ export function ExchangeDeliverModal({ detail, onClose, onUpdated }: ExchangeDel
             disabled={submitting}
           />
         </FormField>
-
-        <div className="rounded-xl border border-info-200 bg-info-50 px-3.5 py-3 text-xs leading-5 text-info-700">
-          确认发货后售后单将标记为已完成，并扣减对应商品库存。
-        </div>
 
         {submitError ? (
           <div

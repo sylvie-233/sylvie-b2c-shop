@@ -87,7 +87,6 @@ interface StatCardItem {
   value: string;
   icon: IconName;
   iconClass: string;
-  hint: string;
 }
 
 function AfterSaleListError({
@@ -236,7 +235,6 @@ export default function AfterSaleListPage() {
   const statCards = useMemo<StatCardItem[]>(() => {
     const stats = statsQuery.data;
     if (!stats) return [];
-    const typeCounts = new Map<number, number>(stats.byType.map((item) => [item.type, item.count]));
     return [
       {
         key: 'total',
@@ -244,7 +242,6 @@ export default function AfterSaleListPage() {
         value: stats.total.toLocaleString('zh-CN'),
         icon: 'rotate-ccw',
         iconClass: 'bg-brand-50 text-brand-600',
-        hint: `仅退款 ${typeCounts.get(0) ?? 0} · 退货退款 ${typeCounts.get(1) ?? 0} · 换货 ${typeCounts.get(2) ?? 0}`,
       },
       {
         key: 'pending',
@@ -252,7 +249,6 @@ export default function AfterSaleListPage() {
         value: stats.pending.toLocaleString('zh-CN'),
         icon: 'clock',
         iconClass: 'bg-warning-50 text-warning-600',
-        hint: stats.pending > 0 ? '待审核、待寄回、待收货、退款中及换货发货' : '暂无处理中的售后',
       },
       {
         key: 'completed',
@@ -260,7 +256,6 @@ export default function AfterSaleListPage() {
         value: stats.completed.toLocaleString('zh-CN'),
         icon: 'check-circle',
         iconClass: 'bg-success-50 text-success-600',
-        hint: '审核通过并完成处理',
       },
       {
         key: 'rejected',
@@ -268,7 +263,6 @@ export default function AfterSaleListPage() {
         value: stats.rejected.toLocaleString('zh-CN'),
         icon: 'x-circle',
         iconClass: 'bg-danger-50 text-danger-600',
-        hint: '审核拒绝的售后申请',
       },
       {
         key: 'refund',
@@ -276,7 +270,6 @@ export default function AfterSaleListPage() {
         value: formatMoney(stats.refundAmountTotal),
         icon: 'wallet',
         iconClass: 'bg-info-50 text-info-600',
-        hint: '已成功退款金额合计',
       },
       {
         key: 'avg',
@@ -284,7 +277,6 @@ export default function AfterSaleListPage() {
         value: `${stats.avgHandleHours.toFixed(1)} 小时`,
         icon: 'history',
         iconClass: 'bg-ink-100 text-ink-600',
-        hint: '从申请到完成的平均耗时',
       },
     ];
   }, [statsQuery.data]);
@@ -497,7 +489,7 @@ export default function AfterSaleListPage() {
     <div className="space-y-5">
       <PageHeader
         title="售后列表"
-        description="审核售后申请、跟踪退款与换货进度，及时处理超时工单"
+
         actions={
           <Button
             variant="outline"
@@ -599,7 +591,6 @@ export default function AfterSaleListPage() {
                   >
                     {stat.value}
                   </p>
-                  <p className="mt-2 text-[11px] leading-4 text-ink-500">{stat.hint}</p>
                 </Card>
               ))}
             </div>
@@ -707,7 +698,7 @@ export default function AfterSaleListPage() {
                 size="sm"
                 icon="rotate-ccw"
                 title="暂无售后单"
-                description="未找到符合条件的售后记录，请调整筛选条件后重试"
+
               />
             }
             pagination={{

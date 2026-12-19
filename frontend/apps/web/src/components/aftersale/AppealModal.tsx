@@ -81,7 +81,7 @@ export function AppealModal({
       open={open}
       onClose={handleClose}
       title="申请申诉"
-      description={`售后单号：${afterSaleNo}`}
+
       size="md"
       closeOnOverlayClick={!submitting}
       closeOnEscape={!submitting}
@@ -117,7 +117,7 @@ export function AppealModal({
         <FormField
           label="申诉原因"
           required
-          hint={`请清晰描述申诉理由与相关凭证说明，提交后售后单将重新进入待审核（${reason.length}/500）`}
+
           htmlFor="appeal-reason"
         >
           <Textarea
@@ -133,11 +133,6 @@ export function AppealModal({
             }}
           />
         </FormField>
-
-        <div className="flex items-start gap-2 rounded-xl bg-warning-50 px-3.5 py-3 text-xs leading-5 text-warning-700">
-          <Icon name="info" size={15} className="mt-0.5 shrink-0" />
-          <p>每个售后单仅可申诉一次，提交后商家会重新审核，请确认内容准确后再提交。</p>
-        </div>
       </div>
     </Modal>
   );

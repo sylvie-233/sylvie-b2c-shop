@@ -1,24 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import {
-  Button,
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-  DataTable,
-  Empty,
-  FormField,
-  Icon,
-  Input,
-  Select,
-  Skeleton,
-  Tag,
-  cn,
-  useToast,
-  type DataTableColumn,
-} from '@sylvie/ui';
+import { Button, Card, CardContent, CardHeader, CardTitle, DataTable, Empty, FormField, Icon, Input, Select, Skeleton, Tag, cn, useToast, type DataTableColumn } from '@sylvie/ui';
 import { formatMoney } from '@sylvie/shared';
 import { adminClient, apiCall, getApiErrorCode, getErrorMessage } from '@/lib/api';
 import { Chart, type ChartOption } from '@/components/Chart';
@@ -392,7 +374,7 @@ export default function ProductRankPage() {
     <div className="space-y-5">
       <PageHeader
         title="商品排行"
-        description="基于已支付订单商品明细，按销售额或销量分析热销商品"
+
         actions={
           <Button
             variant="outline"
@@ -476,9 +458,7 @@ export default function ProductRankPage() {
             <CardHeader>
               <div>
                 <CardTitle>Top 10 商品{metricLabel}</CardTitle>
-                <CardDescription className="mt-1">
-                  按{metricLabel}降序展示前 {TOP_CHART_COUNT} 名商品
-                </CardDescription>
+                
               </div>
               <Tag tone="brand" variant="soft" size="sm">
                 Top 10
@@ -494,7 +474,7 @@ export default function ProductRankPage() {
                       size="sm"
                       icon="bar-chart"
                       title="暂无排行数据"
-                      description="所选区间内暂无已支付商品，试试调整日期或类目筛选"
+
                     />
                   </div>
                 )}
@@ -528,7 +508,7 @@ export default function ProductRankPage() {
                 size="sm"
                 icon="package"
                 title="暂无商品排行数据"
-                description="所选区间内暂无已支付商品，请调整日期范围或类目筛选"
+
               />
             }
           />

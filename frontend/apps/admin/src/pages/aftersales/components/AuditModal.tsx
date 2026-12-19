@@ -134,7 +134,7 @@ export function AuditModal({ detail, onClose, onUpdated }: AuditModalProps) {
         if (!submitting) onClose();
       }}
       title="售后审核"
-      description={`售后单 ${detail.afterSaleNo} · 请核对申请信息后作出审核决定`}
+
       size="lg"
       closeOnOverlayClick={!submitting}
       footer={
@@ -218,13 +218,7 @@ export function AuditModal({ detail, onClose, onUpdated }: AuditModalProps) {
                 }}
                 disabled={submitting}
                 label="同意售后"
-                description={
-                  detail.type === 0
-                    ? '立即按审核金额发起退款'
-                    : detail.type === 1
-                      ? '进入待寄回，收货后退款'
-                      : '进入待寄回，收货后换货发货'
-                }
+
               />
             </div>
             <div
@@ -247,29 +241,20 @@ export function AuditModal({ detail, onClose, onUpdated }: AuditModalProps) {
                 }}
                 disabled={submitting}
                 label="拒绝申请"
-                description="订单恢复原状态，需填写拒绝原因"
+
               />
             </div>
           </div>
         </div>
 
         {decision === 'approve' ? (
-          detail.type === 2 ? (
-            <div className="rounded-xl border border-info-200 bg-info-50 px-3.5 py-3 text-xs leading-5 text-info-700">
-              换货类型审核通过后售后单进入「待寄回」，买家寄回且商家确认收货后进入「换货发货」，审核金额固定为
-              0。
-            </div>
-          ) : (
+          detail.type === 2 ? null : (
             <FormField
               label="审核金额"
               required
               htmlFor="after-sale-approved-amount"
               error={errors.approvedAmount}
-              hint={
-                detail.type === 0
-                  ? `默认取申请金额，同意后立即发起退款，退款成功售后单自动完成（最高 ${formatMoney(detail.applyAmount)}）`
-                  : `默认取申请金额，确认收货后退款（最高 ${formatMoney(detail.applyAmount)}）`
-              }
+
             >
               <Input
                 id="after-sale-approved-amount"

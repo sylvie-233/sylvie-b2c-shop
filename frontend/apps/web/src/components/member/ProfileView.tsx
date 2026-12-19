@@ -184,7 +184,6 @@ function ProfileForm({ profile }: { profile: MemberProfileDto }) {
               disabled={updateMutation.isPending}
               uploadText="上传头像"
               onError={(error) => toast.error(getErrorMessage(error))}
-              tip="支持 JPG / PNG / WebP / GIF，单张不超过 5MB，建议使用 1:1 正方形图片；更换头像时请先点击头像右上角删除旧图，再上传新图，最后点击「保存修改」生效。"
             />
           </FormField>
 
@@ -192,7 +191,7 @@ function ProfileForm({ profile }: { profile: MemberProfileDto }) {
             label="昵称"
             required
             error={errors.nickname}
-            hint="2-20 个字符，将展示在评价、订单与会员中心"
+
             htmlFor="profile-nickname"
           >
             <Input
@@ -261,7 +260,6 @@ function ProfileForm({ profile }: { profile: MemberProfileDto }) {
       {/* 账户信息（只读） */}
       <section className="rounded-2xl border border-ink-200/70 bg-surface p-5 shadow-xs sm:p-6">
         <h2 className="text-base font-semibold text-ink-900">账户信息</h2>
-        <p className="mt-1 text-xs text-ink-500">以下信息用于登录与安全校验</p>
 
         <dl className="mt-4 divide-y divide-ink-100 text-sm">
           <div className="flex flex-wrap items-center justify-between gap-3 py-3">
@@ -331,7 +329,7 @@ export function ProfileView() {
   if (profileQuery.isError && !profileQuery.data) {
     return (
       <div className="space-y-5">
-        <MemberPageHeader title="个人资料" description="修改昵称、头像与性别等基础信息" />
+        <MemberPageHeader title="个人资料" />
         <MemberQueryError
           title="个人资料加载失败"
           message={getErrorMessage(profileQuery.error)}
@@ -347,7 +345,7 @@ export function ProfileView() {
   if (!profile) {
     return (
       <div className="space-y-5">
-        <MemberPageHeader title="个人资料" description="修改昵称、头像与性别等基础信息" />
+        <MemberPageHeader title="个人资料" />
         <MemberQueryError
           title="个人资料加载失败"
           message="暂时无法获取您的会员资料，请稍后重试。"
@@ -362,7 +360,7 @@ export function ProfileView() {
     <div className="space-y-5">
       <MemberPageHeader
         title="个人资料"
-        description="完善头像、昵称与性别信息，让账户更有个性"
+
       />
       <ProfileForm profile={profile} />
     </div>

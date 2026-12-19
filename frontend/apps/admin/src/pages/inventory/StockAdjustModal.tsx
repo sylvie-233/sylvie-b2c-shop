@@ -88,18 +88,6 @@ export function StockAdjustModal({ stock, onClose }: StockAdjustModalProps) {
     }
   }
 
-  const typeHint =
-    numericType === 0
-      ? '入库将增加在库总量，数量需为正整数。'
-      : numericType === 1
-        ? `出库将减少在库总量，数量需为正整数且不能超过当前可用库存（${stock.available}）。`
-        : `盘点调整按有符号增量调整在库总量：正数增加、负数减少；调整后可用库存不能为负（当前可用 ${stock.available}）。`;
-
-  const quantityHint =
-    numericType === 6
-      ? '填写有符号增量，例如 -3 表示盘亏 3 件、5 表示盘盈 5 件'
-      : '填写正整数，例如 10';
-
   const handleClose = () => {
     if (submitting) return;
     onClose();
@@ -177,7 +165,7 @@ export function StockAdjustModal({ stock, onClose }: StockAdjustModalProps) {
       open
       onClose={handleClose}
       title="调整库存"
-      description={`${stock.productName || `商品 #${stock.productId}`} · ${stock.skuName || '默认规格'}${stock.skuCode ? ` · ${stock.skuCode}` : ''}`}
+
       closeOnOverlayClick={!submitting}
       closeOnEscape={!submitting}
       showCloseButton={!submitting}
@@ -207,7 +195,7 @@ export function StockAdjustModal({ stock, onClose }: StockAdjustModalProps) {
           </div>
         </div>
 
-        <FormField label="调整类型" required htmlFor="stock-adjust-type" hint={typeHint}>
+        <FormField label="调整类型" required htmlFor="stock-adjust-type">
           <Select
             id="stock-adjust-type"
             options={STOCK_ADJUST_TYPE_OPTIONS}
@@ -225,7 +213,7 @@ export function StockAdjustModal({ stock, onClose }: StockAdjustModalProps) {
           required
           htmlFor="stock-adjust-quantity"
           error={errors.quantity}
-          hint={errors.quantity ? undefined : quantityHint}
+
         >
           <Input
             id="stock-adjust-quantity"

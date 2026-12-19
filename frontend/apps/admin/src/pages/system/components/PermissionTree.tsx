@@ -285,7 +285,7 @@ export function PermissionTree({
   if (nodes.length === 0) {
     return (
       <div className="rounded-xl border border-ink-200 bg-surface">
-        <Empty size="sm" icon="shield" title="暂无可分配权限" description="请确认后端权限数据已初始化" />
+        <Empty size="sm" icon="shield" title="暂无可分配权限" />
       </div>
     );
   }
@@ -342,7 +342,7 @@ export function PermissionTree({
             size="sm"
             icon="search"
             title="未找到匹配的权限"
-            description={`没有名称、权限码或路径包含「${keyword.trim()}」的权限项`}
+
             action={
               <Button type="button" variant="outline" size="sm" onClick={() => setKeyword('')}>
                 清空搜索
@@ -354,12 +354,8 @@ export function PermissionTree({
         )}
       </div>
 
-      <p className="flex items-start gap-2 rounded-xl bg-ink-50 px-3 py-2.5 text-xs leading-5 text-ink-500">
-        <Icon name="info" size={14} className="mt-0.5 shrink-0 text-ink-400" />
-        <span>
-          勾选父级会同时选中其下全部子权限；仅勾选部分子权限时父级显示半选并自动补齐祖先菜单权限。
-          当前已选 <span className="font-medium text-ink-700">{selectedIds.length}</span> 项。
-        </span>
+      <p className="text-xs leading-5 text-ink-500">
+        已选 <span className="font-medium text-ink-700">{selectedIds.length}</span> 项
       </p>
     </div>
   );

@@ -364,12 +364,10 @@ export function FormErrorAlert({ message }: { message: string }) {
 /** 大表单分组容器。 */
 export function FormSection({
   title,
-  description,
   children,
   className,
 }: {
   title: string;
-  description?: ReactNode;
   children: ReactNode;
   className?: string;
 }) {
@@ -380,10 +378,7 @@ export function FormSection({
         className,
       )}
     >
-      <div className="mb-3 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-        <h3 className="text-sm font-semibold text-ink-900">{title}</h3>
-        {description ? <p className="text-xs leading-4 text-ink-500">{description}</p> : null}
-      </div>
+      <h3 className="mb-3 text-sm font-semibold text-ink-900">{title}</h3>
       {children}
     </section>
   );

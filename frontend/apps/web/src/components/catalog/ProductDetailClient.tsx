@@ -4,7 +4,6 @@ import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
 import { ApiError, apiCall } from '@sylvie/api-client';
 import { Button, Empty, Icon, Skeleton } from '@sylvie/ui';
-import { ServicePromises } from '@/components/home/ServicePromises';
 import { getErrorMessage, portalClient } from '@/lib/api';
 import { queryKeys } from '@/lib/query-keys';
 import { ProductInfoSections } from './ProductInfoSections';
@@ -135,7 +134,7 @@ export function ProductDetailClient({ productId }: ProductDetailClientProps) {
           <Empty
             icon="package"
             title="商品不存在"
-            description="商品链接可能有误，去看看其他好物吧"
+
             action={<ProductActionLinks primary />}
           />
         </div>
@@ -156,9 +155,7 @@ export function ProductDetailClient({ productId }: ProductDetailClientProps) {
           <Empty
             icon={notFound ? 'package' : 'alert-circle'}
             title={notFound ? '商品不存在或已下架' : '商品加载失败'}
-            description={
-              notFound ? '该商品可能已下架或被移除，去看看其他好物吧' : getErrorMessage(error)
-            }
+            description={notFound ? undefined : getErrorMessage(error)}
             action={
               <div className="flex flex-wrap items-center justify-center gap-2">
                 {!notFound ? (
@@ -223,7 +220,6 @@ export function ProductDetailClient({ productId }: ProductDetailClientProps) {
         onRefreshProduct={() => void productQuery.refetch()}
       />
 
-      <ServicePromises className="mt-6" />
 
       <ProductInfoSections key={`info-${product.id}`} product={product} />
 

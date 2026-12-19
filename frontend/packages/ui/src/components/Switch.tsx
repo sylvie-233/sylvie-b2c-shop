@@ -15,7 +15,6 @@ export interface SwitchProps extends Omit<
   onCheckedChange?: (checked: boolean) => void;
   size?: SwitchSize;
   label?: ReactNode;
-  description?: ReactNode;
   /** className 作用于外层容器 */
   className?: string;
   buttonClassName?: string;
@@ -43,7 +42,6 @@ export const Switch = forwardRef<HTMLButtonElement, SwitchProps>(function Switch
     onCheckedChange,
     size = 'md',
     label,
-    description,
     className,
     buttonClassName,
     disabled,
@@ -95,14 +93,7 @@ export const Switch = forwardRef<HTMLButtonElement, SwitchProps>(function Switch
           )}
         />
       </button>
-      {label || description ? (
-        <span className="flex min-w-0 flex-col gap-0.5">
-          {label ? <span className="text-sm leading-5 text-ink-800">{label}</span> : null}
-          {description ? (
-            <span className="text-xs leading-4 text-ink-500">{description}</span>
-          ) : null}
-        </span>
-      ) : null}
+      {label ? <span className="text-sm leading-5 text-ink-800">{label}</span> : null}
     </label>
   );
 });

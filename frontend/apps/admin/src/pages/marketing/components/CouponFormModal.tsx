@@ -376,11 +376,7 @@ export function CouponFormModal({ coupon, onClose }: CouponFormModalProps) {
       closeOnEscape={!submitting}
       size="xl"
       title={coupon ? `编辑优惠券 · ${coupon.couponNo}` : '新增优惠券'}
-      description={
-        coupon
-          ? '修改券面、适用范围、有效期与领取设置；已作废券不可编辑。'
-          : '配置券类型、面额/折扣、适用范围与领取规则，保存后即可发放。'
-      }
+
       footer={
         <>
           <Button variant="outline" onClick={onClose} disabled={submitting}>
@@ -400,7 +396,7 @@ export function CouponFormModal({ coupon, onClose }: CouponFormModalProps) {
       <form id="coupon-form" onSubmit={handleSubmit} noValidate className="space-y-4">
         {formError ? <FormErrorAlert message={formError} /> : null}
 
-        <FormSection title="基础信息" description="券名称、类型与启停状态">
+        <FormSection title="基础信息">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <FormField
               label="优惠券名称"
@@ -444,7 +440,7 @@ export function CouponFormModal({ coupon, onClose }: CouponFormModalProps) {
               label="使用说明"
               htmlFor="coupon-description"
               error={errors.description}
-              hint="展示在前台券面/领券页，最多 255 字"
+
               className="sm:col-span-2"
             >
               <Textarea
@@ -462,7 +458,7 @@ export function CouponFormModal({ coupon, onClose }: CouponFormModalProps) {
           </div>
         </FormSection>
 
-        <FormSection title="优惠内容" description={isDiscount ? '折扣券按订单金额打折，可设封顶' : '满减券/新人券直接减免固定金额'}>
+        <FormSection title="优惠内容">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {isDiscount ? (
               <>
@@ -471,11 +467,7 @@ export function CouponFormModal({ coupon, onClose }: CouponFormModalProps) {
                   htmlFor="coupon-zhe"
                   required
                   error={errors.zhe}
-                  hint={
-                    zheToDiscountRate(form.zhe)
-                      ? `换算折扣率：${zheToDiscountRate(form.zhe)}（0~1 之间）`
-                      : '例如 8.5 表示 8.5 折（折扣率 0.85）'
-                  }
+
                 >
                   <Input
                     id="coupon-zhe"
@@ -494,7 +486,7 @@ export function CouponFormModal({ coupon, onClose }: CouponFormModalProps) {
                   label="最高优惠金额"
                   htmlFor="coupon-max-discount"
                   error={errors.maxDiscountAmount}
-                  hint="0 或留空表示不封顶"
+
                 >
                   <Input
                     id="coupon-max-discount"
@@ -516,7 +508,7 @@ export function CouponFormModal({ coupon, onClose }: CouponFormModalProps) {
                 htmlFor="coupon-amount"
                 required
                 error={errors.amount}
-                hint="直减金额，必须大于 0"
+
               >
                 <Input
                   id="coupon-amount"
@@ -537,7 +529,7 @@ export function CouponFormModal({ coupon, onClose }: CouponFormModalProps) {
               label="使用门槛"
               htmlFor="coupon-min-amount"
               error={errors.minAmount}
-              hint="订单适用金额需满该值；0 或留空表示无门槛"
+
             >
               <Input
                 id="coupon-min-amount"
@@ -557,13 +549,7 @@ export function CouponFormModal({ coupon, onClose }: CouponFormModalProps) {
 
         <FormSection
           title="适用范围"
-          description={
-            form.scopeType === '0'
-              ? '全场商品可用'
-              : form.scopeType === '1'
-                ? '按类目限定可用商品'
-                : '按商品限定可用商品'
-          }
+
         >
           <div className="space-y-3">
             <FormField label="范围类型" htmlFor="coupon-scope-type" required className="max-w-xs">
@@ -586,7 +572,7 @@ export function CouponFormModal({ coupon, onClose }: CouponFormModalProps) {
           </div>
         </FormSection>
 
-        <FormSection title="有效期与领取设置" description="控制券的生效时间、领取时间与发行数量">
+        <FormSection title="有效期与领取设置">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <FormField label="有效期类型" htmlFor="coupon-valid-type" required>
               <Select
@@ -642,7 +628,7 @@ export function CouponFormModal({ coupon, onClose }: CouponFormModalProps) {
                 htmlFor="coupon-valid-days"
                 required
                 error={errors.validDays}
-                hint="从领取时刻起计算，单位：天"
+
               >
                 <Input
                   id="coupon-valid-days"
@@ -663,7 +649,7 @@ export function CouponFormModal({ coupon, onClose }: CouponFormModalProps) {
               label="领取开始时间"
               htmlFor="coupon-receive-start"
               error={errors.receiveStartAt}
-              hint="留空表示立即可以领取"
+
             >
               <Input
                 id="coupon-receive-start"
@@ -681,7 +667,7 @@ export function CouponFormModal({ coupon, onClose }: CouponFormModalProps) {
               label="领取结束时间"
               htmlFor="coupon-receive-end"
               error={errors.receiveEndAt}
-              hint="留空表示不限领取截止时间"
+
             >
               <Input
                 id="coupon-receive-end"
@@ -699,11 +685,7 @@ export function CouponFormModal({ coupon, onClose }: CouponFormModalProps) {
               label="发行总量"
               htmlFor="coupon-total-count"
               error={errors.totalCount}
-              hint={
-                coupon
-                  ? `已领取 ${coupon.receivedCount} 张；0 表示不限量`
-                  : '0 表示不限量'
-              }
+
             >
               <Input
                 id="coupon-total-count"
@@ -723,7 +705,7 @@ export function CouponFormModal({ coupon, onClose }: CouponFormModalProps) {
               htmlFor="coupon-per-user-limit"
               required
               error={errors.perUserLimit}
-              hint="同一会员最多可领取张数（≥1）"
+
             >
               <Input
                 id="coupon-per-user-limit"
@@ -744,7 +726,7 @@ export function CouponFormModal({ coupon, onClose }: CouponFormModalProps) {
                 checked={form.isPublic}
                 onCheckedChange={(checked) => update('isPublic', checked)}
                 label="公开可领"
-                description="启用后展示在前台领券中心；关闭后仅支持后台定向发放"
+
               />
             </div>
           </div>

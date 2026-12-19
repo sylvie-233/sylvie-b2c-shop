@@ -116,7 +116,7 @@ export function ReviewCreateModal({ open, orderNo, item, onClose }: ReviewCreate
       open={open}
       onClose={handleClose}
       title="评价商品"
-      description={orderNo ? `订单号：${orderNo}` : undefined}
+
       size="lg"
       closeOnOverlayClick={!submitting}
       closeOnEscape={!submitting}
@@ -213,7 +213,7 @@ export function ReviewCreateModal({ open, orderNo, item, onClose }: ReviewCreate
 
           <FormField
             label="评价内容"
-            hint={`选填，分享你的使用体验（最多 500 字，${content.length}/500）`}
+
             error={content.length > 500 ? '评价内容不能超过 500 字' : undefined}
             htmlFor="review-content"
           >
@@ -230,7 +230,7 @@ export function ReviewCreateModal({ open, orderNo, item, onClose }: ReviewCreate
 
           <FormField
             label="评价晒图"
-            hint="选填，最多上传 9 张图片，单张不超过 5MB"
+
             error={images.length > 9 ? '评价图片最多 9 张' : undefined}
           >
             <ImageUpload
@@ -239,7 +239,6 @@ export function ReviewCreateModal({ open, orderNo, item, onClose }: ReviewCreate
               upload={(file) => uploadPortalImage(file, 'review')}
               max={9}
               onError={(uploadError) => toast.error(getErrorMessage(uploadError))}
-              tip="支持 JPG/PNG/WebP，单张不超过 5MB"
             />
           </FormField>
 
@@ -248,7 +247,7 @@ export function ReviewCreateModal({ open, orderNo, item, onClose }: ReviewCreate
               checked={isAnonymous}
               onCheckedChange={setIsAnonymous}
               label="匿名评价"
-              description="开启后将隐藏你的昵称与头像，以「匿名用户」展示。"
+
               disabled={submitting}
             />
           </div>

@@ -242,7 +242,7 @@ export default function RolesPage() {
     <div className="space-y-5">
       <PageHeader
         title="角色权限"
-        description="配置角色的数据范围与菜单、按钮权限；内置角色与仍有关联管理员的角色不可删除。"
+
         actions={
           <>
             <Button
@@ -384,31 +384,10 @@ export default function RolesPage() {
         onClose={() => setDeleteTarget(null)}
         tone="danger"
         title="确认删除角色？"
-        description={
-          deleteTarget
-            ? `将删除角色「${deleteTarget.name}」（${deleteTarget.code}）。`
-            : undefined
-        }
+
         confirmText="确认删除"
         onConfirm={handleDelete}
       >
-        <div className="space-y-2">
-          <p>删除后该角色及其权限关联将被移除，且不可恢复。</p>
-          {deleteTarget ? (
-            <div className="rounded-lg bg-ink-50 px-3 py-2 text-xs leading-5 text-ink-600">
-              当前关联管理员：
-              <span className="font-medium text-ink-800">{deleteTarget.adminCount}</span> 人；
-              已配置权限：
-              <span className="font-medium text-ink-800">
-                {deleteTarget.permissionIds.length}
-              </span>{' '}
-              项。
-            </div>
-          ) : null}
-          <p className="rounded-lg bg-warning-50 px-3 py-2 text-xs text-warning-700">
-            内置角色或仍有管理员关联的角色不可删除；若触发限制，后端会返回具体原因。
-          </p>
-        </div>
       </ConfirmDialog>
     </div>
   );

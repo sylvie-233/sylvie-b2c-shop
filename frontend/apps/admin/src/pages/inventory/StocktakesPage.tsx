@@ -200,7 +200,7 @@ export default function StocktakesPage() {
     <div className="space-y-5">
       <PageHeader
         title="盘点管理"
-        description="创建盘点单、录入实盘数量并处理库存差异"
+
         actions={
           <>
             <Button
@@ -286,7 +286,7 @@ export default function StocktakesPage() {
                 size="sm"
                 icon="clipboard-check"
                 title="暂无盘点单"
-                description="点击“新建盘点”创建盘点单，录入实盘数量并处理库存差异"
+
                 action={
                   canManage ? (
                     <Button

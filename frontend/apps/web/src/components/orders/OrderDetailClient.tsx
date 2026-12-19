@@ -119,24 +119,6 @@ function orderStatusLabel(status: number | null | undefined): string {
   return meta?.label ?? String(status);
 }
 
-function statusDescription(order: OrderDetailDto): string {
-  switch (order.orderStatus) {
-    case 0:
-      return '订单已提交，请在支付截止时间前完成支付，超时订单将自动关闭。';
-    case 1:
-      return '支付成功，商家正在为您备货，请耐心等待发货。';
-    case 2:
-      return '商品已发出，请留意物流信息并在收到后及时确认收货。';
-    case 3:
-      return '订单已完成，感谢您的购买，欢迎对商品进行评价或申请售后。';
-    case 4:
-      return '订单已取消，相关库存、优惠券与积分已释放。';
-    case 5:
-      return '订单存在处理中的售后申请，请关注售后进度。';
-    default:
-      return '';
-  }
-}
 
 function getActiveAfterSaleByItem(
   list: AfterSaleListItemDto[],
@@ -340,7 +322,7 @@ export function OrderDetailClient() {
           <EmptyBlock
             icon="receipt"
             title="订单号缺失"
-            description="请从「我的订单」中进入订单详情。"
+
             actionLabel="返回我的订单"
             actionHref="/orders"
           />
@@ -365,7 +347,7 @@ export function OrderDetailClient() {
             <EmptyBlock
               icon="receipt"
               title="订单不存在或无权查看"
-              description="该订单可能已被删除，或不属于当前登录账号。"
+
               action={
                 <div className="flex flex-wrap items-center justify-center gap-3">
                   <Link
@@ -567,9 +549,6 @@ export function OrderDetailClient() {
           <Icon name="check-circle" size={20} className="mt-0.5 shrink-0 text-success-600" />
           <div>
             <p className="text-sm font-semibold text-success-700">支付成功</p>
-            <p className="mt-0.5 text-xs leading-5 text-success-700/80">
-              订单已支付，商家将尽快为您安排发货，请留意订单状态与物流通知。
-            </p>
           </div>
         </div>
       ) : null}
@@ -609,7 +588,6 @@ export function OrderDetailClient() {
                   </Tag>
                 ) : null}
               </div>
-              <p className="mt-1.5 text-sm leading-6 text-ink-600">{statusDescription(order)}</p>
 
               <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ink-500">
                 <span className="inline-flex items-center gap-1">
@@ -927,9 +905,7 @@ export function OrderDetailClient() {
 
               {order.deliveries.length === 0 ? (
                 <p className="mt-3 rounded-xl bg-ink-50 px-3.5 py-3 text-sm text-ink-500">
-                  {status === 1
-                    ? '商家正在备货中，发货后可在此查看快递单号与物流轨迹。'
-                    : '暂无物流信息，请稍后刷新查看。'}
+                  暂无物流信息
                 </p>
               ) : (
                 <div className="mt-3 space-y-3">
@@ -1077,9 +1053,6 @@ export function OrderDetailClient() {
             ) : orderAfterSales.length === 0 ? (
               <p className="mt-3 rounded-xl bg-ink-50 px-3.5 py-3 text-sm text-ink-500">
                 本订单暂无售后记录
-                {status === 1 || status === 2 || status === 3
-                  ? '，如商品有问题，可在上方商品处点击「申请售后」。'
-                  : '。'}
               </p>
             ) : (
               <ul className="mt-3 space-y-2.5">
@@ -1354,7 +1327,7 @@ export function OrderDetailClient() {
             ) : canApplyInvoice ? (
               <div className="mt-3 rounded-xl bg-ink-50 px-3.5 py-3">
                 <p className="text-sm text-ink-600">
-                  订单已完成，尚未申请发票。可申请电子发票，开具后将发送至所填邮箱。
+                  订单已完成，尚未申请发票
                 </p>
                 <Button
                   size="sm"
@@ -1373,11 +1346,6 @@ export function OrderDetailClient() {
                     : order.invoiceType === 2
                       ? '下单时已选择企业发票'
                       : '未申请发票'}
-                </p>
-                <p className="mt-1 text-xs leading-5 text-ink-400">
-                  {status === 3
-                    ? '当前订单暂不可申请发票，如有疑问请联系客服。'
-                    : '订单完成后可在此申请开具电子发票。'}
                 </p>
               </div>
             )}
@@ -1452,11 +1420,7 @@ export function OrderDetailClient() {
         open={confirmAction !== null}
         onClose={() => setConfirmAction(null)}
         title={confirmAction === 'cancel' ? '确认取消订单？' : '确认已收到商品？'}
-        description={
-          confirmAction === 'cancel'
-            ? '取消后订单将关闭，占用的库存、优惠券与积分会原路释放，且不可恢复。'
-            : '确认收货后订单将完成，积分将随后发放；请确保已收到并检查商品。'
-        }
+
         confirmText={confirmAction === 'cancel' ? '取消订单' : '确认收货'}
         cancelText={confirmAction === 'cancel' ? '再想想' : '取消'}
         tone={confirmAction === 'cancel' ? 'danger' : 'default'}

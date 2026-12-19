@@ -221,7 +221,7 @@ export function MessagesView() {
   if (messagesQuery.isError && !data) {
     return (
       <div className="space-y-5">
-        <MemberPageHeader title="消息中心" description="接收订单、售后与平台活动通知" />
+        <MemberPageHeader title="消息中心" />
         <MemberQueryError
           title="消息加载失败"
           message={getErrorMessage(messagesQuery.error)}
@@ -236,7 +236,7 @@ export function MessagesView() {
     <div className="space-y-5">
       <MemberPageHeader
         title="消息中心"
-        description="订单进度、售后处理与平台活动通知都会集中显示在这里"
+
       />
 
       <Tabs
@@ -299,7 +299,7 @@ export function MessagesView() {
             <EmptyBlock
               icon="bell"
               title={`暂无${activeLabel}`}
-              description="该分类下暂时没有消息，可切换其他分类查看。"
+
               action={
                 <Button variant="outline" onClick={() => setQuery(undefined, 1)}>
                   查看全部消息
@@ -310,7 +310,7 @@ export function MessagesView() {
             <EmptyBlock
               icon="bell"
               title="暂无消息"
-              description="当您下单、支付、收货或收到平台活动时，消息会显示在这里。"
+
               actionLabel="去逛逛"
               actionHref="/search"
             />

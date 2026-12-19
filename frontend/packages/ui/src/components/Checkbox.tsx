@@ -14,13 +14,12 @@ import { mergeRefs } from '../lib/mergeRefs';
 
 export interface CheckboxProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'type'> {
   label?: ReactNode;
-  description?: ReactNode;
   /** 半选状态（用于表格全选） */
   indeterminate?: boolean;
 }
 
 export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(function Checkbox(
-  { label, description, indeterminate = false, className, disabled, ...rest },
+  { label, indeterminate = false, className, disabled, ...rest },
   forwardedRef,
 ) {
   const inputRef = useRef<HTMLInputElement>(null);
@@ -67,14 +66,7 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(function Che
           />
         )}
       </span>
-      {label || description ? (
-        <span className="flex min-w-0 flex-col gap-0.5">
-          {label ? <span className="text-sm leading-5 text-ink-800">{label}</span> : null}
-          {description ? (
-            <span className="text-xs leading-4 text-ink-500">{description}</span>
-          ) : null}
-        </span>
-      ) : null}
+      {label ? <span className="text-sm leading-5 text-ink-800">{label}</span> : null}
     </label>
   );
 });

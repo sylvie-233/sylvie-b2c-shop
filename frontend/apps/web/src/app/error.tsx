@@ -26,9 +26,6 @@ export default function GlobalError({
       <h1 className="mt-5 text-2xl font-bold tracking-tight text-ink-900 sm:text-3xl">
         页面加载出了点小问题
       </h1>
-      <p className="mt-3 max-w-md text-sm leading-6 text-ink-500">
-        可能是网络波动或服务暂时不可用。你可以点击重试，若问题持续存在，请稍后再访问或返回首页。
-      </p>
       {error.digest ? (
         <p className="mt-2 text-xs text-ink-400">错误编号：{error.digest}</p>
       ) : null}

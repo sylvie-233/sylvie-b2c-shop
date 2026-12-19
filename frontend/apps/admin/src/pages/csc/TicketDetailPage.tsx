@@ -187,7 +187,7 @@ export default function TicketDetailPage() {
     <div className="space-y-5">
       <PageHeader
         title={`工单 ${ticket.ticketNo}`}
-        description={`${ticket.typeText} · 提交于 ${formatDateTime(ticket.createdAt)}`}
+
         actions={
           <>
             <Button
@@ -422,7 +422,7 @@ export default function TicketDetailPage() {
         onClose={() => setConfirmStatus(null)}
         tone="danger"
         title="确认关闭工单？"
-        description="关闭后会员无法继续在该工单追问，可随时重新打开。"
+
         confirmText="关闭工单"
         onConfirm={() => handleStatusChange(confirmStatus ?? 3)}
       />

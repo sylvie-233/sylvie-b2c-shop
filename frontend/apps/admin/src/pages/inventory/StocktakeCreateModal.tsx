@@ -255,9 +255,7 @@ export function StocktakeCreateModal({ onClose, onCreated }: StocktakeCreateModa
       size="sm"
       icon="boxes"
       title="暂无可选 SKU"
-      description={
-        appliedKeyword ? '没有匹配关键词的库存 SKU，换个关键词试试' : '暂无可盘点的库存 SKU'
-      }
+
     />
   );
 
@@ -266,7 +264,7 @@ export function StocktakeCreateModal({ onClose, onCreated }: StocktakeCreateModa
       open
       onClose={handleClose}
       title="新建盘点单"
-      description="可选择盘点全部有库存 SKU，或指定部分 SKU 生成盘点明细"
+
       size="xl"
       closeOnOverlayClick={!submitting}
       closeOnEscape={!submitting}
@@ -305,7 +303,7 @@ export function StocktakeCreateModal({ onClose, onCreated }: StocktakeCreateModa
               disabled={submitting}
               onChange={() => setMode('all')}
               label={<span className="font-medium text-ink-900">盘点全部 SKU</span>}
-              description="为当前全部有库存的 SKU 生成盘点明细"
+
             />
           </div>
           <div
@@ -323,19 +321,12 @@ export function StocktakeCreateModal({ onClose, onCreated }: StocktakeCreateModa
               disabled={submitting}
               onChange={() => setMode('selected')}
               label={<span className="font-medium text-ink-900">指定 SKU 盘点</span>}
-              description="从库存列表中搜索并勾选一个或多个 SKU"
+
             />
           </div>
         </div>
 
-        {mode === 'all' ? (
-          <div className="flex items-start gap-2.5 rounded-xl border border-info-200 bg-info-50 px-3.5 py-3 text-sm text-info-700">
-            <Icon name="info" size={16} className="mt-0.5 shrink-0" />
-            <span className="leading-6">
-              系统将为当前全部有库存的 SKU 生成盘点明细，实盘库存默认等于系统库存；创建后可在盘点详情中录入实盘数量。
-            </span>
-          </div>
-        ) : (
+        {mode === 'all' ? null : (
           <div className="space-y-3">
             <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
               <SearchInput

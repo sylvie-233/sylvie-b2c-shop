@@ -260,13 +260,7 @@ export default function BrandsPage() {
       size="sm"
       icon="tag"
       title={filterActive ? '未找到匹配的品牌' : '暂无品牌'}
-      description={
-        filterActive
-          ? '换个关键词或状态筛选后再试'
-          : canManage
-            ? '点击「新增品牌」创建第一个品牌'
-            : '暂无符合条件的品牌记录'
-      }
+
       action={
         filterActive ? (
           <Button
@@ -294,11 +288,7 @@ export default function BrandsPage() {
     <div className="space-y-5">
       <PageHeader
         title="品牌管理"
-        description={
-          data
-            ? `共 ${formatCount(total)} 个品牌 · 维护品牌资料、Logo 与展示状态`
-            : '维护品牌资料与展示状态'
-        }
+
         actions={
           <>
             <Button
@@ -406,11 +396,7 @@ export default function BrandsPage() {
         }}
         tone="danger"
         title="确认删除品牌？"
-        description={
-          deleteTarget
-            ? `「${deleteTarget.name}」删除后不可恢复；品牌下存在商品时无法删除。`
-            : undefined
-        }
+
         confirmText="确认删除"
         onConfirm={handleDeleteConfirm}
       >

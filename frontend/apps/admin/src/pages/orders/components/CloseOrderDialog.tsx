@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { ConfirmDialog, FormField, Icon, Textarea, useToast } from '@sylvie/ui';
-import { formatMoney } from '@sylvie/shared';
 import { adminClient, apiCall, getErrorMessage } from '@/lib/api';
 import type { AdminOrderDetailDto } from './orderMeta';
 
@@ -56,7 +55,7 @@ export function CloseOrderDialog({ order, onClose, onUpdated }: CloseOrderDialog
       open
       onClose={onClose}
       title="确认关闭订单？"
-      description={`订单号 ${order.orderNo} · 应付金额 ${formatMoney(order.payAmount)}`}
+
       tone="danger"
       confirmText="确认关闭"
       cancelText="取消"
@@ -65,9 +64,6 @@ export function CloseOrderDialog({ order, onClose, onUpdated }: CloseOrderDialog
       onConfirm={handleConfirm}
     >
       <div className="space-y-3">
-        <p>
-          关闭后订单不可恢复，系统将释放预占库存、退回优惠券与积分，并关闭待支付单。请填写关闭原因：
-        </p>
         <FormField label="关闭原因" required htmlFor="order-close-reason" error={error}>
           <Textarea
             id="order-close-reason"

@@ -182,7 +182,7 @@ export function BillDetailDrawer({ open, bill, onClose, onViewDiffs }: BillDetai
       open={open}
       onClose={onClose}
       title="账单详情"
-      description={`对账单 ${bill.billNo}`}
+
       size="xl"
       footer={
         <>
@@ -221,7 +221,7 @@ export function BillDetailDrawer({ open, bill, onClose, onViewDiffs }: BillDetai
             <div>
               <h3 className="text-sm font-semibold text-ink-900">对账差异</h3>
               <p className="mt-0.5 text-xs text-ink-500">
-                共 {bill.diffCount} 条差异，按创建时间倒序分页展示
+                共 {bill.diffCount} 条差异
               </p>
             </div>
             <Button
@@ -269,7 +269,7 @@ export function BillDetailDrawer({ open, bill, onClose, onViewDiffs }: BillDetai
                   size="sm"
                   icon="file-check"
                   title="该账单无对账差异"
-                  description="账单流水与系统支付/退款流水完全匹配"
+
                 />
               }
               pagination={{

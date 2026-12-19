@@ -323,18 +323,12 @@ export function MemberCouponsView() {
 
   const emptyTitle =
     status === 0 ? '暂无可用优惠券' : status === 1 ? '暂无已使用的优惠券' : '暂无已过期的优惠券';
-  const emptyDescription =
-    status === 0
-      ? '去领券中心看看，领取专属优惠券后下单更划算。'
-      : status === 1
-        ? '使用优惠券的订单会记录在这里，未使用优惠券的订单可在我的订单中查看。'
-        : '过期的优惠券会保存在这里，可前往领券中心领取新的优惠券。';
 
   return (
     <div className="space-y-5">
       <MemberPageHeader
         title="我的优惠券"
-        description="查看已领取的优惠券，未使用优惠券可在下单时抵扣"
+
         action={
           <Link
             href="/coupons"
@@ -368,7 +362,7 @@ export function MemberCouponsView() {
           <EmptyBlock
             icon="ticket"
             title={emptyTitle}
-            description={emptyDescription}
+
             actionLabel={status === 1 ? '查看我的订单' : '去领券中心'}
             actionHref={status === 1 ? '/orders' : '/coupons'}
           />

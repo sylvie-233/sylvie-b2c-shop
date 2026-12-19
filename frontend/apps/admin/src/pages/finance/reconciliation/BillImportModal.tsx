@@ -294,11 +294,7 @@ export function BillImportModal({
       open={open}
       onClose={handleClose}
       title={result ? '对账单导入结果' : '导入对账单'}
-      description={
-        result
-          ? '已与系统支付/退款流水完成比对，可在差异处理中继续跟进'
-          : '上传或粘贴渠道对账单 CSV，系统将与支付/退款流水比对并生成差异'
-      }
+
       size="lg"
       closeOnOverlayClick={!submitting}
       closeOnEscape={!submitting}
@@ -311,7 +307,7 @@ export function BillImportModal({
           {result.diffs.length === 0 ? (
             <div className="flex items-center gap-2 rounded-xl border border-success-200 bg-success-50 px-4 py-3 text-sm text-success-700">
               <Icon name="check-circle" size={16} className="shrink-0" />
-              <span>未发现对账差异，账单流水与系统支付/退款流水完全一致。</span>
+              <span>未发现对账差异</span>
             </div>
           ) : (
             <div>
@@ -335,11 +331,6 @@ export function BillImportModal({
                   <div className="py-6 text-center text-sm text-ink-500">暂无差异明细</div>
                 }
               />
-              {result.diffs.length > PREVIEW_LIMIT ? (
-                <p className="mt-2 text-xs text-ink-500">
-                  其余 {result.diffs.length - PREVIEW_LIMIT} 条差异请前往「差异处理」页查看与处理。
-                </p>
-              ) : null}
             </div>
           )}
         </div>
@@ -384,7 +375,7 @@ export function BillImportModal({
           <FormField
             label="账单文件名"
             htmlFor="bill-import-filename"
-            hint="可选；选择 CSV 文件后自动填充，留空时由后端按渠道与日期生成"
+
           >
             <Input
               id="bill-import-filename"
@@ -399,7 +390,7 @@ export function BillImportModal({
           <FormField
             label="上传 CSV 文件"
             htmlFor="bill-import-file"
-            hint="支持 UTF-8 编码的 CSV，文件大小不超过 5MB；读取后填入下方文本区，可继续编辑"
+
           >
             <div className="space-y-1.5">
               <input
@@ -423,7 +414,7 @@ export function BillImportModal({
             required
             htmlFor="bill-import-content"
             error={errors.content}
-            hint={`列格式：渠道交易号,支付单号,金额,类型(收款/退款),交易时间；已输入 ${lineCount} 行（上限 ${MAX_DATA_ROWS} 行）`}
+
           >
             <Textarea
               id="bill-import-content"

@@ -2,26 +2,7 @@ import { useMemo, useState } from 'react';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import Decimal from 'decimal.js';
 import type { components } from '@sylvie/api-client';
-import {
-  Button,
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-  DataTable,
-  Empty,
-  FormField,
-  Icon,
-  Input,
-  Skeleton,
-  StatusBadge,
-  Tag,
-  cn,
-  useToast,
-  type DataTableColumn,
-  type IconName,
-} from '@sylvie/ui';
+import { Button, Card, CardContent, CardHeader, CardTitle, DataTable, Empty, FormField, Icon, Input, Skeleton, StatusBadge, Tag, cn, useToast, type DataTableColumn, type IconName } from '@sylvie/ui';
 import {
   centsToYuan,
   formatMoney,
@@ -125,13 +106,11 @@ function KpiCard({
   value,
   icon,
   iconClass,
-  hint,
 }: {
   label: string;
   value: string;
   icon: IconName;
   iconClass: string;
-  hint?: string;
 }) {
   return (
     <Card className="h-full p-5">
@@ -147,7 +126,6 @@ function KpiCard({
         </span>
       </div>
       <p className="mt-2 text-2xl font-semibold tracking-tight text-ink-900">{value}</p>
-      {hint ? <p className="mt-3 min-h-5 text-xs text-ink-500">{hint}</p> : null}
     </Card>
   );
 }
@@ -155,8 +133,8 @@ function KpiCard({
 function StatsSkeleton() {
   return (
     <div className="space-y-5" aria-busy="true" aria-live="polite" aria-label="正在加载活动效果数据">
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-6">
-        {Array.from({ length: 6 }).map((_, index) => (
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        {Array.from({ length: 8 }).map((_, index) => (
           <Card key={index} className="p-5">
             <div className="flex items-start justify-between gap-3">
               <Skeleton className="h-4 w-20" />
@@ -297,12 +275,18 @@ export default function MarketingStatsPage() {
   const kpis = useMemo(
     () => [
       {
+        key: 'activityCount',
+        label: '活动数',
+        value: summary.activityCount.toLocaleString('zh-CN'),
+        icon: 'megaphone' as IconName,
+        iconClass: 'bg-brand-50 text-brand-600',
+      },
+      {
         key: 'gmv',
         label: '活动 GMV',
         value: formatMoney(summary.gmv),
         icon: 'wallet' as IconName,
         iconClass: 'bg-brand-50 text-brand-600',
-        hint: `共 ${summary.activityCount} 个活动 · 已支付活动订单商品金额`,
       },
       {
         key: 'discount',
@@ -310,7 +294,6 @@ export default function MarketingStatsPage() {
         value: formatMoney(summary.discount),
         icon: 'ticket' as IconName,
         iconClass: 'bg-warning-50 text-warning-600',
-        hint: '活动与会员优惠让利合计',
       },
       {
         key: 'roi',
@@ -318,7 +301,6 @@ export default function MarketingStatsPage() {
         value: summary.roi,
         icon: 'trending-up' as IconName,
         iconClass: 'bg-success-50 text-success-600',
-        hint: '活动 GMV ÷ 优惠金额（倍）',
       },
       {
         key: 'orders',
@@ -326,7 +308,6 @@ export default function MarketingStatsPage() {
         value: summary.orderCount.toLocaleString('zh-CN'),
         icon: 'file-text' as IconName,
         iconClass: 'bg-info-50 text-info-600',
-        hint: '区间内已支付的活动订单数',
       },
       {
         key: 'exposure',
@@ -334,7 +315,13 @@ export default function MarketingStatsPage() {
         value: summary.exposure.toLocaleString('zh-CN'),
         icon: 'eye' as IconName,
         iconClass: 'bg-info-50 text-info-600',
-        hint: `点击率 ${summary.clickRate}`,
+      },
+      {
+        key: 'clickRate',
+        label: '点击率',
+        value: summary.clickRate,
+        icon: 'trending-up' as IconName,
+        iconClass: 'bg-success-50 text-success-600',
       },
       {
         key: 'click',
@@ -342,7 +329,6 @@ export default function MarketingStatsPage() {
         value: summary.click.toLocaleString('zh-CN'),
         icon: 'zap' as IconName,
         iconClass: 'bg-brand-50 text-brand-600',
-        hint: '活动会场 / 活动页点击次数',
       },
     ],
     [summary],
@@ -640,7 +626,7 @@ export default function MarketingStatsPage() {
     <div className="space-y-5">
       <PageHeader
         title="活动效果"
-        description={`统计区间 ${range.startDate} ~ ${range.endDate} · 聚合活动曝光、点击、订单、GMV、优惠金额与 ROI`}
+
         actions={rangeActions}
       />
 
@@ -699,7 +685,7 @@ export default function MarketingStatsPage() {
               <section
                 aria-label="活动效果汇总"
                 className={cn(
-                  'grid grid-cols-1 gap-4 transition-opacity sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-6',
+                  'grid grid-cols-1 gap-4 transition-opacity sm:grid-cols-2 xl:grid-cols-4',
                   query.isFetching ? 'opacity-70' : undefined,
                 )}
               >
@@ -710,7 +696,7 @@ export default function MarketingStatsPage() {
                     value={item.value}
                     icon={item.icon}
                     iconClass={item.iconClass}
-                    hint={item.hint}
+
                   />
                 ))}
               </section>
@@ -727,9 +713,7 @@ export default function MarketingStatsPage() {
                   <CardHeader>
                     <div>
                       <CardTitle>活动 GMV 与优惠金额</CardTitle>
-                      <CardDescription className="mt-1">
-                        按活动对比成交金额与让利金额，二者使用同一金额刻度
-                      </CardDescription>
+                      
                     </div>
                     <Tag tone="neutral" variant="soft" size="sm">
                       单位：元
@@ -745,7 +729,7 @@ export default function MarketingStatsPage() {
                             size="sm"
                             icon="bar-chart"
                             title="暂无活动 GMV 数据"
-                            description="所选日期范围内暂无活动成交或优惠数据"
+
                           />
                         </div>
                       )}
@@ -757,9 +741,7 @@ export default function MarketingStatsPage() {
                   <CardHeader>
                     <div>
                       <CardTitle>活动 ROI</CardTitle>
-                      <CardDescription className="mt-1">
-                        活动 GMV ÷ 优惠金额，数值越高表示让利效率越好
-                      </CardDescription>
+                      
                     </div>
                     <Tag tone="neutral" variant="soft" size="sm">
                       倍数
@@ -775,7 +757,7 @@ export default function MarketingStatsPage() {
                             size="sm"
                             icon="trending-up"
                             title="暂无 ROI 数据"
-                            description="所选日期范围内暂无活动优惠与成交数据"
+
                           />
                         </div>
                       )}
@@ -804,7 +786,7 @@ export default function MarketingStatsPage() {
                 <Empty
                   icon="bar-chart"
                   title="暂无活动效果数据"
-                  description={`所选日期范围（${range.startDate} ~ ${range.endDate}）内暂无活动曝光、订单或优惠数据，换个时间范围试试`}
+
                 />
               }
             />

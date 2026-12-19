@@ -281,7 +281,7 @@ export default function LogsPage() {
     <div className="space-y-5">
       <PageHeader
         title="库存流水"
-        description="追溯入库、出库、锁定、扣减、释放与盘点调整等库存变动"
+
       />
 
       <FilterBar
@@ -410,7 +410,7 @@ export default function LogsPage() {
                 size="sm"
                 icon="history"
                 title="暂无库存流水"
-                description="没有符合条件的库存变动记录，调整筛选条件后重试"
+
               />
             }
             pagination={

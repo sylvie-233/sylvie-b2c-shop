@@ -226,12 +226,7 @@ export function AdminLayout() {
         aria-label="侧边栏"
         className="fixed inset-y-0 left-0 z-40 hidden w-[220px] lg:block"
       >
-        <SidebarContent
-          menus={menus}
-          onNavigate={() => setMobileOpen(false)}
-          onLogout={() => void handleLogout()}
-          logoutLoading={loggingOut}
-        />
+        <SidebarContent menus={menus} onNavigate={() => setMobileOpen(false)} />
       </aside>
 
       {/* 移动端左侧抽屉 */}
@@ -254,8 +249,6 @@ export function AdminLayout() {
                 <SidebarContent
                   menus={menus}
                   onNavigate={() => setMobileOpen(false)}
-                  onLogout={() => void handleLogout()}
-                  logoutLoading={loggingOut}
                   showCloseButton
                   onClose={() => setMobileOpen(false)}
                 />

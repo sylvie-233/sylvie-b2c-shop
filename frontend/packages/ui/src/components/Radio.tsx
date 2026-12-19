@@ -5,11 +5,10 @@ import { cn } from '../cn';
 
 export interface RadioProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'type'> {
   label?: ReactNode;
-  description?: ReactNode;
 }
 
 export const Radio = forwardRef<HTMLInputElement, RadioProps>(function Radio(
-  { label, description, className, disabled, ...rest },
+  { label, className, disabled, ...rest },
   ref,
 ) {
   return (
@@ -30,14 +29,7 @@ export const Radio = forwardRef<HTMLInputElement, RadioProps>(function Radio(
         />
         <span className="pointer-events-none absolute h-2 w-2 rounded-full bg-brand-500 opacity-0 transition-opacity peer-checked:opacity-100" />
       </span>
-      {label || description ? (
-        <span className="flex min-w-0 flex-col gap-0.5">
-          {label ? <span className="text-sm leading-5 text-ink-800">{label}</span> : null}
-          {description ? (
-            <span className="text-xs leading-4 text-ink-500">{description}</span>
-          ) : null}
-        </span>
-      ) : null}
+      {label ? <span className="text-sm leading-5 text-ink-800">{label}</span> : null}
     </label>
   );
 });

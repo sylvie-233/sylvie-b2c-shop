@@ -88,14 +88,6 @@ export const FLOOR_TYPE_FORM_OPTIONS: SelectOption[] = [
   { label: '公告', value: '4' },
 ];
 
-export const FLOOR_TYPE_HINTS: Record<number, string> = {
-  0: '轮播：配置 position（Banner 展示位置，默认 0）与 autoplay（自动播放毫秒数），或通过 image 指定单图',
-  1: '导航（金刚区）：items 数组配置 title、icon、linkType、linkValue',
-  2: '专题区：topicCode 指向专题编码，可附加 title、subtitle、image',
-  3: '商品瀑布：productIds 指定商品 ID 列表，可配合 title、subtitle、source',
-  4: '公告条：limit 控制展示条数（默认 5），可配 title',
-};
-
 export const FLOOR_CONFIG_EXAMPLES: Record<number, string> = {
   0: '{\n  "position": 0,\n  "autoplay": 5000\n}',
   1: '{\n  "items": [\n    {\n      "title": "手机数码",\n      "icon": "/media/icons/icon-phone.svg",\n      "linkType": 2,\n      "linkValue": "1"\n    },\n    {\n      "title": "电脑办公",\n      "icon": "/media/icons/icon-laptop.svg",\n      "linkType": 2,\n      "linkValue": "2"\n    }\n  ]\n}',
@@ -133,32 +125,6 @@ export const BANNER_LINK_VALUE_HINTS: Record<number, { label: string; placeholde
 };
 
 export const TOPIC_CODE_PATTERN = /^[a-z0-9-]{2,32}$/;
-
-export const TOPIC_CONFIG_TEMPLATE = `{
-  "floors": [
-    {
-      "name": "头图",
-      "type": 0,
-      "sort": 1,
-      "config": {
-        "title": "专题标题",
-        "subtitle": "专题副标题",
-        "image": "/media/banners/topic-new.svg"
-      }
-    },
-    {
-      "name": "商品推荐",
-      "type": 3,
-      "sort": 2,
-      "config": {
-        "title": "精选好物",
-        "subtitle": "上架 30 天内的新品",
-        "source": "new",
-        "productIds": [1, 3, 4]
-      }
-    }
-  ]
-}`;
 
 /* -------------------------------------------------------------------------- */
 /*                                  时间工具                                   */
@@ -409,23 +375,16 @@ export function FormErrorAlert({ message }: { message: string }) {
 
 export function FormSection({
   title,
-  description,
   children,
   className,
 }: {
   title: string;
-  description?: ReactNode;
   children: ReactNode;
   className?: string;
 }) {
   return (
     <section className={cn('rounded-xl border border-ink-200/80 bg-ink-50/50 p-4', className)}>
-      <div className="mb-3 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-        <h3 className="text-sm font-semibold text-ink-900">{title}</h3>
-        {description ? (
-          <p className="text-xs leading-4 text-ink-500">{description}</p>
-        ) : null}
-      </div>
+      <h3 className="mb-3 text-sm font-semibold text-ink-900">{title}</h3>
       {children}
     </section>
   );
@@ -504,7 +463,6 @@ export function HtmlPreview({
         style={{ height }}
       >
         <Icon name="eye" size={22} />
-        <span className="text-xs">输入内容后将在此处实时预览</span>
       </div>
     );
   }

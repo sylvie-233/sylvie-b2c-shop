@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ConfirmDialog, FormField, Icon, Textarea, useToast } from '@sylvie/ui';
+import { ConfirmDialog, FormField, Textarea, useToast } from '@sylvie/ui';
 import { formatMoney } from '@sylvie/shared';
 import { adminClient, apiCall, getErrorMessage } from '@/lib/api';
 import { formatDateTimeOrDash } from '../financeMeta';
@@ -51,21 +51,12 @@ export function InvoiceRedFlushDialog({
       onClose={onClose}
       onConfirm={handleConfirm}
       title="发票红冲"
-      description="红冲后发票状态将变更为「已红冲」，且不可恢复，请确认信息无误"
+
       confirmText="确认红冲"
       cancelText="取消"
       tone="danger"
     >
       <div className="space-y-4">
-        <div className="flex items-start gap-2 rounded-xl border border-danger-200 bg-danger-50/70 p-3.5 text-sm text-danger-700">
-          <Icon name="alert-circle" size={16} className="mt-0.5 shrink-0" />
-          <p>
-            即将对发票{' '}
-            <span className="font-mono font-semibold">{invoice.invoiceNo}</span>{' '}
-            执行红冲，请确认该操作符合财务规范。
-          </p>
-        </div>
-
         <dl className="grid grid-cols-2 gap-x-4 gap-y-2.5 rounded-xl border border-ink-100 bg-ink-50/60 p-3.5 text-sm">
           <div className="min-w-0">
             <dt className="text-xs text-ink-500">发票抬头</dt>
@@ -95,7 +86,7 @@ export function InvoiceRedFlushDialog({
           label="红冲备注"
           htmlFor="invoice-red-flush-remark"
           error={remarkError}
-          hint={`可选，最多 ${REMARK_MAX_LENGTH} 字；将更新发票备注字段`}
+
         >
           <Textarea
             id="invoice-red-flush-remark"

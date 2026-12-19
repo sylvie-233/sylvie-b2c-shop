@@ -40,11 +40,7 @@ export function LogDetailDrawer({ log, onClose }: LogDetailDrawerProps) {
       open={log !== null}
       onClose={onClose}
       title="操作日志详情"
-      description={
-        log
-          ? `日志 #${log.id} · ${formatDateTimeOrDash(log.createdAt, true)}`
-          : undefined
-      }
+
       size="lg"
       footer={
         <Button variant="outline" size="md" onClick={onClose}>

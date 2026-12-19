@@ -27,7 +27,6 @@ export interface DrawerProps {
   open: boolean;
   onClose: () => void;
   title?: ReactNode;
-  description?: ReactNode;
   children?: ReactNode;
   footer?: ReactNode;
   size?: DrawerSize;
@@ -48,7 +47,6 @@ export const Drawer = forwardRef<HTMLDivElement, DrawerProps>(function Drawer(
     open,
     onClose,
     title,
-    description,
     children,
     footer,
     size = 'md',
@@ -66,7 +64,6 @@ export const Drawer = forwardRef<HTMLDivElement, DrawerProps>(function Drawer(
   const [mounted, setMounted] = useState(false);
   const panelRef = useRef<HTMLDivElement>(null);
   const titleId = useId();
-  const descriptionId = useId();
 
   useEffect(() => {
     setMounted(true);
@@ -84,7 +81,7 @@ export const Drawer = forwardRef<HTMLDivElement, DrawerProps>(function Drawer(
 
   if (!open || !mounted) return null;
 
-  const hasHeader = Boolean(title || description || showCloseButton);
+  const hasHeader = Boolean(title || showCloseButton);
 
   const content = (
     <div className={cn('fixed inset-0 z-50 flex justify-end', overlayClassName)}>
@@ -102,7 +99,6 @@ export const Drawer = forwardRef<HTMLDivElement, DrawerProps>(function Drawer(
         role="dialog"
         aria-modal="true"
         aria-labelledby={title ? titleId : undefined}
-        aria-describedby={description ? descriptionId : undefined}
         aria-label={!title ? (ariaLabel ?? '抽屉') : undefined}
         tabIndex={-1}
         className={cn(
@@ -118,11 +114,6 @@ export const Drawer = forwardRef<HTMLDivElement, DrawerProps>(function Drawer(
                 <h2 id={titleId} className="text-base leading-6 font-semibold text-ink-900">
                   {title}
                 </h2>
-              ) : null}
-              {description ? (
-                <p id={descriptionId} className="mt-1 text-sm leading-5 text-ink-500">
-                  {description}
-                </p>
               ) : null}
             </div>
             {showCloseButton ? (

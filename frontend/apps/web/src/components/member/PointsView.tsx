@@ -165,7 +165,7 @@ export function PointsView() {
   if (pointsQuery.isError && !data) {
     return (
       <div className="space-y-5">
-        <MemberPageHeader title="我的积分" description="查看积分余额与收支明细" />
+        <MemberPageHeader title="我的积分" />
         <MemberQueryError
           title="积分信息加载失败"
           message={getErrorMessage(pointsQuery.error)}
@@ -186,7 +186,7 @@ export function PointsView() {
     <div className="space-y-5">
       <MemberPageHeader
         title="我的积分"
-        description="确认收货后按实付金额赠送积分，下单时可用积分抵扣现金（100 积分 = ¥1，以结算页为准）"
+
       />
 
       {/* 余额卡 */}
@@ -216,17 +216,8 @@ export function PointsView() {
               <strong className="font-semibold text-white">
                 ¥{(Math.floor(balance / 100)).toLocaleString('zh-CN')}
               </strong>
-              （按 100 积分 = ¥1 估算，实际以结算页为准）
+
             </p>
-          </div>
-          <div className="flex items-center gap-2 rounded-2xl bg-white/10 px-3.5 py-3 backdrop-blur-sm">
-            <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-white/15">
-              <Icon name="sparkles" size={18} />
-            </span>
-            <div className="max-w-[11rem] text-[11px] leading-4 text-white/80">
-              <p className="font-semibold text-white">积分小贴士</p>
-              <p className="mt-0.5">订单完成后自动发放，退款扣回对应积分。</p>
-            </div>
           </div>
         </div>
       </section>
@@ -263,11 +254,7 @@ export function PointsView() {
           <EmptyBlock
             icon="star"
             title={type !== undefined ? `暂无「${activeType?.label ?? ''}」积分流水` : '暂无积分流水'}
-            description={
-              type !== undefined
-                ? '换个类型看看，或查看全部积分收支记录。'
-                : '完成订单并确认收货后即可获得积分，快去挑选心仪好物吧。'
-            }
+
             action={
               type !== undefined ? (
                 <Button variant="outline" onClick={() => setQuery(undefined, 1)}>

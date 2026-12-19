@@ -92,15 +92,6 @@ function formatDiscountRate(rate: string): string {
   }
 }
 
-function formatDeductRate(rate: string): string {
-  try {
-    const numeric = new Decimal(rate);
-    if (!numeric.isFinite() || numeric.lte(0)) return '';
-    return `${numeric.times(100).toDecimalPlaces(0, Decimal.ROUND_HALF_UP).toFixed(0)}%`;
-  } catch {
-    return '';
-  }
-}
 
 function formatCouponCondition(coupon: CouponOption): string {
   const parts: string[] = [];
@@ -155,9 +146,6 @@ function CheckoutHeader({ isBuyNow }: { isBuyNow: boolean }) {
           <span className="text-ink-600">确认订单</span>
         </nav>
         <h1 className="text-2xl font-bold tracking-tight text-ink-900 sm:text-[28px]">确认订单</h1>
-        <p className="mt-1 text-sm text-ink-500">
-          {isBuyNow ? '立即购买商品，请核对收货信息与优惠后提交订单。' : '请核对商品、收货地址与优惠信息，确认无误后提交订单。'}
-        </p>
       </div>
 
       <div className="flex items-center gap-3">
@@ -253,18 +241,16 @@ export function CheckoutSkeleton() {
 function CheckoutEmptyState({
   isBuyNow,
   title,
-  description,
 }: {
   isBuyNow: boolean;
   title: string;
-  description: string;
 }) {
   return (
     <div className="rounded-2xl border border-ink-200/70 bg-surface shadow-xs">
       <EmptyBlock
         icon="receipt"
         title={title}
-        description={description}
+
         action={
           <div className="flex flex-wrap items-center justify-center gap-3">
             {!isBuyNow ? (
@@ -419,7 +405,6 @@ export function CheckoutPageClient() {
 
   const points = preview?.points;
   const pointsUsable = Boolean(points && points.maxDeductPoints > 0 && points.balance > 0);
-  const deductRateText = points ? formatDeductRate(points.deductRate) : '';
 
   const submitDisabledReason = !preview
     ? '订单信息尚未加载完成'
@@ -565,7 +550,7 @@ export function CheckoutPageClient() {
           <CheckoutEmptyState
             isBuyNow
             title="商品参数不正确"
-            description="未能识别要购买的商品，请返回商品详情页重新选择规格。"
+
           />
         </div>
       </div>
@@ -606,7 +591,7 @@ export function CheckoutPageClient() {
           <CheckoutEmptyState
             isBuyNow={false}
             title="没有选择要结算的商品"
-            description="请返回购物车勾选有效商品后再结算；已失效商品不会参与结算。"
+
           />
         </div>
       </div>
@@ -622,11 +607,7 @@ export function CheckoutPageClient() {
             <CheckoutEmptyState
               isBuyNow={isBuyNow}
               title="暂无可结算的商品"
-              description={
-                isBuyNow
-                  ? '商品可能已失效或暂不可购买，请返回商品页重新选择。'
-                  : '购物车中没有可结算的有效商品，请返回购物车重新选择。'
-              }
+
             />
           </div>
         </div>
@@ -673,7 +654,7 @@ export function CheckoutPageClient() {
           <CheckoutEmptyState
             isBuyNow={isBuyNow}
             title="暂无可结算的商品"
-            description="没有找到可结算的商品，请返回重新选择。"
+
           />
         </div>
       </div>
@@ -769,12 +750,7 @@ export function CheckoutPageClient() {
               <div className="mt-3 flex flex-col items-start gap-3 rounded-xl border border-dashed border-warning-200 bg-warning-50/60 px-4 py-4 sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex items-start gap-2.5">
                   <Icon name="map-pin" size={18} className="mt-0.5 shrink-0 text-warning-600" />
-                  <div>
-                    <p className="text-sm font-medium text-ink-900">还没有收货地址</p>
-                    <p className="mt-0.5 text-xs leading-5 text-ink-500">
-                      请先新增收货地址，添加后即可计算运费并提交订单。
-                    </p>
-                  </div>
+                  <p className="text-sm font-medium text-ink-900">还没有收货地址</p>
                 </div>
                 <Button
                   size="sm"
@@ -938,7 +914,7 @@ export function CheckoutPageClient() {
                       : 'border-ink-200 bg-surface hover:border-ink-300',
                   )}
                   label={<span className="text-sm font-medium text-ink-800">不使用优惠券</span>}
-                  description="按当前商品金额直接结算"
+
                 />
 
                 {applicableCoupons.map((coupon, index) => {
@@ -1040,11 +1016,7 @@ export function CheckoutPageClient() {
                       </span>
                     </span>
                   }
-                  description={
-                    pointsUsable
-                      ? `本单按规则最多可用 ${points.maxDeductPoints} 积分，可抵 ${formatMoney(points.maxDeductAmount)}；当前余额 ${points.balance} 积分${points.maxDeductPoints > points.balance ? '，实际最多使用余额部分' : ''}（每 ${points.pointsPerYuanDeduct} 积分抵 ¥1${deductRateText ? `，最高抵商品金额的 ${deductRateText}` : ''}）`
-                      : `当前积分 ${points.balance}，本单暂无可抵扣积分`
-                  }
+
                 />
                 {usePoints && preview.pointsUsed > 0 ? (
                   <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-brand-50/70 px-3.5 py-2.5 text-xs text-brand-800">
@@ -1053,9 +1025,6 @@ export function CheckoutPageClient() {
                       抵扣 {formatMoney(preview.pointAmount)}
                     </span>
                   </div>
-                ) : null}
-                {usePoints && preview.pointsUsed === 0 && pointsUsable ? (
-                  <p className="mt-3 text-xs text-ink-500">当前订单暂未产生积分抵扣金额。</p>
                 ) : null}
               </div>
             ) : (
@@ -1173,7 +1142,7 @@ export function CheckoutPageClient() {
                     label="企业税号"
                     required
                     error={showInvoiceErrors ? invoiceErrors.taxNo : undefined}
-                    hint="请填写统一社会信用代码或纳税人识别号"
+
                     htmlFor="checkout-invoice-tax"
                   >
                     <Input
@@ -1187,10 +1156,6 @@ export function CheckoutPageClient() {
                     />
                   </FormField>
                 ) : null}
-                <p className="flex items-start gap-1.5 rounded-lg bg-ink-50 px-3 py-2 text-xs leading-5 text-ink-500">
-                  <Icon name="info" size={14} className="mt-0.5 shrink-0" />
-                  电子发票将在订单完成后可申请开具，并发送至所填邮箱。
-                </p>
               </div>
             ) : null}
           </section>
@@ -1233,7 +1198,7 @@ export function CheckoutPageClient() {
                 disabledReason ? 'text-warning-600' : 'text-ink-500',
               )}
             >
-              {isFetching ? '正在重新计算金额…' : (disabledReason ?? '提交后请尽快完成支付')}
+              {isFetching ? '正在重新计算金额…' : (disabledReason ?? '')}
             </p>
           </div>
           {submitButton}

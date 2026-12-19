@@ -95,7 +95,7 @@ export function BrandFormModal({ brand, onClose, onSaved }: BrandFormModalProps)
         if (!saving) onClose();
       }}
       title={isEdit ? `编辑品牌「${brand.name}」` : '新增品牌'}
-      description={isEdit ? '修改品牌资料与展示状态' : '创建新的商品品牌，名称不可重复'}
+
       size="md"
       closeOnOverlayClick={!saving}
       closeOnEscape={!saving}
@@ -133,7 +133,7 @@ export function BrandFormModal({ brand, onClose, onSaved }: BrandFormModalProps)
           />
         </FormField>
 
-        <FormField label="品牌 Logo" hint="可选；支持上传图片或直接粘贴 Logo 地址">
+        <FormField label="品牌 Logo">
           <div className="space-y-2">
             <ImageUrlUpload
               value={logoUrl ? [logoUrl] : []}
@@ -145,7 +145,6 @@ export function BrandFormModal({ brand, onClose, onSaved }: BrandFormModalProps)
               bizType="other"
               disabled={saving}
               uploadText="上传 Logo"
-              tip="建议 200×200 的 PNG/JPG/WebP 图片"
             />
             <Input
               value={logoUrl}
@@ -163,7 +162,7 @@ export function BrandFormModal({ brand, onClose, onSaved }: BrandFormModalProps)
         <FormField
           label="品牌描述"
           htmlFor="brand-description"
-          hint={`${description.length}/512 字`}
+
         >
           <Textarea
             id="brand-description"
@@ -184,7 +183,7 @@ export function BrandFormModal({ brand, onClose, onSaved }: BrandFormModalProps)
             label="排序"
             required
             htmlFor="brand-sort"
-            hint="数值越小越靠前"
+
           >
             <Input
               id="brand-sort"
@@ -199,7 +198,7 @@ export function BrandFormModal({ brand, onClose, onSaved }: BrandFormModalProps)
               }}
             />
           </FormField>
-          <FormField label="状态" htmlFor="brand-status" hint="停用后前台筛选项不展示">
+          <FormField label="状态" htmlFor="brand-status">
             <Select
               id="brand-status"
               value={status}

@@ -318,9 +318,6 @@ export function AfterSaleListClient() {
           <h1 className="text-2xl font-bold tracking-tight text-ink-900 sm:text-[28px]">
             售后 / 退款
           </h1>
-          <p className="mt-1 text-sm text-ink-500">
-            查看售后申请进度、寄回物流与退款结果；如有问题可在订单详情中申请售后。
-          </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <Link
@@ -384,11 +381,7 @@ export function AfterSaleListClient() {
           <EmptyBlock
             icon="undo"
             title={status === undefined ? '暂无售后记录' : `暂无${statusLabel}的售后记录`}
-            description={
-              status === undefined
-                ? '订单支付后如商品出现质量问题或需要退换，可在订单详情页发起售后申请。'
-                : '当前筛选条件下没有售后记录，可切换其他状态查看。'
-            }
+
             action={
               <div className="flex flex-wrap items-center justify-center gap-3">
                 <Link

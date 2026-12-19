@@ -137,7 +137,7 @@ export function CategoryFormModal({ state, onClose, onSaved }: CategoryFormModal
         if (!saving) onClose();
       }}
       title={title}
-      description={`${CATEGORY_LEVEL_LABEL[level] ?? `${level} 级类目`} · 父级：${parentName}`}
+
       size="md"
       closeOnOverlayClick={!saving}
       closeOnEscape={!saving}
@@ -189,7 +189,7 @@ export function CategoryFormModal({ state, onClose, onSaved }: CategoryFormModal
           label="排序"
           required
           htmlFor="category-sort"
-          hint="数值越小越靠前；同级类目按排序值升序排列"
+
         >
           <Input
             id="category-sort"
@@ -205,7 +205,7 @@ export function CategoryFormModal({ state, onClose, onSaved }: CategoryFormModal
           />
         </FormField>
 
-        <FormField label="类目图标" hint="可选；支持上传图片或直接填写图标地址（如 /media/icons/icon-phone.svg）">
+        <FormField label="类目图标">
           <div className="space-y-2">
             <ImageUrlUpload
               value={iconUrl ? [iconUrl] : []}
@@ -217,7 +217,6 @@ export function CategoryFormModal({ state, onClose, onSaved }: CategoryFormModal
               bizType="other"
               disabled={saving}
               uploadText="上传图标"
-              tip="建议 64×64 的 PNG/JPG/WebP 图片"
             />
             <Input
               value={iconUrl}
@@ -238,7 +237,7 @@ export function CategoryFormModal({ state, onClose, onSaved }: CategoryFormModal
             onCheckedChange={setIsShow}
             disabled={saving}
             label="前台展示"
-            description="关闭后前台类目树与筛选不展示该类目，后台仍可维护"
+
           />
         </div>
 

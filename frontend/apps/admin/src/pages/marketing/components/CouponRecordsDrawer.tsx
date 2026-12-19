@@ -148,11 +148,7 @@ export function CouponRecordsDrawer({ coupon, open, onClose }: CouponRecordsDraw
       onClose={onClose}
       size="xl"
       title={coupon ? `领取记录 · ${coupon.name}` : '领取记录'}
-      description={
-        coupon
-          ? `券编号 ${coupon.couponNo} · 已领 ${coupon.receivedCount} 张 / 已用 ${coupon.usedCount} 张`
-          : undefined
-      }
+
       footer={
         <Button variant="outline" onClick={onClose}>
           关闭
@@ -247,11 +243,7 @@ export function CouponRecordsDrawer({ coupon, open, onClose }: CouponRecordsDraw
                   size="sm"
                   icon="ticket"
                   title="暂无领取记录"
-                  description={
-                    statusFilter === ''
-                      ? '该优惠券尚未发放或被领取，可尝试定向发放'
-                      : '当前状态下没有领取记录，换个状态筛选试试'
-                  }
+
                 />
               }
             />

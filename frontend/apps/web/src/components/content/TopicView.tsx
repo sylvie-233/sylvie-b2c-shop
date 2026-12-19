@@ -110,7 +110,7 @@ export function TopicView({ code }: TopicViewProps) {
           <ContentMissing
             icon="sparkles"
             title="专题不存在或已下线"
-            description="该专题可能已下线或链接有误，去首页看看其他精选专题与好物吧。"
+
             primaryHref="/"
             primaryLabel="返回首页"
             secondaryHref="/search"
@@ -145,7 +145,7 @@ export function TopicView({ code }: TopicViewProps) {
         <ContentMissing
           icon="sparkles"
           title="专题不存在或已下线"
-          description="该专题可能已下线或链接有误，去首页看看其他精选专题与好物吧。"
+
           primaryHref="/"
           primaryLabel="返回首页"
           secondaryHref="/search"
@@ -228,7 +228,7 @@ export function TopicView({ code }: TopicViewProps) {
           <EmptyBlock
             icon="sparkles"
             title="专题内容准备中"
-            description="运营同学正在精心布置这个专题，先去看看其他精选好物吧。"
+
             action={
               <div className="flex flex-wrap items-center justify-center gap-2">
                 <Link

@@ -16,7 +16,6 @@ import {
   ENABLE_STATUS_FORM_OPTIONS,
   FLOOR_CONFIG_EXAMPLES,
   FLOOR_TYPE_FORM_OPTIONS,
-  FLOOR_TYPE_HINTS,
   FormErrorAlert,
   FormSection,
   isoToLocalInput,
@@ -83,7 +82,6 @@ export function FloorFormModal({ floor, onClose }: FloorFormModalProps) {
   const [form, setForm] = useState<FloorFormState>(() => toFormState(floor));
   const [errors, setErrors] = useState<FloorErrors>({});
   const [formError, setFormError] = useState<string | null>(null);
-  const [configNotice, setConfigNotice] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
   const clearError = (key: keyof FloorErrors) => {
@@ -114,15 +112,6 @@ export function FloorFormModal({ floor, onClose }: FloorFormModalProps) {
       };
     });
     clearError('configJson');
-    setConfigNotice(null);
-    setFormError(null);
-  };
-
-  const handleFillExample = () => {
-    const example = FLOOR_CONFIG_EXAMPLES[Number(form.type)] ?? '{}';
-    setForm((prev) => ({ ...prev, configJson: example }));
-    clearError('configJson');
-    setConfigNotice('已填入当前楼层类型的配置示例，可按需修改');
     setFormError(null);
   };
 
@@ -130,7 +119,6 @@ export function FloorFormModal({ floor, onClose }: FloorFormModalProps) {
     const result = parseJsonObject(form.configJson);
     if (result.error) {
       setErrors((prev) => ({ ...prev, configJson: result.error }));
-      setConfigNotice(null);
       return;
     }
     const formatted = prettyJson(form.configJson);
@@ -138,7 +126,6 @@ export function FloorFormModal({ floor, onClose }: FloorFormModalProps) {
       setForm((prev) => ({ ...prev, configJson: formatted }));
     }
     clearError('configJson');
-    setConfigNotice('JSON 格式校验通过，已格式化');
   };
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
@@ -212,8 +199,6 @@ export function FloorFormModal({ floor, onClose }: FloorFormModalProps) {
     }
   };
 
-  const floorTypeHint = FLOOR_TYPE_HINTS[Number(form.type)] ?? '';
-
   return (
     <Modal
       open
@@ -222,11 +207,7 @@ export function FloorFormModal({ floor, onClose }: FloorFormModalProps) {
       closeOnEscape={!submitting}
       size="xl"
       title={floor ? `编辑楼层 · ${floor.name}` : '新建楼层'}
-      description={
-        floor
-          ? '修改楼层名称、类型、排期与 JSON 配置；启用楼层总数最多 12 个。'
-          : '配置首页楼层；configJson 必须为合法 JSON 对象，启用楼层总数最多 12 个。'
-      }
+
       footer={
         <>
           <Button variant="outline" onClick={onClose} disabled={submitting}>
@@ -246,7 +227,7 @@ export function FloorFormModal({ floor, onClose }: FloorFormModalProps) {
       <form id="floor-form" onSubmit={handleSubmit} noValidate className="space-y-4">
         {formError ? <FormErrorAlert message={formError} /> : null}
 
-        <FormSection title="基础信息" description="名称、类型、排序与启停状态">
+        <FormSection title="基础信息">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <FormField
               label="楼层名称"
@@ -282,7 +263,7 @@ export function FloorFormModal({ floor, onClose }: FloorFormModalProps) {
               htmlFor="floor-sort"
               required
               error={errors.sort}
-              hint="数值越小越靠前，也可在列表中上移/下移"
+
             >
               <Input
                 id="floor-sort"
@@ -314,7 +295,7 @@ export function FloorFormModal({ floor, onClose }: FloorFormModalProps) {
               label="生效开始时间"
               htmlFor="floor-start-at"
               error={errors.startAt}
-              hint="留空表示立即生效"
+
             >
               <Input
                 id="floor-start-at"
@@ -332,7 +313,7 @@ export function FloorFormModal({ floor, onClose }: FloorFormModalProps) {
               label="生效结束时间"
               htmlFor="floor-end-at"
               error={errors.endAt}
-              hint="留空表示长期有效"
+
             >
               <Input
                 id="floor-end-at"
@@ -348,28 +329,13 @@ export function FloorFormModal({ floor, onClose }: FloorFormModalProps) {
           </div>
         </FormSection>
 
-        <FormSection
-          title="楼层配置（configJson）"
-          description={floorTypeHint}
-        >
+        <FormSection title="楼层配置（configJson）">
           <div className="space-y-2.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="text-xs font-medium text-ink-700">
                 配置内容 <span className="text-danger-500">*</span>
-                <span className="ml-1.5 font-normal text-ink-400">
-                  必须为 JSON 对象，前台首页按此配置渲染
-                </span>
               </span>
               <div className="flex flex-wrap items-center gap-1.5">
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  leftIcon={<Icon name="sparkles" size={13} />}
-                  onClick={handleFillExample}
-                >
-                  填入示例
-                </Button>
                 <Button
                   type="button"
                   variant="outline"
@@ -392,17 +358,11 @@ export function FloorFormModal({ floor, onClose }: FloorFormModalProps) {
               onChange={(event) => {
                 update('configJson', event.target.value);
                 clearError('configJson');
-                setConfigNotice(null);
-              }}
+                          }}
             />
             {errors.configJson ? (
               <p role="alert" className="text-xs leading-4 text-danger-600">
                 {errors.configJson}
-              </p>
-            ) : configNotice ? (
-              <p className="flex items-center gap-1 text-xs leading-4 text-success-700">
-                <Icon name="check-circle" size={13} />
-                {configNotice}
               </p>
             ) : null}
           </div>

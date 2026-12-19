@@ -16,7 +16,6 @@ export interface ConfirmDialogProps {
    */
   onConfirm: () => void | Promise<void>;
   title?: ReactNode;
-  description?: ReactNode;
   /** 自定义内容（如影响范围列表） */
   children?: ReactNode;
   confirmText?: string;
@@ -32,7 +31,7 @@ export interface ConfirmDialogProps {
  * 危险操作/二次确认弹窗。
  * 用法：
  *   <ConfirmDialog open={open} onClose={() => setOpen(false)} tone="danger"
- *     title="确认删除商品？" description="删除后不可恢复" onConfirm={handleDelete} />
+ *     title="确认删除商品？" onConfirm={handleDelete} />
  */
 export const ConfirmDialog = forwardRef<HTMLDivElement, ConfirmDialogProps>(function ConfirmDialog(
   {
@@ -40,7 +39,6 @@ export const ConfirmDialog = forwardRef<HTMLDivElement, ConfirmDialogProps>(func
     onClose,
     onConfirm,
     title = '确认操作',
-    description,
     children,
     confirmText = '确认',
     cancelText = '取消',
@@ -73,7 +71,6 @@ export const ConfirmDialog = forwardRef<HTMLDivElement, ConfirmDialogProps>(func
       open={open}
       onClose={busy ? () => undefined : onClose}
       title={title}
-      description={description}
       size="sm"
       showCloseButton={false}
       footer={

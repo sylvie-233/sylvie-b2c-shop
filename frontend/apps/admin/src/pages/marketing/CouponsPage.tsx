@@ -388,7 +388,7 @@ export default function CouponsPage() {
     <div className="space-y-5">
       <PageHeader
         title="优惠券"
-        description="创建券模板、定向发放优惠券，并跟踪领取与核销情况"
+
         actions={
           <>
             <Button
@@ -480,13 +480,7 @@ export default function CouponsPage() {
                 <Empty
                   icon="ticket"
                   title={hasActiveFilter ? '没有符合条件的优惠券' : '还没有优惠券'}
-                  description={
-                    hasActiveFilter
-                      ? '试试调整关键词或状态筛选，或重置查询条件'
-                      : canManage
-                        ? '创建优惠券模板后，可公开领取或向指定会员发放'
-                        : '暂无优惠券数据，请稍后再试'
-                  }
+
                   action={
                     canManage && !hasActiveFilter ? (
                       <Button
@@ -530,11 +524,7 @@ export default function CouponsPage() {
         open={invalidateTarget !== null}
         onClose={closeInvalidate}
         title="确认作废优惠券？"
-        description={
-          invalidateTarget
-            ? `作废「${invalidateTarget.name}」后，该券所有未使用的领取记录将同步作废，且不可恢复。`
-            : undefined
-        }
+
         tone="danger"
         confirmText="确认作废"
         onConfirm={handleInvalidateConfirm}

@@ -100,7 +100,7 @@ export function PointsAdjustModal({ member, onClose, onUpdated }: PointsAdjustMo
         if (!submitting) onClose();
       }}
       title="调整积分"
-      description={`会员 #${member.id} · ${member.nickname || '未设置昵称'} · ${member.mobile}`}
+
       closeOnOverlayClick={!submitting}
       footer={
         <>
@@ -153,7 +153,7 @@ export function PointsAdjustModal({ member, onClose, onUpdated }: PointsAdjustMo
           required
           htmlFor="member-points-change"
           error={errors.changeQty}
-          hint={`正数增加、负数扣减；单次绝对值不超过 ${MAX_ADJUST}，扣减后余额不能为负`}
+
         >
           <Input
             id="member-points-change"

@@ -203,7 +203,7 @@ export function ScopeSelector({ scopeType, value, onChange, error }: ScopeSelect
       {scopeType === 0 ? (
         <div className="flex items-center gap-2 rounded-xl border border-dashed border-ink-300 bg-surface px-3.5 py-3 text-sm text-ink-500">
           <Icon name="info" size={16} className="shrink-0 text-ink-400" />
-          全场通用，不限制类目与商品。
+          全场通用
         </div>
       ) : null}
 
@@ -239,7 +239,7 @@ export function ScopeSelector({ scopeType, value, onChange, error }: ScopeSelect
                 size="sm"
                 icon="folder"
                 title="暂无类目数据"
-                description="请先在商品管理中创建类目后再设置指定类目范围"
+
               />
             </div>
           ) : (
@@ -251,9 +251,6 @@ export function ScopeSelector({ scopeType, value, onChange, error }: ScopeSelect
                   onToggle={toggleId}
                 />
               </div>
-              <p className="text-xs leading-4 text-ink-500">
-                优惠仅对订单行所属类目命中已选 ID 时生效，建议勾选末级（3 级）类目；勾选父类目不会自动包含子类目。
-              </p>
             </>
           )}
         </div>
@@ -322,7 +319,7 @@ export function ScopeSelector({ scopeType, value, onChange, error }: ScopeSelect
                 size="sm"
                 icon="package"
                 title="未找到商品"
-                description="换个关键词试试，或确认商品已创建"
+
               />
             ) : (
               <ul className="max-h-60 divide-y divide-ink-100 overflow-y-auto p-1">
@@ -378,9 +375,6 @@ export function ScopeSelector({ scopeType, value, onChange, error }: ScopeSelect
               </ul>
             )}
           </div>
-          <p className="text-xs leading-4 text-ink-500">
-            默认展示最近商品；可输入名称/编号搜索后勾选，已选商品跨搜索保留。
-          </p>
         </div>
       ) : null}
 

@@ -171,11 +171,7 @@ export default function SpecsPage() {
       size="sm"
       icon="layers"
       title="暂无规格模板"
-      description={
-        canManage
-          ? '创建规格模板（如「颜色 + 容量」）后，编辑商品时可一键载入并生成 SKU 矩阵'
-          : '尚未配置任何规格模板'
-      }
+
       action={
         canManage ? (
           <Button
@@ -194,11 +190,7 @@ export default function SpecsPage() {
     <div className="space-y-5">
       <PageHeader
         title="规格模板"
-        description={
-          specsQuery.data
-            ? `共 ${formatCount(total)} 个规格模板 · 编辑商品时可从模板快速载入规格维度`
-            : '维护规格模板供商品 SKU 组合复用'
-        }
+
         actions={
           <>
             <Button
@@ -270,11 +262,7 @@ export default function SpecsPage() {
         }}
         tone="danger"
         title="确认删除规格模板？"
-        description={
-          deleteTarget
-            ? `「${deleteTarget.name}」删除后不可恢复；仅删除模板，不影响已创建商品已保存的规格维度。`
-            : undefined
-        }
+
         confirmText="确认删除"
         onConfirm={handleDeleteConfirm}
       >

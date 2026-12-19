@@ -1,17 +1,9 @@
 import Link from 'next/link';
-import { Icon, type IconName } from '@sylvie/ui';
 
 interface FooterLinkGroup {
   title: string;
   links: string[];
 }
-
-const PROMISES: ReadonlyArray<{ icon: IconName; title: string; description: string }> = [
-  { icon: 'shield', title: '正品保障', description: '官方直采，假一赔十' },
-  { icon: 'truck', title: '极速发货', description: '现货 24 小时内发出' },
-  { icon: 'rotate-ccw', title: '7 天无理由', description: '签收后 7 天内可退换' },
-  { icon: 'headset', title: '贴心客服', description: '每日 9:00–22:00 在线' },
-];
 
 const LINK_GROUPS: ReadonlyArray<FooterLinkGroup> = [
   { title: '购物指南', links: ['购物流程', '会员权益', '常见问题'] },
@@ -27,21 +19,6 @@ export function Footer() {
   return (
     <footer className="mt-10 bg-ink-950 pb-28 text-ink-300 md:mt-14 md:pb-0">
       <div className="shop-container">
-        {/* 服务承诺 */}
-        <div className="grid grid-cols-2 gap-4 border-b border-white/10 py-6 sm:grid-cols-4 sm:gap-6 sm:py-8">
-          {PROMISES.map((item) => (
-            <div key={item.title} className="flex items-center gap-3">
-              <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center text-ink-300">
-                <Icon name={item.icon} size={20} strokeWidth={1.6} />
-              </span>
-              <div className="min-w-0">
-                <p className="text-sm font-semibold text-white">{item.title}</p>
-                <p className="mt-0.5 text-xs text-ink-400">{item.description}</p>
-              </div>
-            </div>
-          ))}
-        </div>
-
         {/* 品牌与链接 */}
         <div className="grid gap-8 py-9 md:grid-cols-[1.5fr_repeat(4,minmax(0,1fr))] md:gap-6 md:py-10">
           <div className="max-w-sm">
@@ -59,10 +36,6 @@ export function Footer() {
               />
               <span className="ml-1.5 text-xs font-medium tracking-[0.18em] text-ink-400">商城</span>
             </Link>
-            <p className="mt-4 text-sm leading-6 text-ink-400">
-              Sylvie 商城，专注科技好物与品质生活。我们精选手机数码、电脑办公、智能穿戴与
-              家用电器，让每一次选购都省心、安心。
-            </p>
             <Link
               href="/service"
               className="mt-5 inline-flex items-center gap-2 text-xs text-ink-400 transition-colors hover:text-white"
@@ -94,7 +67,6 @@ export function Footer() {
         {/* 版权 */}
         <div className="flex flex-col gap-2 border-t border-white/10 py-5 text-xs text-ink-400 sm:flex-row sm:items-center sm:justify-between">
           <p>© {year} Sylvie 商城 · 保留所有权利</p>
-          <p>正品保障 · 极速发货 · 7 天无理由退换</p>
         </div>
       </div>
     </footer>

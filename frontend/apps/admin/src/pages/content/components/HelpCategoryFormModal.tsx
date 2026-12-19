@@ -133,7 +133,7 @@ export function HelpCategoryFormModal({ category, onClose }: HelpCategoryFormMod
       closeOnEscape={!submitting}
       size="md"
       title={category ? `编辑帮助分类 · ${category.name}` : '新增帮助分类'}
-      description="分类用于帮助中心左侧导航分组，排序值越小越靠前"
+
       footer={
         <>
           <Button variant="outline" onClick={onClose} disabled={submitting}>
@@ -170,7 +170,7 @@ export function HelpCategoryFormModal({ category, onClose }: HelpCategoryFormMod
             htmlFor="help-category-sort"
             required
             error={errors.sort}
-            hint="数值越小越靠前"
+
           >
             <Input
               id="help-category-sort"

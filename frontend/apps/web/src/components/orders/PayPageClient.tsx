@@ -15,7 +15,6 @@ import {
   Skeleton,
   Spinner,
   StatusBadge,
-  Tag,
   useToast,
   type IconName,
 } from '@sylvie/ui';
@@ -24,7 +23,6 @@ import type { ApiSchemas } from '@/lib/api-types';
 import { getErrorMessage, portalClient } from '@/lib/api';
 import { trackOrderEvent } from '@/lib/traffic';
 import { queryKeys } from '@/lib/query-keys';
-import { MockQrPlaceholder } from './MockQrPlaceholder';
 import { PAYMENT_CHANNEL_LABELS, formatSpecs, joinAddress } from './order-utils';
 import { useOrderMutations } from './use-order-mutations';
 
@@ -36,7 +34,6 @@ const ORDER_NOT_BELONG_CODE = 40005;
 interface PayChannelOption {
   value: 1 | 2;
   label: string;
-  description: string;
   icon: IconName;
   iconClass: string;
 }
@@ -45,14 +42,12 @@ const CHANNEL_OPTIONS: ReadonlyArray<PayChannelOption> = [
   {
     value: 1,
     label: '微信支付',
-    description: '使用微信扫码完成支付',
     icon: 'message-square',
     iconClass: 'bg-success-50 text-success-600',
   },
   {
     value: 2,
     label: '支付宝',
-    description: '使用支付宝扫码完成支付',
     icon: 'wallet',
     iconClass: 'bg-info-50 text-info-600',
   },
@@ -161,7 +156,7 @@ export function PayPageClient() {
   const [channel, setChannel] = useState<1 | 2>(1);
   const [payment, setPayment] = useState<PaymentDto | null>(null);
   const [creatingPayment, setCreatingPayment] = useState(false);
-  const [payingMock, setPayingMock] = useState(false);
+  const [paying, setPaying] = useState(false);
   const [checking, setChecking] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
   const [deadlinePassed, setDeadlinePassed] = useState(false);
@@ -189,7 +184,7 @@ export function PayPageClient() {
     setChannel(1);
     setPayment(null);
     setCreatingPayment(false);
-    setPayingMock(false);
+    setPaying(false);
     setChecking(false);
     setActionError(null);
     setDeadlinePassed(false);
@@ -263,10 +258,10 @@ export function PayPageClient() {
     }
   };
 
-  const handleMockPay = async (): Promise<void> => {
-    if (!payment || payingMock) return;
+  const handleConfirmPay = async (): Promise<void> => {
+    if (!payment || paying) return;
     if (payment.status !== 0) return;
-    setPayingMock(true);
+    setPaying(true);
     setActionError(null);
     try {
       const paid = await apiCall(
@@ -275,7 +270,7 @@ export function PayPageClient() {
         }),
       );
       setPayment(paid);
-      toast.success('模拟支付成功，正在确认订单状态');
+      toast.success('支付成功，正在确认订单状态');
       await orderQuery.refetch();
     } catch (error) {
       const message = getErrorMessage(error);
@@ -283,7 +278,7 @@ export function PayPageClient() {
       toast.error(message);
       await orderQuery.refetch();
     } finally {
-      setPayingMock(false);
+      setPaying(false);
     }
   };
 
@@ -344,7 +339,7 @@ export function PayPageClient() {
           <EmptyBlock
             icon="receipt"
             title="订单号缺失"
-            description="请从「我的订单」中进入待支付订单。"
+
             actionLabel="返回我的订单"
             actionHref="/orders"
           />
@@ -369,7 +364,7 @@ export function PayPageClient() {
             <EmptyBlock
               icon="receipt"
               title="订单不存在或无权查看"
-              description="该订单可能已被删除，或不属于当前登录账号。"
+
               action={
                 <div className="flex flex-wrap items-center justify-center gap-3">
                   <Link
@@ -450,9 +445,6 @@ export function PayPageClient() {
             <h1 className="mt-4 text-xl font-bold tracking-tight text-ink-900 sm:text-2xl">
               订单已取消
             </h1>
-            <p className="mt-1.5 text-sm text-ink-500">
-              订单已关闭，无法继续支付。如已支付款项将按原路退回，请留意到账通知。
-            </p>
           </div>
           <div className="mx-auto max-w-xl px-5 py-5 sm:px-8">
             <dl className="space-y-2.5">
@@ -506,9 +498,6 @@ export function PayPageClient() {
                 返回我的订单
               </Link>
             </div>
-            <p className="mt-3 text-center text-xs leading-5 text-ink-400">
-              点击「重新下单」会将订单商品加入购物车，失效或不可购买的商品将被跳过。
-            </p>
           </div>
         </div>
       </div>
@@ -523,7 +512,6 @@ export function PayPageClient() {
         <div className="mt-5 rounded-2xl border border-ink-200/70 bg-surface p-8 text-center shadow-xs">
           <Spinner size="lg" className="mx-auto text-brand-500" />
           <h1 className="mt-4 text-lg font-semibold text-ink-900">订单状态已更新</h1>
-          <p className="mt-1.5 text-sm text-ink-500">正在前往订单详情，请稍候…</p>
           <Link
             href={`/orders/${encodeURIComponent(order.orderNo)}`}
             className={`${OUTLINE_LINK_CLASS} mt-5`}
@@ -552,9 +540,6 @@ export function PayPageClient() {
       <div className="mt-4 flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-ink-900 sm:text-[28px]">订单支付</h1>
-          <p className="mt-1 text-sm text-ink-500">
-            请在有效期内完成支付，支付成功后将自动跳转至订单详情。
-          </p>
         </div>
         <PaySteps />
       </div>
@@ -589,7 +574,6 @@ export function PayPageClient() {
               />
             ) : null}
             <div className="flex items-center gap-2 text-xs text-ink-500">
-              <span>支付成功后商家将尽快安排发货</span>
               <button
                 type="button"
                 onClick={() => void orderQuery.refetch()}
@@ -610,7 +594,7 @@ export function PayPageClient() {
         {paymentExpired ? (
           <p className="mt-3 flex items-start gap-1.5 rounded-xl border border-warning-200 bg-warning-50 px-3.5 py-2.5 text-xs leading-5 text-warning-700">
             <Icon name="alert-circle" size={15} className="mt-0.5 shrink-0" />
-            支付时间已到，系统将很快关闭该订单。如已完成支付，请点击「刷新状态」；如订单已关闭，可重新下单。
+            支付时间已到，订单即将关闭。
           </p>
         ) : null}
       </section>
@@ -636,7 +620,7 @@ export function PayPageClient() {
                     type="button"
                     role="radio"
                     aria-checked={active}
-                    disabled={creatingPayment || payingMock}
+                    disabled={creatingPayment || paying}
                     onClick={() => handleChannelChange(option.value)}
                     className={cn(
                       'flex w-full items-center gap-3 rounded-xl border p-3.5 text-left transition-colors focus-visible:ring-2 focus-visible:ring-brand-500/40 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-60',
@@ -656,9 +640,6 @@ export function PayPageClient() {
                     <span className="min-w-0 flex-1">
                       <span className="block text-sm font-semibold text-ink-900">
                         {option.label}
-                      </span>
-                      <span className="mt-0.5 block text-xs text-ink-500">
-                        {option.description}
                       </span>
                     </span>
                     <span
@@ -698,77 +679,55 @@ export function PayPageClient() {
                 >
                   去支付 {formatMoney(order.payAmount)}
                 </Button>
-                <p className="mt-2.5 text-center text-xs leading-5 text-ink-500">
-                  点击「去支付」后将创建支付单，当前渠道为{' '}
-                  <span className="font-medium text-ink-700">
-                    {PAYMENT_CHANNEL_LABELS[channel] ?? '在线支付'}
-                  </span>
-                  。支付结果以渠道回调为准。
-                </p>
               </div>
             ) : paymentStatus === 0 ? (
               payment.mock ? (
-                <div className="mt-5 rounded-2xl border border-ink-200/80 bg-ink-50/50 p-4 sm:p-5">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <h3 className="flex items-center gap-2 text-sm font-semibold text-ink-900">
-                      <Icon name="credit-card" size={16} className="text-brand-500" />
-                      模拟收银台
-                    </h3>
-                    <Tag tone="warning" variant="soft" size="sm">
-                      开发环境 · Mock 支付
-                    </Tag>
-                  </div>
+                <div className="mt-5 rounded-2xl border border-ink-200 bg-ink-50/40 p-4 sm:p-5">
+                  <h3 className="flex items-center gap-2 text-sm font-semibold text-ink-900">
+                    <Icon name="credit-card" size={16} className="text-brand-500" />
+                    {PAYMENT_CHANNEL_LABELS[payment.channel] ?? '在线支付'}
+                  </h3>
 
-                  <div className="mt-4 flex flex-col items-center gap-5 sm:flex-row sm:items-start">
-                    <MockQrPlaceholder seed={payment.paymentNo} className="inline-flex shrink-0 items-center justify-center rounded-2xl border border-ink-200 bg-white p-3 shadow-xs" />
-                    <div className="min-w-0 flex-1 text-center sm:text-left">
+                  <div className="mt-4 flex flex-wrap items-end justify-between gap-4">
+                    <div>
                       <p className="text-xs text-ink-500">应付金额</p>
                       <PriceText price={payment.amount} size="xl" className="mt-1" />
-                      <dl className="mt-3 space-y-1 text-xs leading-5 text-ink-500">
-                        <div>
-                          支付单号：
-                          <span className="font-mono break-all text-ink-700">
-                            {payment.paymentNo}
-                          </span>
-                        </div>
-                        <div>
-                          支付方式：
-                          {PAYMENT_CHANNEL_LABELS[payment.channel] ??
-                            `渠道 ${payment.channel}`}
-                        </div>
-                        {payment.expireAt ? (
-                          <div className="tabular-nums">
-                            有效期至：{formatDateTime(payment.expireAt)}
-                          </div>
-                        ) : null}
-                      </dl>
-                      <p className="mt-2.5 text-xs leading-5 text-ink-500">
-                        当前为 mock 支付渠道，无需真实付款。点击下方按钮即可模拟支付成功，系统会自动回调并推进订单状态。
-                      </p>
                     </div>
+                    <dl className="space-y-1 text-xs leading-5 text-ink-500">
+                      <div>
+                        支付单号：
+                        <span className="font-mono break-all text-ink-700">
+                          {payment.paymentNo}
+                        </span>
+                      </div>
+                      {payment.expireAt ? (
+                        <div className="tabular-nums">
+                          有效期至：{formatDateTime(payment.expireAt)}
+                        </div>
+                      ) : null}
+                    </dl>
                   </div>
 
-                  <div className="mt-4 space-y-2.5">
+                  <div className="mt-4 flex flex-col gap-2.5 sm:flex-row">
                     <Button
                       size="lg"
-                      fullWidth
-                      loading={payingMock}
-                      disabled={payingMock || checking || paymentExpired}
-                      onClick={() => void handleMockPay()}
-                      leftIcon={!payingMock ? <Icon name="check-circle" size={17} /> : undefined}
+                      className="sm:flex-1"
+                      loading={paying}
+                      disabled={paying || checking || paymentExpired}
+                      onClick={() => void handleConfirmPay()}
+                      leftIcon={!paying ? <Icon name="check-circle" size={17} /> : undefined}
                     >
-                      模拟支付成功（开发环境）
+                      确认支付
                     </Button>
                     <Button
                       variant="outline"
-                      size="md"
-                      fullWidth
+                      size="lg"
                       loading={checking}
-                      disabled={checking || payingMock}
+                      disabled={checking || paying}
                       onClick={() => void handleCheckPayment()}
                       leftIcon={!checking ? <Icon name="refresh" size={15} /> : undefined}
                     >
-                      我已完成支付
+                      刷新状态
                     </Button>
                   </div>
                 </div>
@@ -807,9 +766,6 @@ export function PayPageClient() {
                       我已完成支付
                     </Button>
                   </div>
-                  <p className="mt-2.5 text-xs leading-5 text-ink-400">
-                    完成支付后请点击「我已完成支付」查询最新结果，系统也会自动刷新订单状态。
-                  </p>
                 </div>
               )
             ) : paymentStatus === 1 ? (
@@ -817,9 +773,6 @@ export function PayPageClient() {
                 <Spinner size="lg" className="text-success-600" />
                 <div>
                   <p className="text-sm font-semibold text-success-700">支付成功，正在确认订单状态</p>
-                  <p className="mt-1 text-xs leading-5 text-success-700/80">
-                    系统已收到支付结果，正在同步订单，请稍候片刻…
-                  </p>
                 </div>
                 <div className="flex flex-wrap items-center justify-center gap-2">
                   <Button
@@ -846,7 +799,7 @@ export function PayPageClient() {
                   <div>
                     <p className="text-sm font-semibold text-ink-900">支付单已关闭</p>
                     <p className="mt-1 text-xs leading-5 text-ink-600">
-                      该支付单已关闭或超时，请重新发起支付。如订单已超时关闭，将无法继续支付。
+                      支付单已关闭或超时
                     </p>
                   </div>
                 </div>
@@ -873,9 +826,6 @@ export function PayPageClient() {
                         ? PAYMENT_STATUS[paymentStatus as keyof typeof PAYMENT_STATUS]?.label ??
                           '未知'
                         : '未知'}
-                    </p>
-                    <p className="mt-1 text-xs leading-5 text-ink-500">
-                      如需继续支付，请刷新订单状态或重新发起支付。
                     </p>
                   </div>
                 </div>
@@ -908,7 +858,7 @@ export function PayPageClient() {
                 variant="ghost"
                 size="sm"
                 onClick={() => router.push('/orders')}
-                disabled={payingMock || creatingPayment}
+                disabled={paying || creatingPayment}
                 leftIcon={<Icon name="clock" size={14} />}
               >
                 稍后支付
@@ -918,7 +868,7 @@ export function PayPageClient() {
                 size="sm"
                 className="text-ink-500 hover:text-danger-600"
                 loading={cancelPending}
-                disabled={busyAny || creatingPayment || payingMock}
+                disabled={busyAny || creatingPayment || paying}
                 onClick={() => setConfirmCancelOpen(true)}
               >
                 取消订单
@@ -926,13 +876,7 @@ export function PayPageClient() {
             </div>
           </section>
 
-          <div className="rounded-2xl border border-ink-200/70 bg-surface p-4 text-xs leading-5 text-ink-500 shadow-xs sm:p-5">
-            <p className="flex items-start gap-2">
-              <Icon name="shield" size={15} className="mt-0.5 shrink-0 text-brand-500" />
-              支付结果仅通过支付渠道回调确认，请勿在陌生页面输入支付密码；如支付遇到问题，可稍后在「我的订单」中继续支付或取消订单。
-            </p>
-          </div>
-        </div>
+       </div>
 
         {/* 右侧订单摘要 */}
         <aside className="space-y-4">
@@ -1038,7 +982,7 @@ export function PayPageClient() {
         open={confirmCancelOpen}
         onClose={() => setConfirmCancelOpen(false)}
         title="确认取消订单？"
-        description="取消后订单将关闭，占用的库存、优惠券与积分会原路释放，且不可恢复。如已创建支付单将随之失效。"
+
         confirmText="取消订单"
         cancelText="再想想"
         tone="danger"

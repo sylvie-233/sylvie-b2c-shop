@@ -235,7 +235,7 @@ export default function MemberTagsPage() {
     <div className="space-y-5">
       <PageHeader
         title="会员标签"
-        description="维护手动标签与规则标签（如 30 天未下单），用于会员分组与优惠券定向发放"
+
         actions={
           <>
             <Button
@@ -282,7 +282,7 @@ export default function MemberTagsPage() {
               <Empty
                 icon="tag"
                 title="暂无标签"
-                description="创建手动或规则标签，在会员详情中为会员打标，即可按标签定向发券"
+
               />
             }
           />
@@ -297,7 +297,7 @@ export default function MemberTagsPage() {
         {form ? (
           <form className="space-y-4" onSubmit={handleSave}>
             <div className="grid gap-4 sm:grid-cols-2">
-              <FormField label="标签名称" required hint="1-16 个字符，不可重名">
+              <FormField label="标签名称" required>
                 <Input
                   value={form.name}
                   onChange={(event) => setForm({ ...form, name: event.target.value })}
@@ -336,7 +336,7 @@ export default function MemberTagsPage() {
                 />
               </FormField>
               {form.ruleType === '1' ? (
-                <FormField label="未下单天数" required hint="近 N 天内没有下单记录的会员自动命中">
+                <FormField label="未下单天数" required>
                   <Input
                     type="number"
                     min={1}
@@ -406,11 +406,7 @@ export default function MemberTagsPage() {
         onClose={() => setDeleteTarget(null)}
         tone="danger"
         title="确认删除标签？"
-        description={
-          deleteTarget
-            ? `删除「${deleteTarget.name}」后，会员与该标签的关联将一并移除，已发放的优惠券不受影响。`
-            : ''
-        }
+
         confirmText="删除"
         onConfirm={handleDelete}
       />

@@ -278,13 +278,12 @@ export function BatchDeliverModal({
   };
 
   if (result) {
-    const total = result.successCount + result.failCount;
     return (
       <Modal
         open
         onClose={onClose}
         title="批量发货结果"
-        description={`共提交 ${total} 单 · 成功 ${result.successCount} 单 · 失败 ${result.failCount} 单`}
+
         size="xl"
         footer={
           <>
@@ -320,7 +319,7 @@ export function BatchDeliverModal({
               size="sm"
               icon="file-text"
               title="暂无发货结果"
-              description="没有可展示的处理结果"
+
             />
           ) : (
             <ul className="divide-y divide-ink-100 overflow-hidden rounded-xl border border-ink-200">
@@ -374,7 +373,7 @@ export function BatchDeliverModal({
         if (!submitting) onClose();
       }}
       title="批量发货"
-      description="逐条填写待发货订单的快递信息，单次最多 200 单；单条失败不影响其他订单。"
+
       size="xl"
       closeOnOverlayClick={!submitting}
       footer={

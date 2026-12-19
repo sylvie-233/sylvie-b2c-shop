@@ -108,7 +108,7 @@ export function SettingField({
                   {enabled ? '开启' : '关闭'}
                 </span>
               }
-              description={<span className="text-xs text-ink-400">布尔开关</span>}
+
             />
           </div>
         );

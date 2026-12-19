@@ -6,7 +6,6 @@ import type { ProductCardDto } from '@/lib/api-types';
 
 export interface ProductWaterfallProps {
   title?: ReactNode;
-  subtitle?: ReactNode;
   products: ProductCardDto[];
   /** 右侧「查看更多」地址；传 null 可隐藏 */
   moreHref?: string | null;
@@ -16,11 +15,10 @@ export interface ProductWaterfallProps {
 }
 
 /**
- * 商品瀑布楼层：标题 + 副标题 + 响应式网格（2 / 3 / 4 列）+ 查看更多。
+ * 商品瀑布楼层：标题 + 响应式网格（2 / 3 / 4 列）+ 查看更多。
  */
 export function ProductWaterfall({
   title,
-  subtitle,
   products,
   moreHref = '/search',
   moreLabel = '查看更多',
@@ -35,7 +33,7 @@ export function ProductWaterfall({
       {title ? (
         <SectionTitle
           title={title}
-          subtitle={subtitle}
+
           moreHref={moreHref ?? undefined}
           moreLabel={moreLabel}
         />

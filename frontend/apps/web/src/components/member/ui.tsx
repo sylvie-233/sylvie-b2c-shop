@@ -6,26 +6,22 @@ import { Button, Icon } from '@sylvie/ui';
 
 export interface MemberPageHeaderProps {
   title: ReactNode;
-  description?: ReactNode;
   action?: ReactNode;
   className?: string;
 }
 
 /** 会员中心内页统一标题区 */
-export function MemberPageHeader({ title, description, action, className }: MemberPageHeaderProps) {
+export function MemberPageHeader({ title, action, className }: MemberPageHeaderProps) {
   return (
     <div
       className={cn(
-        'flex flex-wrap items-end justify-between gap-3 border-b border-ink-200/70 pb-4',
+        'flex flex-wrap items-center justify-between gap-3 border-b border-ink-200/70 pb-4',
         className,
       )}
     >
-      <div className="min-w-0">
-        <h1 className="text-xl font-bold tracking-tight text-ink-900 sm:text-2xl">{title}</h1>
-        {description ? (
-          <p className="mt-1.5 text-xs leading-5 text-ink-500 sm:text-sm">{description}</p>
-        ) : null}
-      </div>
+      <h1 className="min-w-0 truncate text-xl font-bold tracking-tight text-ink-900 sm:text-2xl">
+        {title}
+      </h1>
       {action ? <div className="shrink-0">{action}</div> : null}
     </div>
   );
@@ -70,39 +66,6 @@ export function MemberQueryError({
       >
         重新加载
       </Button>
-    </div>
-  );
-}
-
-export interface DevCodeHintProps {
-  code: string | null | undefined;
-  onFill: () => void;
-  label?: string;
-  className?: string;
-}
-
-/** 开发/模拟短信渠道返回的验证码提示 + 一键填入 */
-export function DevCodeHint({ code, onFill, label = '开发模式验证码', className }: DevCodeHintProps) {
-  if (!code) return null;
-  return (
-    <div
-      className={cn(
-        'flex flex-wrap items-center justify-between gap-2 rounded-xl border border-dashed border-warning-200 bg-warning-50/70 px-3 py-2 text-xs text-ink-700',
-        className,
-      )}
-    >
-      <span className="inline-flex items-center gap-1.5">
-        <Icon name="info" size={14} className="text-warning-600" />
-        <span className="text-ink-600">{label}：</span>
-        <strong className="font-mono text-sm tracking-wider text-ink-900">{code}</strong>
-      </span>
-      <button
-        type="button"
-        onClick={onFill}
-        className="rounded-lg bg-surface px-2.5 py-1 text-xs font-medium text-brand-700 shadow-xs transition-colors hover:bg-brand-50 focus-visible:ring-2 focus-visible:ring-brand-500/40 focus-visible:outline-none"
-      >
-        一键填入
-      </button>
     </div>
   );
 }

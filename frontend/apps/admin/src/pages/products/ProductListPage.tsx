@@ -733,13 +733,7 @@ export default function ProductListPage() {
       size="sm"
       icon="package"
       title={filterActive ? '未找到匹配的商品' : '暂无商品'}
-      description={
-        filterActive
-          ? '换个筛选条件或清空筛选后再试'
-          : canCreate
-            ? '点击「新增商品」创建第一个商品，或通过批量导入快速录入'
-            : '暂无符合条件的商品记录'
-      }
+
       action={
         filterActive ? (
           <Button
@@ -803,11 +797,7 @@ export default function ProductListPage() {
     <div className="space-y-5">
       <PageHeader
         title="商品列表"
-        description={
-          data
-            ? `共 ${formatCount(total)} 个商品 · 支持关键词、类目、品牌、状态与库存区间筛选`
-            : '管理商品信息、价格库存与上下架状态'
-        }
+
         actions={
           <>
             <Button
@@ -970,11 +960,7 @@ export default function ProductListPage() {
         }}
         tone="warning"
         title="确认下架商品？"
-        description={
-          publishTarget
-            ? `「${publishTarget.name}」下架后将不再在前台商城展示，可随时重新上架。`
-            : undefined
-        }
+
         confirmText="确认下架"
         onConfirm={handlePublishConfirm}
       >
@@ -997,11 +983,7 @@ export default function ProductListPage() {
         }}
         tone="danger"
         title="确认删除商品？"
-        description={
-          deleteTarget
-            ? `「${deleteTarget.name}」删除后不可恢复；已有订单关联的商品只能下架不能删除。`
-            : undefined
-        }
+
         confirmText="确认删除"
         onConfirm={handleDeleteConfirm}
       >
@@ -1024,11 +1006,7 @@ export default function ProductListPage() {
         }}
         tone={bulkTarget?.publish ? 'default' : 'warning'}
         title={bulkTarget?.publish ? '确认批量上架商品？' : '确认批量下架商品？'}
-        description={
-          bulkTarget
-            ? `将${bulkTarget.publish ? '上架' : '下架'}已选的 ${selectedOnPage.length} 个商品，请确认商品信息与库存无误。`
-            : undefined
-        }
+
         confirmText={bulkTarget?.publish ? '确认上架' : '确认下架'}
         onConfirm={handleBulkConfirm}
       >
@@ -1061,7 +1039,7 @@ export default function ProductListPage() {
           open
           onClose={() => setBulkResult(null)}
           title="批量操作结果"
-          description={`成功 ${bulkResult.successCount} 个，失败 ${bulkResult.failCount} 个`}
+
           size="md"
           footer={
             <Button size="md" onClick={() => setBulkResult(null)}>

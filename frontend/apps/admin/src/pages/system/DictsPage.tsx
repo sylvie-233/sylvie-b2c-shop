@@ -1,26 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import type { components } from '@sylvie/api-client';
-import {
-  Button,
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-  ConfirmDialog,
-  DataTable,
-  Empty,
-  Icon,
-  IconButton,
-  SearchInput,
-  Skeleton,
-  StatusBadge,
-  Tag,
-  cn,
-  useToast,
-  type DataTableColumn,
-} from '@sylvie/ui';
+import { Button, Card, CardContent, CardHeader, CardTitle, ConfirmDialog, DataTable, Empty, Icon, IconButton, SearchInput, Skeleton, StatusBadge, Tag, cn, useToast, type DataTableColumn } from '@sylvie/ui';
 import { adminClient, apiCall, getErrorMessage } from '@/lib/api';
 import { useAdminPerm } from '@/lib/permissions';
 import { PageHeader } from '@/components/PageHeader';
@@ -285,7 +266,7 @@ export default function DictsPage() {
     <div className="space-y-5">
       <PageHeader
         title="字典管理"
-        description="维护系统枚举与业务字典：左侧选择字典类型，右侧管理其字典项；同类型下字典值唯一。"
+
         actions={
           <Button
             variant="outline"
@@ -315,13 +296,7 @@ export default function DictsPage() {
           <CardHeader className="flex-col items-stretch gap-3 sm:flex-row sm:items-center">
             <div className="min-w-0">
               <CardTitle>字典类型</CardTitle>
-              <CardDescription className="mt-0.5">
-                {typesQuery.data
-                  ? isSearchingTypes
-                    ? `筛选 ${filteredTypes.length} / 共 ${allTypes.length} 个`
-                    : `共 ${allTypes.length} 个类型`
-                  : '加载中…'}
-              </CardDescription>
+              
             </div>
             {canManage ? (
               <Button
@@ -373,11 +348,7 @@ export default function DictsPage() {
                 size="sm"
                 icon={isSearchingTypes ? 'search' : 'book'}
                 title={isSearchingTypes ? '未找到匹配的字典类型' : '暂无字典类型'}
-                description={
-                  isSearchingTypes
-                    ? `没有名称或编码包含「${typeKeyword.trim()}」的类型`
-                    : '点击「新增类型」创建第一个业务字典'
-                }
+
                 action={
                   isSearchingTypes ? (
                     <Button variant="outline" size="sm" onClick={() => setTypeKeyword('')}>
@@ -485,17 +456,12 @@ export default function DictsPage() {
                     {selectedType.itemCount} 项
                   </Tag>
                 </div>
-                <CardDescription className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5">
-                  <code className="font-mono text-[11px] text-ink-400">{selectedType.code}</code>
-                  {selectedType.remark ? <span>· {selectedType.remark}</span> : null}
-                </CardDescription>
+                
               </div>
             ) : (
               <div className="min-w-0">
                 <CardTitle>字典数据项</CardTitle>
-                <CardDescription className="mt-1">
-                  请选择左侧字典类型查看与维护其下的字典项
-                </CardDescription>
+                
               </div>
             )}
             <div className="flex shrink-0 flex-wrap items-center gap-2">
@@ -527,7 +493,7 @@ export default function DictsPage() {
               <Empty
                 icon="book"
                 title="请选择字典类型"
-                description="从左侧选择一个字典类型后，可查看并维护其下的字典项"
+
                 action={
                   canManage ? (
                     <Button
@@ -598,7 +564,7 @@ export default function DictsPage() {
                       size="sm"
                       icon="book"
                       title="暂无字典项"
-                      description="该字典类型下还没有字典项，点击右上角「新增字典项」添加"
+
                       action={
                         canManage ? (
                           <Button
@@ -642,26 +608,10 @@ export default function DictsPage() {
         onClose={() => setDeleteTypeTarget(null)}
         tone="danger"
         title="确认删除字典类型？"
-        description={
-          deleteTypeTarget
-            ? `将删除字典类型「${deleteTypeTarget.name}」（${deleteTypeTarget.code}）。`
-            : undefined
-        }
+
         confirmText="确认删除"
         onConfirm={handleDeleteType}
       >
-        <div className="space-y-2">
-          <p>删除后该字典类型不可恢复，前台公开字典接口将不再返回其选项。</p>
-          {deleteTypeTarget ? (
-            <p className="rounded-lg bg-ink-50 px-3 py-2 text-xs text-ink-600">
-              当前包含字典项：
-              <span className="font-medium text-ink-800">{deleteTypeTarget.itemCount}</span> 项。
-            </p>
-          ) : null}
-          <p className="rounded-lg bg-warning-50 px-3 py-2 text-xs text-warning-700">
-            存在字典项时不可删除，请先删除其下全部字典项；若触发限制，后端会返回具体原因。
-          </p>
-        </div>
       </ConfirmDialog>
 
       <ConfirmDialog
@@ -669,15 +619,10 @@ export default function DictsPage() {
         onClose={() => setDeleteItemTarget(null)}
         tone="danger"
         title="确认删除字典项？"
-        description={
-          deleteItemTarget
-            ? `将从「${selectedType?.name ?? '当前字典类型'}」中删除「${deleteItemTarget.label}」（值：${deleteItemTarget.value}）。`
-            : undefined
-        }
+
         confirmText="确认删除"
         onConfirm={handleDeleteItem}
       >
-        <p>删除后不可恢复，引用该字典值的页面将不再展示该选项。</p>
       </ConfirmDialog>
     </div>
   );

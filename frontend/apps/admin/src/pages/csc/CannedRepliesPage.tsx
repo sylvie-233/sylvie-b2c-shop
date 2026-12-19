@@ -233,7 +233,7 @@ export default function CannedRepliesPage() {
     <div className="space-y-5">
       <PageHeader
         title="客服话术库"
-        description="维护常用回复话术，支持分类与 {orderNo}、{nickname} 变量，工单回复时可直接插入"
+
         actions={
           <>
             <Button
@@ -307,7 +307,7 @@ export default function CannedRepliesPage() {
             <Empty
               icon="book-open"
               title="暂无话术"
-              description="新增常用回复话术，提高工单处理效率"
+
             />
           }
         />
@@ -342,7 +342,7 @@ export default function CannedRepliesPage() {
             <FormField
               label="话术内容"
               required
-              hint="支持变量 {orderNo}（订单号）与 {nickname}（会员昵称）"
+
             >
               <Textarea
                 value={form.content}
@@ -389,7 +389,7 @@ export default function CannedRepliesPage() {
         onClose={() => setDeleteTarget(null)}
         tone="danger"
         title="确认删除话术？"
-        description={deleteTarget ? `删除后「${deleteTarget.title}」将不可在工单回复中插入。` : ''}
+
         confirmText="删除"
         onConfirm={handleDelete}
       />

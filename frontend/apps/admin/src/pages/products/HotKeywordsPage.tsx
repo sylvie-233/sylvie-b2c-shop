@@ -203,7 +203,7 @@ export default function HotKeywordsPage() {
     <div className="space-y-5">
       <PageHeader
         title="搜索热词"
-        description="配置前台搜索页热搜榜；配置词优先展示，其后由近 7 天搜索量 Top 词自动补全，每 2 小时刷新缓存"
+
         actions={
           <>
             <Button
@@ -269,7 +269,7 @@ export default function HotKeywordsPage() {
             <Empty
               icon="search"
               title="暂无配置热词"
-              description="不配置时前台热搜榜将根据近 7 天搜索量自动生成"
+
             />
           }
         />
@@ -282,7 +282,7 @@ export default function HotKeywordsPage() {
       >
         {form ? (
           <form className="space-y-4" onSubmit={handleSave}>
-            <FormField label="热词" required hint="1-32 个字符">
+            <FormField label="热词" required>
               <Input
                 value={form.keyword}
                 onChange={(event) => setForm({ ...form, keyword: event.target.value })}
@@ -291,7 +291,7 @@ export default function HotKeywordsPage() {
               />
             </FormField>
             <div className="grid gap-4 sm:grid-cols-2">
-              <FormField label="排序" hint="数值越小越靠前">
+              <FormField label="排序">
                 <Input
                   type="number"
                   min={0}
@@ -335,7 +335,7 @@ export default function HotKeywordsPage() {
         onClose={() => setDeleteTarget(null)}
         tone="danger"
         title="确认删除热词？"
-        description={deleteTarget ? `删除后「${deleteTarget.keyword}」将不再置顶展示。` : ''}
+
         confirmText="删除"
         onConfirm={handleDelete}
       />

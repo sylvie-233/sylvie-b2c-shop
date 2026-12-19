@@ -51,10 +51,6 @@ function filtersEqual(a: QuestionFilters, b: QuestionFilters): boolean {
   );
 }
 
-function shorten(text: string, max = 40): string {
-  return text.length > max ? `${text.slice(0, max)}…` : text;
-}
-
 /** 商品问答页签：问题筛选/审核/显示隐藏/删除，抽屉内管理回答审核与显示状态。 */
 export function QuestionsTab() {
   const toast = useToast();
@@ -455,11 +451,7 @@ export function QuestionsTab() {
       size="sm"
       icon="message-square"
       title={filterActive ? '未找到匹配的问答' : '暂无商品问答'}
-      description={
-        filterActive
-          ? '换个筛选条件或重置后再试'
-          : '会员在商品详情页提问后，会在这里显示，可进行审核、显示或隐藏'
-      }
+
       action={
         filterActive ? (
           <Button
@@ -564,7 +556,7 @@ export function QuestionsTab() {
         onClose={() => setDetailQuestion(null)}
         size="lg"
         title={detailQuestion ? `问答详情 #${detailQuestion.id}` : '问答详情'}
-        description={detailQuestion ? `商品：${detailQuestion.productName || '—'}` : undefined}
+
         footer={
           <Button variant="outline" size="md" onClick={() => setDetailQuestion(null)}>
             关闭
@@ -612,9 +604,6 @@ export function QuestionsTab() {
                 <h3 className="text-sm font-semibold text-ink-900">
                   回答（{detailQuestion.answers.length}）
                 </h3>
-                <span className="text-xs text-ink-400">
-                  通过审核后显示；可单独隐藏或驳回回答
-                </span>
               </div>
 
               {detailQuestion.answers.length === 0 ? (
@@ -623,7 +612,7 @@ export function QuestionsTab() {
                     size="sm"
                     icon="message-square"
                     title="暂无回答"
-                    description="会员或商家回答该提问后会显示在这里"
+
                   />
                 </div>
               ) : (
@@ -736,11 +725,7 @@ export function QuestionsTab() {
         }}
         tone="danger"
         title="确认删除提问？"
-        description={
-          deleteTarget
-            ? `提问「${shorten(deleteTarget.content || `#${deleteTarget.id}`)}」及其下所有回答将一并删除，且不可恢复。`
-            : undefined
-        }
+
         confirmText="确认删除"
         onConfirm={handleDeleteConfirm}
       >

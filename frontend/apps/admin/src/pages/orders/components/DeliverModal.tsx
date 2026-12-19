@@ -78,7 +78,7 @@ export function DeliverModal({ order, onClose, onUpdated }: DeliverModalProps) {
         if (!submitting) onClose();
       }}
       title="订单发货"
-      description={`订单号 ${order.orderNo} · 仅待发货订单可发货`}
+
       closeOnOverlayClick={!submitting}
       footer={
         <>
@@ -136,7 +136,7 @@ export function DeliverModal({ order, onClose, onUpdated }: DeliverModalProps) {
           required
           htmlFor="order-deliver-tracking"
           error={errors.trackingNo}
-          hint="物流单号全局唯一，最多 64 个字符"
+
         >
           <Input
             id="order-deliver-tracking"

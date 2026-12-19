@@ -515,7 +515,7 @@ export default function OrderListPage() {
     <div className="space-y-5">
       <PageHeader
         title="订单列表"
-        description="查询订单、处理发货与异常订单，支持按筛选条件导出明细"
+
         actions={
           <>
             <Button
@@ -651,7 +651,7 @@ export default function OrderListPage() {
               >
                 <Icon name="alert-circle" size={15} className="mt-0.5 shrink-0" />
                 <span className="min-w-0">
-                  异常订单包含「已支付但仍为待付款」或「已取消/关闭但已支付未退款」的订单，不受上方筛选条件影响。请核对支付回调与退款进度后进入详情处理。
+                  异常订单不受上方筛选条件影响
                 </span>
               </div>
             ) : null}
@@ -698,14 +698,14 @@ export default function OrderListPage() {
                     size="sm"
                     icon="check-circle"
                     title="暂无异常订单"
-                    description="当前没有支付与订单状态不一致的异常记录"
+
                   />
                 ) : (
                   <Empty
                     size="sm"
                     icon="file-text"
                     title="暂无订单"
-                    description="未找到符合条件的订单，请调整筛选条件后重试"
+
                   />
                 )
               }

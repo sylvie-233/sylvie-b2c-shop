@@ -19,7 +19,7 @@ export default function ReviewsPage() {
     <div className="space-y-5">
       <PageHeader
         title="评价管理"
-        description="审核与回复商品评价、管理商品问答与敏感词库；违规内容可隐藏或驳回"
+
       />
       <Tabs items={TABS} value={tab} onValueChange={setTab} variant="line" listClassName="pb-px">
         {(active) => {

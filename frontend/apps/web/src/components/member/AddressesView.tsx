@@ -185,7 +185,7 @@ export function AddressesView() {
     <div className="space-y-5">
       <MemberPageHeader
         title="收货地址"
-        description={`管理常用收货地址，最多可保存 ${ADDRESS_LIMIT} 条；下单时将默认使用默认地址`}
+
         action={
           <Button
             onClick={openCreate}
@@ -226,7 +226,7 @@ export function AddressesView() {
           <EmptyBlock
             icon="map-pin"
             title="还没有收货地址"
-            description="添加常用收货地址，下单时快速选择，省时又省心。"
+
             action={
               <Button onClick={openCreate} leftIcon={<Icon name="plus" size={16} />}>
                 新增收货地址
@@ -328,7 +328,6 @@ export function AddressesView() {
         key={modalOpen ? (editingAddress ? `edit-${editingAddress.id}` : 'create') : 'closed'}
         open={modalOpen}
         address={editingAddress}
-        isFirstAddress={addresses.length === 0}
         onClose={closeModal}
         onSubmit={handleSave}
       />
@@ -338,7 +337,7 @@ export function AddressesView() {
         onClose={() => setDeletingAddress(null)}
         onConfirm={handleDelete}
         title="确认删除该收货地址？"
-        description="删除后不可恢复；若删除的是默认地址，系统会自动将最近更新的地址设为默认。"
+
         confirmText="确认删除"
         tone="danger"
         loading={deleteMutation.isPending}

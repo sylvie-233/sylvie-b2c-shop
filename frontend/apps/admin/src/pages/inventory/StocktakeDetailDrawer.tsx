@@ -388,13 +388,7 @@ export function StocktakeDetailDrawer({ stocktakeId, onClose }: StocktakeDetailD
         open={stocktakeId !== null && !finishOpen && !cancelOpen}
         onClose={handleClose}
         title="盘点详情"
-        description={
-          detail
-            ? `盘点单 ${detail.stocktakeNo}`
-            : stocktakeId !== null
-              ? `盘点单 #${stocktakeId}`
-              : undefined
-        }
+
         size="xl"
         closeOnOverlayClick={!saving}
         closeOnEscape={!saving}
@@ -515,43 +509,19 @@ export function StocktakeDetailDrawer({ stocktakeId, onClose }: StocktakeDetailD
               </dl>
             </section>
 
-            {detail.status === 0 ? (
-              canManage ? (
-                <div className="flex flex-wrap items-start justify-between gap-2 rounded-xl border border-info-200 bg-info-50 px-3.5 py-3 text-sm text-info-700">
-                  <span className="flex min-w-0 items-start gap-2">
-                    <Icon name="info" size={16} className="mt-0.5 shrink-0" />
-                    <span className="leading-6">
-                      录入实盘库存后差异自动计算（差异 = 实盘库存 − 系统库存）。可先保存继续核对；完成盘点后将按差异自动调整库存，且不可撤销。
-                    </span>
-                  </span>
-                  {isDirty ? (
-                    <Tag tone="warning" variant="soft" size="sm" dot>
-                      有未保存修改
-                    </Tag>
-                  ) : (
-                    <Tag tone="neutral" variant="soft" size="sm">
-                      已与系统同步
-                    </Tag>
-                  )}
-                </div>
-              ) : (
-                <div className="flex items-start gap-2 rounded-xl border border-warning-200 bg-warning-50 px-3.5 py-3 text-sm text-warning-700">
-                  <Icon name="alert-circle" size={16} className="mt-0.5 shrink-0" />
-                  <span className="leading-6">
-                    当前账号没有盘点操作权限（inventory:stocktake），仅可查看盘点明细。
-                  </span>
-                </div>
-              )
-            ) : (
-              <div className="flex items-start gap-2 rounded-xl border border-ink-200 bg-surface px-3.5 py-3 text-sm text-ink-600">
-                <Icon name="info" size={16} className="mt-0.5 shrink-0 text-ink-400" />
-                <span className="leading-6">
-                  {detail.status === 1
-                    ? '该盘点单已完成，差异数量已在完成时写入库存流水，明细仅供查看。'
-                    : '该盘点单已取消，已录入的实盘数据未生效，明细仅供查看。'}
-                </span>
+            {detail.status === 0 && canManage ? (
+              <div className="flex justify-end">
+                {isDirty ? (
+                  <Tag tone="warning" variant="soft" size="sm" dot>
+                    有未保存修改
+                  </Tag>
+                ) : (
+                  <Tag tone="neutral" variant="soft" size="sm">
+                    已与系统同步
+                  </Tag>
+                )}
               </div>
-            )}
+            ) : null}
 
             <div>
               <DataTable
@@ -569,7 +539,7 @@ export function StocktakeDetailDrawer({ stocktakeId, onClose }: StocktakeDetailD
                     size="sm"
                     icon="clipboard-check"
                     title="暂无盘点明细"
-                    description="该盘点单没有可盘点的明细行"
+
                   />
                 }
               />
@@ -600,7 +570,7 @@ export function StocktakeDetailDrawer({ stocktakeId, onClose }: StocktakeDetailD
         open={finishOpen}
         onClose={() => setFinishOpen(false)}
         title="完成盘点？"
-        description="完成后将按各 SKU 的差异数量自动调整库存，盘点单不可再编辑或取消。"
+
         tone="warning"
         confirmText="确认完成盘点"
         onConfirm={handleFinishConfirm}
@@ -636,11 +606,7 @@ export function StocktakeDetailDrawer({ stocktakeId, onClose }: StocktakeDetailD
                   </div>
                 ))}
               </div>
-            ) : (
-              <p className="text-xs text-ink-500">
-                所有明细实盘与系统库存一致，完成盘点不会调整库存。
-              </p>
-            )}
+            ) : null}
           </div>
         ) : null}
       </ConfirmDialog>
@@ -649,7 +615,7 @@ export function StocktakeDetailDrawer({ stocktakeId, onClose }: StocktakeDetailD
         open={cancelOpen}
         onClose={() => setCancelOpen(false)}
         title="取消盘点单？"
-        description="取消后该盘点单将标记为“已取消”，已录入的实盘数据不会生效且无法恢复。"
+
         tone="danger"
         confirmText="确认取消盘点"
         onConfirm={handleCancelConfirm}

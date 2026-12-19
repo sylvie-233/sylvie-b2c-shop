@@ -69,12 +69,6 @@ export function ConfirmReceiptModal({ detail, onClose, onUpdated }: ConfirmRecei
     }
   };
 
-  const hint = !received
-    ? '选择退回商品后，售后单将回到「待寄回」状态，买家可重新寄回；备注将作为退回原因（留空使用默认原因）。'
-    : detail.type === 2
-      ? '确认收货后售后单进入「换货发货」，请随后安排换货商品重新发出。'
-      : `确认收货后将立即发起退款，退款成功售后单自动完成（审核金额 ${formatMoney(detail.approvedAmount)}）。`;
-
   return (
     <Modal
       open
@@ -82,7 +76,7 @@ export function ConfirmReceiptModal({ detail, onClose, onUpdated }: ConfirmRecei
         if (!submitting) onClose();
       }}
       title="收货确认"
-      description={`售后单 ${detail.afterSaleNo} · 核对退回商品后确认是否收货`}
+
       size="lg"
       closeOnOverlayClick={!submitting}
       footer={
@@ -165,7 +159,7 @@ export function ConfirmReceiptModal({ detail, onClose, onUpdated }: ConfirmRecei
                 }}
                 disabled={submitting}
                 label="已收到退回商品"
-                description={detail.type === 2 ? '进入换货发货' : '进入退款流程'}
+
               />
             </div>
             <div
@@ -187,21 +181,10 @@ export function ConfirmReceiptModal({ detail, onClose, onUpdated }: ConfirmRecei
                 }}
                 disabled={submitting}
                 label="未收到 / 影响二次销售"
-                description="退回至待寄回，等待买家重新寄回"
+
               />
             </div>
           </div>
-        </div>
-
-        <div
-          className={cn(
-            'rounded-xl border px-3.5 py-3 text-xs leading-5',
-            received
-              ? 'border-info-200 bg-info-50 text-info-700'
-              : 'border-warning-200 bg-warning-50 text-warning-700',
-          )}
-        >
-          {hint}
         </div>
 
         <FormField label="备注" htmlFor="after-sale-receipt-remark" error={remarkError}>

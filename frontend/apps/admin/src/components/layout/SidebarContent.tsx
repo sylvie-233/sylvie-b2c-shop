@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router';
 import { Icon, IconButton, cn } from '@sylvie/ui';
-import { useAuthStore, type MenuNode } from '@/lib/auth';
+import type { MenuNode } from '@/lib/auth';
 import {
   findFirstAccessiblePath,
   hasMenuChildren,
@@ -16,8 +16,6 @@ export interface SidebarContentProps {
   menus: MenuNode[];
   /** 点击导航项后回调（移动端用于关闭抽屉） */
   onNavigate?: () => void;
-  onLogout: () => void;
-  logoutLoading?: boolean;
   /** 移动端抽屉展示关闭按钮 */
   showCloseButton?: boolean;
   onClose?: () => void;
@@ -38,19 +36,16 @@ function ActiveBar() {
 }
 
 /**
- * 深色侧边栏内容：品牌区 + 后端菜单树 + 底部管理员信息与退出。
+ * 深色侧边栏内容：品牌区 + 后端菜单树。
  * 桌面端固定展示，移动端复用于左侧抽屉。
  */
 export function SidebarContent({
   menus,
   onNavigate,
-  onLogout,
-  logoutLoading = false,
   showCloseButton = false,
   onClose,
 }: SidebarContentProps) {
   const location = useLocation();
-  const admin = useAuthStore((state) => state.admin);
 
   const sortedMenus = useMemo(() => sortMenuTree(menus), [menus]);
   const homePath = useMemo(
@@ -85,11 +80,6 @@ export function SidebarContent({
       return next;
     });
   };
-
-  const displayName = admin?.nickname || admin?.username || '管理员';
-  const roleLabel = admin?.isSuper ? '超级管理员' : '管理员';
-  const accountLine = admin?.username ? `@${admin.username}` : roleLabel;
-  const initial = displayName.trim().charAt(0).toUpperCase() || 'A';
 
   return (
     <div className="relative flex h-full min-h-0 flex-col overflow-hidden bg-ink-950 text-ink-300">
@@ -240,45 +230,6 @@ export function SidebarContent({
         )}
       </nav>
 
-      {/* 底部管理员信息与退出 */}
-      <div className="relative z-10 shrink-0 border-t border-white/[0.06] p-2.5">
-        <div className="flex items-center gap-2.5 rounded-md px-2 py-2 hover:bg-white/[0.04]">
-          {admin?.avatarUrl ? (
-            <img
-              src={admin.avatarUrl}
-              alt=""
-              className="h-8 w-8 shrink-0 rounded-md object-cover"
-            />
-          ) : (
-            <span
-              aria-hidden="true"
-              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-brand-500 text-xs font-semibold text-white"
-            >
-              {initial}
-            </span>
-          )}
-          <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-medium text-white" title={displayName}>
-              {displayName}
-            </p>
-            <p
-              className="truncate text-[11px] text-ink-400"
-              title={`${roleLabel} · ${displayName}`}
-            >
-              {accountLine}
-            </p>
-          </div>
-          <IconButton
-            icon="logout"
-            label="退出登录"
-            size="sm"
-            variant="ghost"
-            loading={logoutLoading}
-            onClick={onLogout}
-            className="text-ink-400 hover:bg-white/10 hover:text-white"
-          />
-        </div>
-      </div>
     </div>
   );
 }

@@ -285,7 +285,7 @@ export default function BannersPage() {
     <div className="space-y-5">
       <PageHeader
         title="Banner 管理"
-        description="管理首页轮播、类目页与活动页的 Banner 图片、跳转目标与投放时间"
+
         actions={
           <>
             <Button
@@ -381,13 +381,7 @@ export default function BannersPage() {
                 <Empty
                   icon="image"
                   title={hasActiveFilter ? '没有符合条件的 Banner' : '还没有 Banner'}
-                  description={
-                    hasActiveFilter
-                      ? '试试调整关键词、展示位置或状态筛选，或重置查询条件'
-                      : canManage
-                        ? '上传 Banner 图片并设置跳转和位置，即可在前台展示'
-                        : '暂无 Banner 数据，请稍后再试'
-                  }
+
                   action={
                     canManage && !hasActiveFilter ? (
                       <Button
@@ -420,11 +414,7 @@ export default function BannersPage() {
           setDeleteError(null);
         }}
         title="确认删除 Banner？"
-        description={
-          deleteTarget
-            ? `删除 Banner「${deleteTarget.title || `#${deleteTarget.id}`}」后，前台对应位置将不再展示，且不可恢复。`
-            : undefined
-        }
+
         tone="danger"
         confirmText="确认删除"
         onConfirm={handleDeleteConfirm}

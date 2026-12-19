@@ -13,7 +13,6 @@ import {
   Select,
   StatusBadge,
   Tag,
-  useToast,
   type DataTableColumn,
 } from '@sylvie/ui';
 import { formatDateTime } from '@sylvie/shared';
@@ -70,7 +69,6 @@ const EMPTY_FILTERS: Filters = { keyword: '', status: '', type: '', priority: ''
 /** 客服工单列表：统计概览 + 多维筛选 + SLA 超时标红。 */
 export default function TicketListPage() {
   const navigate = useNavigate();
-  const toast = useToast();
   const [draft, setDraft] = useState<Filters>(EMPTY_FILTERS);
   const [applied, setApplied] = useState<Filters>(EMPTY_FILTERS);
   const [page, setPage] = useState(1);
@@ -115,10 +113,10 @@ export default function TicketListPage() {
 
   const stats = statsQuery.data;
   const statCards = [
-    { label: '待分配', value: stats?.waiting ?? 0, hint: '等待指派客服', tone: 'text-warning-600' },
-    { label: '处理中', value: stats?.processing ?? 0, hint: '正在跟进', tone: 'text-info-600' },
-    { label: '已回复', value: stats?.replied ?? 0, hint: '等待用户确认', tone: 'text-success-600' },
-    { label: 'SLA 超时', value: stats?.overdue ?? 0, hint: '首响 4h / 解决 24h', tone: 'text-danger-600' },
+    { label: '待分配', value: stats?.waiting ?? 0, tone: 'text-warning-600' },
+    { label: '处理中', value: stats?.processing ?? 0, tone: 'text-info-600' },
+    { label: '已回复', value: stats?.replied ?? 0, tone: 'text-success-600' },
+    { label: 'SLA 超时', value: stats?.overdue ?? 0, tone: 'text-danger-600' },
   ];
 
   const columns: DataTableColumn<AdminTicketDto>[] = [
@@ -236,7 +234,7 @@ export default function TicketListPage() {
     <div className="space-y-5">
       <PageHeader
         title="客服工单"
-        description="处理会员投诉、咨询与建议，跟踪首次响应与解决时限"
+
         actions={
           <Button
             variant="outline"
@@ -257,7 +255,6 @@ export default function TicketListPage() {
           <Card key={item.label} className="p-4" variant="outline">
             <p className="text-xs text-ink-500">{item.label}</p>
             <p className={`mt-1.5 text-2xl font-semibold tabular-nums ${item.tone}`}>{item.value}</p>
-            <p className="mt-1 text-xs text-ink-400">{item.hint}</p>
           </Card>
         ))}
       </div>
@@ -343,7 +340,7 @@ export default function TicketListPage() {
               <Empty
                 icon="message-square"
                 title="暂无工单"
-                description="会员提交的投诉与建议会出现在这里"
+
               />
             }
           />

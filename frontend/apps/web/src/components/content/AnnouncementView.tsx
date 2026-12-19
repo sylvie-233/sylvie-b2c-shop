@@ -63,7 +63,7 @@ export function AnnouncementView({ id }: AnnouncementViewProps) {
         <ContentMissing
           icon="megaphone"
           title="公告不存在或已下线"
-          description="该公告可能已过期、被撤回或链接有误，返回首页查看最新商城动态吧。"
+
           primaryHref="/"
           primaryLabel="返回首页"
           secondaryHref="/help"
@@ -93,7 +93,7 @@ export function AnnouncementView({ id }: AnnouncementViewProps) {
             <ContentMissing
               icon="megaphone"
               title="公告不存在或已下线"
-              description="该公告可能已过期、被撤回或链接有误，返回首页查看最新商城动态吧。"
+
               primaryHref="/"
               primaryLabel="返回首页"
               secondaryHref="/help"
@@ -129,7 +129,7 @@ export function AnnouncementView({ id }: AnnouncementViewProps) {
         <ContentMissing
           icon="megaphone"
           title="公告不存在或已下线"
-          description="该公告可能已过期、被撤回或链接有误，返回首页查看最新商城动态吧。"
+
           primaryHref="/"
           primaryLabel="返回首页"
           secondaryHref="/help"
@@ -203,9 +203,6 @@ export function AnnouncementView({ id }: AnnouncementViewProps) {
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-3 border-t border-ink-100 bg-ink-50/50 px-5 py-4 sm:px-8 md:px-10">
-            <p className="text-[11px] leading-5 text-ink-400">
-              如需了解购物、配送与售后问题，可前往帮助中心查看。
-            </p>
             <div className="flex flex-wrap items-center gap-2">
               <Link
                 href="/help"

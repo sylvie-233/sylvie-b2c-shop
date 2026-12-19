@@ -89,7 +89,7 @@ export function SkuTable({ rows, errors, onChange, onRemove }: SkuTableProps) {
                   size="sm"
                   icon="package"
                   title="暂无 SKU"
-                  description="配置规格维度后点击「生成 SKU 矩阵」，或直接点击「新增 SKU」添加"
+
                 />
               </td>
             </tr>

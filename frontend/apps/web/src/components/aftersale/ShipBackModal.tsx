@@ -117,7 +117,7 @@ export function ShipBackModal({ open, afterSaleNo, onClose, onSuccess }: ShipBac
       open={open}
       onClose={handleClose}
       title="填写寄回物流"
-      description={`售后单号：${afterSaleNo}`}
+
       size="md"
       closeOnOverlayClick={!submitting}
       closeOnEscape={!submitting}
@@ -142,13 +142,6 @@ export function ShipBackModal({ open, afterSaleNo, onClose, onSuccess }: ShipBac
             <span className="break-words">{formError}</span>
           </div>
         ) : null}
-
-        <div className="flex items-start gap-2.5 rounded-xl bg-info-50 px-3.5 py-3 text-xs leading-5 text-info-700">
-          <Icon name="info" size={15} className="mt-0.5 shrink-0" />
-          <p>
-            请将商品妥善包装后寄回，并填写真实有效的快递公司与运单号。寄出后请保留物流凭证，商家确认收货后将为您处理退款或换货。
-          </p>
-        </div>
 
         <FormField label="快递公司" required error={errors.companyName} htmlFor="ship-back-company">
           {dictQuery.isPending ? (
@@ -176,7 +169,7 @@ export function ShipBackModal({ open, afterSaleNo, onClose, onSuccess }: ShipBac
         </FormField>
         {usingFallback ? (
           <p className="-mt-2 text-[11px] leading-4 text-ink-400">
-            快递公司字典加载失败，已使用常用快递公司列表。
+            已使用常用快递公司列表
           </p>
         ) : null}
 
@@ -184,7 +177,7 @@ export function ShipBackModal({ open, afterSaleNo, onClose, onSuccess }: ShipBac
           label="运单号"
           required
           error={errors.trackingNo}
-          hint="请仔细核对运单号，避免填写错误影响处理进度"
+
           htmlFor="ship-back-tracking"
         >
           <Input

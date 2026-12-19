@@ -276,7 +276,7 @@ export default function TemplatesPage() {
     <div className="space-y-5">
       <PageHeader
         title="消息模板"
-        description="维护站内信、短信与订阅消息模板，支持变量占位符与测试发送；列表支持前端关键词与渠道筛选。"
+
         actions={
           <>
             <Button
@@ -442,29 +442,10 @@ export default function TemplatesPage() {
         onClose={() => setDeleteTarget(null)}
         tone="danger"
         title="确认删除消息模板？"
-        description={
-          deleteTarget
-            ? `将删除消息模板「${deleteTarget.name}」（${deleteTarget.code}）。`
-            : undefined
-        }
+
         confirmText="确认删除"
         onConfirm={handleDelete}
       >
-        <div className="space-y-2">
-          <p>删除后不可恢复；业务按模板编码触发通知时将无法找到该模板。</p>
-          {deleteTarget ? (
-            <p className="rounded-lg bg-ink-50 px-3 py-2 text-xs text-ink-600">
-              发送渠道：
-              <span className="font-medium text-ink-800">
-                {MESSAGE_CHANNEL_MAP[deleteTarget.channel]?.label ?? `渠道 ${deleteTarget.channel}`}
-              </span>
-              ；当前状态：
-              <span className="font-medium text-ink-800">
-                {ENABLE_STATUS_MAP[deleteTarget.status]?.label ?? `状态 ${deleteTarget.status}`}
-              </span>
-            </p>
-          ) : null}
-        </div>
       </ConfirmDialog>
     </div>
   );

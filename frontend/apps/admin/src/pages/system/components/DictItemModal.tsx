@@ -156,7 +156,7 @@ export function DictItemModal({
       open={open}
       onClose={close}
       title={mode === 'create' ? '新增字典项' : '编辑字典项'}
-      description={`所属字典类型：${typeName || '—'}；同一字典类型下字典值不可重复。`}
+
       size="md"
       closeOnOverlayClick={!submitting}
       closeOnEscape={!submitting}
@@ -200,7 +200,7 @@ export function DictItemModal({
             htmlFor="dict-item-value"
             required
             error={errors.value}
-            hint="存储与接口返回值，如 1、SF"
+
           >
             <Input
               id="dict-item-value"
@@ -223,7 +223,7 @@ export function DictItemModal({
             htmlFor="dict-item-sort"
             required
             error={errors.sort}
-            hint="数值越小越靠前"
+
           >
             <Input
               id="dict-item-sort"
@@ -245,7 +245,7 @@ export function DictItemModal({
           <FormField
             label="状态"
             htmlFor="dict-item-status"
-            hint={status === 0 ? '前台公开接口将返回该字典项' : '停用后前台公开接口不返回'}
+
           >
             <div className="flex h-10 items-center gap-3 rounded-xl border border-ink-200 bg-ink-50/40 px-3.5">
               <Switch
