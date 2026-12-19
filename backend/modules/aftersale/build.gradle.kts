@@ -13,6 +13,7 @@ dependencies {
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.kotlinx.coroutines.core)
     implementation(libs.kotlin.logging)
+    implementation(project(":platform:cache"))
     implementation(project(":platform:jobs"))
     implementation(project(":platform:mq"))
     implementation(project(":modules:order"))
