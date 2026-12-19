@@ -100,7 +100,7 @@ class OrderRepository {
 
     /** 后台列表/导出通用筛选查询；返回当前页记录与总条数。 */
     fun queryAdminOrders(filter: AdminOrderFilter, limit: Int, offset: Long): Pair<List<OrderRecord>, Long> {
-        val matchedOrderIds = resolveAdminOrderIds(filter) ?: return emptyList<OrderRecord>() to 0L
+        val matchedOrderIds = resolveAdminOrderIds(filter)
 
         fun cond(): Op<Boolean> {
             var c: Op<Boolean> = OmsOrderTable.notDeleted()

@@ -294,6 +294,8 @@ def main():
     section("发货 / 物流 / 确认收货 / 积分")
     r = call("GET", f"/api/admin/orders/{order_no}", token=at)
     check("admin order detail", ok(r) and (data(r) or {}).get("orderNo") == order_no)
+    r = call("GET", f"/api/admin/orders?orderNo={order_no}&page=1&size=5", token=at)
+    check("admin order list filter", ok(r) and (data(r) or {}).get("total") == 1 and (data(r) or {}).get("list", [{}])[0].get("orderNo") == order_no, str(data(r))[:120])
     r = call("POST", f"/api/admin/orders/{order_no}/remark", {"remark": "smoke 商家备注"}, token=at)
     check("admin order remark", ok(r))
 
@@ -543,7 +545,7 @@ def main():
     check("delete product with orders rejected", r[0] == 409 and isinstance(r[1], dict) and r[1].get("code") == 30006, str(r)[:100])
 
     s, payload, headers = call("GET", "/api/admin/orders/export?page=1&size=50", token=at, raw=True)
-    check("orders export CSV", s == 200 and "text/csv" in (headers.get("content-type") or "") and payload.startswith(b"\xef\xbb\xbf"), f"{s} {headers.get('content-type')}")
+    check("orders export CSV", s == 200 and "text/csv" in (headers.get("content-type") or "") and payload.startswith(b"\xef\xbb\xbf") and order_no.encode("utf-8") in payload, f"{s} {headers.get('content-type')} {len(payload)}")
 
     # ================= summary =================
     passed = sum(1 for _, c, _ in RESULTS if c)
