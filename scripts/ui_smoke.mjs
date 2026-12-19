@@ -219,16 +219,18 @@ async function main() {
   const memberToken = memberAuth.accessToken;
   const adminToken = adminAuth.accessToken;
 
-  // 取一个有数据的订单号/售后单号
-  let orderNo = null;
+  // 取演示会员订单号与后台任意订单号（两者可能不同）
+  let memberOrderNo = null;
   try {
     const r = await api('GET', '/api/portal/orders?page=1&size=1', undefined, memberToken);
+    memberOrderNo = r.json?.data?.list?.[0]?.orderNo ?? null;
+  } catch { /* ignore */ }
+  let orderNo = null;
+  try {
+    const r = await api('GET', '/api/admin/orders?page=1&size=1', undefined, adminToken);
     orderNo = r.json?.data?.list?.[0]?.orderNo ?? null;
   } catch { /* ignore */ }
-  if (!orderNo) {
-    const r = await api('GET', '/api/admin/orders?page=1&size=1', undefined, adminToken);
-    orderNo = r.json?.data?.list?.[0]?.orderNo ?? '2026121900000001';
-  }
+  if (!orderNo) orderNo = memberOrderNo || '2026121900000001';
   // 前台详情页需使用演示会员自己的售后单；后台详情页任意一单均可
   let memberAfterSaleNo = null;
   try {
@@ -285,6 +287,7 @@ async function main() {
       ['/help', { expect: '帮助' }],
       ['/help/1', { expect: '帮助' }],
       ['/announcements/1', { expect: '公告' }],
+      ['/service', { expect: '客服中心' }],
     ];
     for (const [route, opts] of webPublic) {
       await visit(cdp, WEB, route, { label: 'web ' + route, ...opts });
@@ -295,7 +298,7 @@ async function main() {
       ['/cart', {}],
       ['/checkout?skuId=1&quantity=1', { height: 1500, shot: 'web-checkout.png', expect: '确认订单' }],
       ['/orders', { shot: 'web-orders.png' }],
-      [`/orders/${orderNo}`, { height: 1600, shot: 'web-order-detail.png', expect: orderNo }],
+      ...(memberOrderNo ? [[`/orders/${memberOrderNo}`, { height: 1600, shot: 'web-order-detail.png', expect: memberOrderNo }]] : []),
       ['/after-sales', {}],
       ['/member', { shot: 'web-member.png' }],
       ['/member/profile', {}],
@@ -343,9 +346,11 @@ async function main() {
       ['/products/attributes', { expect: '属性' }],
       ['/products/specs', { expect: '规格' }],
       ['/products/reviews', { expect: '评价' }],
+      ['/products/hot-keywords', { expect: '搜索热词' }],
       ['/inventory/stocks', { expect: '库存' }],
       ['/inventory/logs', { expect: '库存' }],
       ['/inventory/stocktakes', { expect: '盘点' }],
+      ['/inventory/orders', { expect: '入库' }],
       ['/orders/list', { expect: '订单', shot: 'admin-orders.png' }],
       [`/orders/${orderNo}`, { height: 1500, expect: orderNo, shot: 'admin-order-detail.png' }],
       ['/after-sales/list', { expect: '售后' }],
@@ -355,6 +360,9 @@ async function main() {
       ['/marketing/stats', { expect: '活动' }],
       ['/members', { expect: '会员' }],
       ['/members/1', { expect: '演示会员' }],
+      ['/members/tags', { expect: '会员标签' }],
+      ['/csc/tickets', { expect: '客服工单' }],
+      ['/csc/canned', { expect: '话术' }],
       ['/content/floors', { expect: '楼层' }],
       ['/content/banners', { expect: 'Banner' }],
       ['/content/topics', { expect: '专题' }],
@@ -367,6 +375,7 @@ async function main() {
       ['/finance/summary', { expect: '汇总', waitMs: 1600 }],
       ['/reports/products', { expect: '商品', waitMs: 1600 }],
       ['/reports/inventory', { expect: '库存', waitMs: 1600 }],
+      ['/reports/traffic', { expect: '流量来源', waitMs: 1600 }],
       ['/system/admins', { expect: '管理员' }],
       ['/system/roles', { expect: '角色' }],
       ['/system/logs', { expect: '日志' }],

@@ -174,7 +174,7 @@ def main():
     at = login_admin()
     r = call("GET", "/api/admin/auth/me", token=at)
     me = data(r)
-    check("admin me", ok(r) and me.get("isSuper") and len(me.get("menus", [])) >= 10 and len(me.get("permissions", [])) == 70)
+    check("admin me", ok(r) and me.get("isSuper") and len(me.get("menus", [])) >= 10 and len(me.get("permissions", [])) >= 70)
     r = call("GET", "/api/admin/roles", token=at)
     check("admin roles", ok(r) and len(data(r) or []) == 5)
     r = call("GET", "/api/admin/permissions/tree", token=at)

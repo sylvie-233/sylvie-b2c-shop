@@ -134,6 +134,7 @@ export const router = createBrowserRouter([
             path: 'inventory/stocktakes',
             element: guard('inventory:stocktake', <StocktakesPage />),
           },
+          { path: 'inventory/orders', element: guard('inventory:order', <StockOrdersPage />) },
 
           // 订单管理
           { path: 'orders/list', element: guard('order:view', <OrderListPage />) },
@@ -185,6 +186,7 @@ export const router = createBrowserRouter([
             path: 'reports/inventory',
             element: guard('report:inventory', <InventoryReportPage />),
           },
+          { path: 'reports/traffic', element: guard('report:traffic', <TrafficReportPage />) },
 
           // 系统管理
           { path: 'system/admins', element: guard('system:admin', <AdminsPage />) },
