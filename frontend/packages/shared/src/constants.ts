@@ -40,31 +40,45 @@ export const ORDER_STATUS: Record<OrderStatus, StatusMeta> = {
   5: { label: '售后中', tone: 'danger', color: '#dc2626' },
 };
 
-/**
- * 支付状态：0待支付 1支付中 2已支付 3支付失败 4已关闭 5已退款。
- * 以后端 contracts/openapi.yaml 为准，如有差异在 api-client 生成后对齐。
- */
-export type PayStatus = 0 | 1 | 2 | 3 | 4 | 5;
+/** 订单支付状态（oms_order.pay_status）：0未支付 1已支付 2已退款 3部分退款 */
+export type PayStatus = 0 | 1 | 2 | 3;
 
 export const PAY_STATUS: Record<PayStatus, StatusMeta> = {
-  0: { label: '待支付', tone: 'warning', color: '#d97706' },
-  1: { label: '支付中', tone: 'info', color: '#2563eb' },
-  2: { label: '已支付', tone: 'success', color: '#059669' },
-  3: { label: '支付失败', tone: 'danger', color: '#dc2626' },
-  4: { label: '已关闭', tone: 'neutral', color: '#78716c' },
-  5: { label: '已退款', tone: 'brand', color: '#ea4a12' },
+  0: { label: '未支付', tone: 'warning', color: '#d97706' },
+  1: { label: '已支付', tone: 'success', color: '#059669' },
+  2: { label: '已退款', tone: 'brand', color: '#ea4a12' },
+  3: { label: '部分退款', tone: 'info', color: '#2563eb' },
 };
 
-/** 发货/物流状态：0未发货 1已发货 2运输中 3派送中 4已签收 5异常 */
-export type DeliveryStatus = 0 | 1 | 2 | 3 | 4 | 5;
+/** 订单发货状态（oms_order.delivery_status）：0未发货 1已发货 2已签收 */
+export type DeliveryStatus = 0 | 1 | 2;
 
 export const DELIVERY_STATUS: Record<DeliveryStatus, StatusMeta> = {
   0: { label: '未发货', tone: 'neutral', color: '#78716c' },
   1: { label: '已发货', tone: 'info', color: '#2563eb' },
-  2: { label: '运输中', tone: 'brand', color: '#ea4a12' },
-  3: { label: '派送中', tone: 'warning', color: '#d97706' },
-  4: { label: '已签收', tone: 'success', color: '#059669' },
-  5: { label: '物流异常', tone: 'danger', color: '#dc2626' },
+  2: { label: '已签收', tone: 'success', color: '#059669' },
+};
+
+/** 支付单状态（pay_payment.status）：0待支付 1支付成功 2已关闭 3已退款 4部分退款 */
+export type PaymentStatus = 0 | 1 | 2 | 3 | 4;
+
+export const PAYMENT_STATUS: Record<PaymentStatus, StatusMeta> = {
+  0: { label: '待支付', tone: 'warning', color: '#d97706' },
+  1: { label: '支付成功', tone: 'success', color: '#059669' },
+  2: { label: '已关闭', tone: 'neutral', color: '#78716c' },
+  3: { label: '已退款', tone: 'brand', color: '#ea4a12' },
+  4: { label: '部分退款', tone: 'info', color: '#2563eb' },
+};
+
+/** 退款单状态（pay_refund.status）：0待处理 1处理中 2成功 3失败 4已关闭 */
+export type RefundStatus = 0 | 1 | 2 | 3 | 4;
+
+export const REFUND_STATUS: Record<RefundStatus, StatusMeta> = {
+  0: { label: '待处理', tone: 'warning', color: '#d97706' },
+  1: { label: '处理中', tone: 'info', color: '#2563eb' },
+  2: { label: '退款成功', tone: 'success', color: '#059669' },
+  3: { label: '退款失败', tone: 'danger', color: '#dc2626' },
+  4: { label: '已关闭', tone: 'neutral', color: '#78716c' },
 };
 
 /** 售后状态：0待审核 1待寄回 2待收货 3退款中 4换货发货 5已完成 6已拒绝 7已关闭 */
