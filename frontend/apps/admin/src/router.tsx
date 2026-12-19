@@ -9,6 +9,7 @@ import LoginPage from '@/pages/LoginPage';
 import NotFoundPage from '@/pages/NotFoundPage';
 
 import ProductListPage from '@/pages/products/ProductListPage';
+import HotKeywordsPage from '@/pages/products/HotKeywordsPage';
 import ProductEditPage from '@/pages/products/ProductEditPage';
 import CategoriesPage from '@/pages/products/CategoriesPage';
 import BrandsPage from '@/pages/products/BrandsPage';
@@ -19,6 +20,7 @@ import ReviewsPage from '@/pages/reviews/ReviewsPage';
 import StocksPage from '@/pages/inventory/StocksPage';
 import InventoryLogsPage from '@/pages/inventory/LogsPage';
 import StocktakesPage from '@/pages/inventory/StocktakesPage';
+import StockOrdersPage from '@/pages/inventory/StockOrdersPage';
 
 import OrderListPage from '@/pages/orders/OrderListPage';
 import OrderDetailPage from '@/pages/orders/OrderDetailPage';
@@ -110,6 +112,7 @@ export const router = createBrowserRouter([
 
           // 商品管理
           { path: 'products/list', element: guard('product:list', <ProductListPage />) },
+          { path: 'products/hot-keywords', element: guard('product:hot_keyword', <HotKeywordsPage />) },
           { path: 'products/edit', element: guard('product:create', <ProductEditPage />) },
           { path: 'products/edit/:id', element: guard('product:update', <ProductEditPage />) },
           { path: 'products/categories', element: guard('category:view', <CategoriesPage />) },

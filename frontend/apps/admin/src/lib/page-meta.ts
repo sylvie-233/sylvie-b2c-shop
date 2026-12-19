@@ -8,6 +8,7 @@ const PAGE_META: Record<string, PageMeta> = {
   '/dashboard': { title: '数据看板' },
 
   '/products/list': { title: '商品列表', group: '商品管理' },
+  '/products/hot-keywords': { title: '搜索热词', group: '商品管理' },
   '/products/edit': { title: '新增商品', group: '商品管理' },
   '/products/categories': { title: '类目管理', group: '商品管理' },
   '/products/brands': { title: '品牌管理', group: '商品管理' },
@@ -21,6 +22,7 @@ const PAGE_META: Record<string, PageMeta> = {
   '/inventory/stocks': { title: '库存查询', group: '库存管理' },
   '/inventory/logs': { title: '库存流水', group: '库存管理' },
   '/inventory/stocktakes': { title: '盘点管理', group: '库存管理' },
+  '/inventory/orders': { title: '入出库单', group: '库存管理' },
 
   '/orders/list': { title: '订单列表', group: '订单管理' },
 

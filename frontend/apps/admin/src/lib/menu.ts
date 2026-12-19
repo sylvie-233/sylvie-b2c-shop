@@ -44,6 +44,7 @@ const MENU_ICON_MAP: Record<string, IconName> = {
   book: 'book',
   mail: 'mail',
   headset: 'headset',
+  search: 'search',
 };
 
 export function resolveMenuIcon(icon?: string | null): IconName {

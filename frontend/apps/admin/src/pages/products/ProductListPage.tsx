@@ -20,6 +20,7 @@ import {
 } from '@sylvie/ui';
 import { adminClient, apiCall, getApiErrorCode, getErrorMessage } from '@/lib/api';
 import { useAdminPerm } from '@/lib/permissions';
+import { downloadWithAuth } from '@/lib/download';
 import { PageHeader } from '@/components/PageHeader';
 import { FilterBar } from '@/components/FilterBar';
 import {
@@ -304,6 +305,19 @@ export default function ProductListPage() {
     }
     setApplied({ ...EMPTY_FILTERS });
     setPage(1);
+  };
+
+  const [exporting, setExporting] = useState(false);
+  const handleExport = async () => {
+    if (exporting) return;
+    setExporting(true);
+    try {
+      await downloadWithAuth('/api/admin/products/export', 'products.csv');
+    } catch (error) {
+      toast.error(getErrorMessage(error, '导出商品失败'));
+    } finally {
+      setExporting(false);
+    }
   };
 
   const handleRefresh = async () => {
@@ -803,6 +817,14 @@ export default function ProductListPage() {
               onClick={() => void handleRefresh()}
             >
               刷新
+            </Button>
+            <Button
+              variant="outline"
+              leftIcon={<Icon name="download" size={15} />}
+              loading={exporting}
+              onClick={() => void handleExport()}
+            >
+              导出 CSV
             </Button>
             {canImport ? (
               <Button

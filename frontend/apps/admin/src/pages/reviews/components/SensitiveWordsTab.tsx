@@ -18,6 +18,7 @@ import {
 import type { components } from '@sylvie/api-client';
 import { adminClient, apiCall, getApiErrorCode, getErrorMessage } from '@/lib/api';
 import { useAdminPerm } from '@/lib/permissions';
+import { downloadWithAuth } from '@/lib/download';
 import { FilterBar } from '@/components/FilterBar';
 import {
   WORD_STATUS,
@@ -325,6 +326,7 @@ export function SensitiveWordsTab() {
   const [addOpen, setAddOpen] = useState(false);
   const [importOpen, setImportOpen] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<SensitiveWordDto | null>(null);
+  const [exporting, setExporting] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
 
   const wordQuery = useQuery({
@@ -513,25 +515,50 @@ export function SensitiveWordsTab() {
     />
   );
 
-  const toolbarActions = canManage ? (
+  const handleExport = async () => {
+    if (exporting) return;
+    setExporting(true);
+    try {
+      await downloadWithAuth('/api/admin/sensitive-words/export', 'sensitive_words.csv');
+    } catch (error) {
+      toast.error(getErrorMessage(error, '导出敏感词失败'));
+    } finally {
+      setExporting(false);
+    }
+  };
+
+  const toolbarActions = (
     <div className="flex flex-wrap items-center gap-2">
       <Button
         size="sm"
-        leftIcon={<Icon name="plus" size={14} />}
-        onClick={() => setAddOpen(true)}
-      >
-        添加敏感词
-      </Button>
-      <Button
-        size="sm"
         variant="outline"
-        leftIcon={<Icon name="upload" size={14} />}
-        onClick={() => setImportOpen(true)}
+        loading={exporting}
+        leftIcon={<Icon name="download" size={14} />}
+        onClick={() => void handleExport()}
       >
-        批量导入
+        导出 CSV
       </Button>
+      {canManage ? (
+        <>
+          <Button
+            size="sm"
+            leftIcon={<Icon name="plus" size={14} />}
+            onClick={() => setAddOpen(true)}
+          >
+            添加敏感词
+          </Button>
+          <Button
+            size="sm"
+            variant="outline"
+            leftIcon={<Icon name="upload" size={14} />}
+            onClick={() => setImportOpen(true)}
+          >
+            批量导入
+          </Button>
+        </>
+      ) : null}
     </div>
-  ) : undefined;
+  );
 
   return (
     <div className="space-y-4">
