@@ -25,6 +25,7 @@ const NAV_ITEMS: ReadonlyArray<NavItem> = [
   { href: '/coupons', label: '领券中心', icon: 'ticket' },
   { href: '/activities', label: '限时活动', icon: 'zap' },
   { href: '/help', label: '帮助中心', icon: 'book-open' },
+  { href: '/service', label: '客服中心', icon: 'headset' },
 ];
 
 function isNavActive(pathname: string, href: string): boolean {

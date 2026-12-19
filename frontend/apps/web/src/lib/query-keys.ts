@@ -47,6 +47,9 @@ export const queryKeys = {
   // 售后
   afterSales: (params?: unknown) => ['after-sales', params] as const,
   afterSale: (no: string) => ['after-sales', no] as const,
+
+  // 客服工单
+  ticketDetail: (ticketNo: string) => ['portal', 'tickets', ticketNo] as const,
 } as const;
 
 export type QueryKeys = typeof queryKeys;

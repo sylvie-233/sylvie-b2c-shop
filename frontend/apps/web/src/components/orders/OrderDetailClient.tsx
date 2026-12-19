@@ -434,7 +434,16 @@ export function OrderDetailClient() {
   const logisticsVisible =
     hasDeliveries || status === 1 || status === 2 || status === 3 || status === 5;
 
-  const headerActions: ReactNode[] = [];
+  const headerActions: ReactNode[] = [
+    <Link
+      key="service"
+      href={`/service?orderNo=${encodeURIComponent(order.orderNo)}`}
+      className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-ink-200 bg-surface px-3.5 text-sm text-ink-700 transition-colors hover:bg-ink-50"
+    >
+      <Icon name="headset" size={15} />
+      联系客服
+    </Link>,
+  ];
   if (status === 0) {
     headerActions.push(
       <Button

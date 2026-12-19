@@ -3,7 +3,7 @@ import type { ImageUploadResult } from '@sylvie/ui';
 import type { ApiSchemas } from '@/lib/api-types';
 import { portalClient } from '@/lib/api';
 
-export type PortalUploadBizType = 'avatar' | 'review' | 'aftersale';
+export type PortalUploadBizType = 'avatar' | 'review' | 'aftersale' | 'ticket';
 
 /** 允许上传的图片 MIME 类型（与后端门户预签名白名单一致） */
 export const PORTAL_IMAGE_ACCEPT = 'image/jpeg,image/png,image/webp,image/gif';

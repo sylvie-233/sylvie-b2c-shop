@@ -63,10 +63,13 @@ export function Footer() {
               Sylvie 商城，专注科技好物与品质生活。我们精选手机数码、电脑办公、智能穿戴与
               家用电器，让每一次选购都省心、安心。
             </p>
-            <div className="mt-5 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3.5 py-2 text-xs text-ink-300">
+            <Link
+              href="/service"
+              className="mt-5 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3.5 py-2 text-xs text-ink-300 transition-colors hover:bg-white/10 hover:text-white"
+            >
               <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-success-500" />
               在线客服 · 每日 9:00–22:00
-            </div>
+            </Link>
           </div>
 
           {LINK_GROUPS.map((group) => (
@@ -76,7 +79,7 @@ export function Footer() {
                 {group.links.map((label) => (
                   <li key={label}>
                     <Link
-                      href="/help"
+                      href={label === '联系客服' ? '/service' : '/help'}
                       className="rounded text-sm text-ink-400 transition-colors hover:text-white focus-visible:ring-2 focus-visible:ring-brand-400/70 focus-visible:ring-offset-2 focus-visible:ring-offset-ink-950 focus-visible:outline-none"
                     >
                       {label}
