@@ -15,6 +15,9 @@ const PAGE_META: Record<string, PageMeta> = {
   '/products/specs': { title: '规格模板', group: '商品管理' },
   '/products/reviews': { title: '评价管理', group: '商品管理' },
 
+  '/csc/tickets': { title: '工单列表', group: '客服工单' },
+  '/csc/canned': { title: '话术库', group: '客服工单' },
+
   '/inventory/stocks': { title: '库存查询', group: '库存管理' },
   '/inventory/logs': { title: '库存流水', group: '库存管理' },
   '/inventory/stocktakes': { title: '盘点管理', group: '库存管理' },
@@ -57,6 +60,7 @@ const DYNAMIC_META: Array<{ pattern: RegExp; meta: PageMeta }> = [
   { pattern: /^\/orders\/[^/]+$/, meta: { title: '订单详情', group: '订单管理' } },
   { pattern: /^\/after-sales\/[^/]+$/, meta: { title: '售后详情', group: '售后管理' } },
   { pattern: /^\/members\/[^/]+$/, meta: { title: '会员详情', group: '会员管理' } },
+  { pattern: /^\/csc\/tickets\/[^/]+$/, meta: { title: '工单详情', group: '客服工单' } },
 ];
 
 /** 根据当前 pathname 解析顶栏面包屑所需的标题与分组。 */

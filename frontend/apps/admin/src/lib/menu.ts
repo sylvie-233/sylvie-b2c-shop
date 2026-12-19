@@ -43,6 +43,7 @@ const MENU_ICON_MAP: Record<string, IconName> = {
   'scroll-text': 'scroll-text',
   book: 'book',
   mail: 'mail',
+  headset: 'headset',
 };
 
 export function resolveMenuIcon(icon?: string | null): IconName {
@@ -66,6 +67,7 @@ const DETAIL_PATH_ALIASES: Array<{ pattern: RegExp; menuPath: string }> = [
   { pattern: /^\/products\/edit(?:\/[^/]+)?$/, menuPath: '/products/list' },
   { pattern: /^\/orders\/(?!list$)[^/]+$/, menuPath: '/orders/list' },
   { pattern: /^\/after-sales\/(?!list$)[^/]+$/, menuPath: '/after-sales/list' },
+  { pattern: /^\/csc\/tickets\/(?!list$)[^/]+$/, menuPath: '/csc/tickets' },
 ];
 
 export function isMenuActive(pathname: string, menuPath: string): boolean {

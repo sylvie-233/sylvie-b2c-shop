@@ -26,6 +26,10 @@ import OrderDetailPage from '@/pages/orders/OrderDetailPage';
 import AfterSaleListPage from '@/pages/aftersales/AfterSaleListPage';
 import AfterSaleDetailPage from '@/pages/aftersales/AfterSaleDetailPage';
 
+import TicketListPage from '@/pages/csc/TicketListPage';
+import TicketDetailPage from '@/pages/csc/TicketDetailPage';
+import CannedRepliesPage from '@/pages/csc/CannedRepliesPage';
+
 import CouponsPage from '@/pages/marketing/CouponsPage';
 import ActivitiesPage from '@/pages/marketing/ActivitiesPage';
 import MarketingStatsPage from '@/pages/marketing/MarketingStatsPage';
@@ -112,6 +116,11 @@ export const router = createBrowserRouter([
           { path: 'products/attributes', element: guard('attribute:view', <AttributesPage />) },
           { path: 'products/specs', element: guard('spec:manage', <SpecsPage />) },
           { path: 'products/reviews', element: guard('review:view', <ReviewsPage />) },
+
+          // 客服工单
+          { path: 'csc/tickets', element: guard('csc:ticket', <TicketListPage />) },
+          { path: 'csc/tickets/:ticketNo', element: guard('csc:ticket', <TicketDetailPage />) },
+          { path: 'csc/canned', element: guard('csc:canned', <CannedRepliesPage />) },
 
           // 库存管理
           { path: 'inventory/stocks', element: guard('inventory:view', <StocksPage />) },
