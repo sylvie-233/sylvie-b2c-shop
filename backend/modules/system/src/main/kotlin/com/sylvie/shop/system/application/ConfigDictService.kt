@@ -525,7 +525,7 @@ data class PresignResponse(
 )
 
 class FileService(private val objectStorage: ObjectStorage) {
-    private val adminBizTypes = setOf("product", "banner", "topic", "article", "avatar", "content", "other")
+    private val adminBizTypes = setOf("product", "banner", "topic", "article", "avatar", "content", "brand", "activity", "category", "help", "other")
     private val portalBizTypes = setOf("avatar", "review", "aftersale")
 
     suspend fun presign(uploaderType: Int, uploaderId: Long, req: PresignRequest): PresignResponse {
