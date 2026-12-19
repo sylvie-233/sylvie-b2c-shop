@@ -4,7 +4,7 @@
 # 说明：order → cart 为结算下单必需（购物车勾选项转订单）；其余与文档白名单一致。
 system=
 member=
-product=
+product=system
 inventory=product
 cart=product,member
 order=product,inventory,marketing,member,payment,cart

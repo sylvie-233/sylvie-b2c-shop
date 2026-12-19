@@ -6,12 +6,15 @@ import com.sylvie.shop.platform.common.LocalBizNoGenerator
 import com.sylvie.shop.platform.jobs.ScheduledJob
 import com.sylvie.shop.platform.web.ApiModule
 import com.sylvie.shop.product.api.ActivityOfferPort
+import com.sylvie.shop.product.api.ArrivalNotifyPort
 import com.sylvie.shop.product.api.ProductOrderUsagePort
 import com.sylvie.shop.product.api.ProductQuery
 import com.sylvie.shop.product.api.ProductReviewCommand
 import com.sylvie.shop.product.api.SkuActivityOffer
 import com.sylvie.shop.product.api.SkuStockPort
+import com.sylvie.shop.product.application.ArrivalService
 import com.sylvie.shop.product.application.CatalogAdminService
+import com.sylvie.shop.product.application.HotKeywordAdminService
 import com.sylvie.shop.product.application.HotKeywordJob
 import com.sylvie.shop.product.application.ProductAdminService
 import com.sylvie.shop.product.application.ProductQueryService
@@ -57,10 +60,13 @@ val productKoinModule = module {
         )
     }
     single { ReviewAdminService() }
+    single { ArrivalService(get(), getOrNull<SkuStockPort>()) }
+    single<ArrivalNotifyPort> { get<ArrivalService>() }
+    single { HotKeywordAdminService(getOrNull<CacheClient>()) }
     single { SearchService(getOrNull<CacheClient>()) }
     single { HotKeywordJob(getOrNull<CacheClient>()) }
     single<ScheduledJob>(named("product-scheduledjob-1")) { get<HotKeywordJob>() }
 
-    single<ApiModule>(named("product-apimodule-2")) { PortalProductApiModule(get(), get(), get(), get()) }
-    single<ApiModule>(named("product-apimodule-3")) { AdminProductApiModule(get(), get(), get()) }
+    single<ApiModule>(named("product-apimodule-2")) { PortalProductApiModule(get(), get(), get(), get(), get()) }
+    single<ApiModule>(named("product-apimodule-3")) { AdminProductApiModule(get(), get(), get(), get()) }
 }

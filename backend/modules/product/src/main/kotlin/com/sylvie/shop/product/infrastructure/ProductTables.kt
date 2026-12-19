@@ -170,3 +170,26 @@ object PmsSensitiveWordTable : BaseTable("pms_sensitive_word") {
     val word = varchar("word", 64)
     val status = short("status")
 }
+
+/** pms_hot_keyword：后台配置热搜词。 */
+object PmsHotKeywordTable : BaseTable("pms_hot_keyword") {
+    val keyword = varchar("keyword", 32)
+    val sort = integer("sort")
+    val status = short("status")
+    val remark = varchar("remark", 255)
+}
+
+/** pms_search_log：搜索关键词日志。 */
+object PmsSearchLogTable : BaseTable("pms_search_log") {
+    val keyword = varchar("keyword", 64)
+    val userId = long("user_id")
+}
+
+/** pms_arrival_subscribe：到货提醒订阅。 */
+object PmsArrivalSubscribeTable : BaseTable("pms_arrival_subscribe") {
+    val userId = long("user_id")
+    val productId = long("product_id")
+    val skuId = long("sku_id")
+    val status = short("status")
+    val notifiedAt = datetime("notified_at").nullable()
+}

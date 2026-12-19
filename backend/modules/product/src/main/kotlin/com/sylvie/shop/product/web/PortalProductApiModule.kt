@@ -4,9 +4,12 @@ import com.sylvie.shop.platform.common.parseLongList
 import com.sylvie.shop.platform.web.ApiModule
 import com.sylvie.shop.platform.web.body
 import com.sylvie.shop.platform.web.portalGet
+import com.sylvie.shop.platform.web.portalDelete
 import com.sylvie.shop.platform.web.portalPost
 import com.sylvie.shop.platform.web.publicGet
 import com.sylvie.shop.product.application.AnswerCreateRequest
+import com.sylvie.shop.product.application.ArrivalService
+import com.sylvie.shop.product.application.ArrivalSubscribeRequest
 import com.sylvie.shop.product.application.CatalogAdminService
 import com.sylvie.shop.product.application.ProductQueryService
 import com.sylvie.shop.product.application.QuestionCreateRequest
@@ -20,6 +23,7 @@ class PortalProductApiModule(
     private val reviewService: ReviewService,
     private val searchService: SearchService,
     private val catalogService: CatalogAdminService,
+    private val arrivalService: ArrivalService,
 ) : ApiModule {
     override val basePath: String = "/api/portal"
 
@@ -87,6 +91,16 @@ class PortalProductApiModule(
         }
         publicGet("/search/suggest") {
             searchService.suggest(query("keyword"))
+        }
+        portalPost("/products/{id}/arrival-subscribe", auth = true) {
+            arrivalService.subscribe(portalPrincipal().userId, longParam("id"), body<ArrivalSubscribeRequest>())
+        }
+        portalGet("/member/arrival-subscribes", auth = true) {
+            arrivalService.list(portalPrincipal().userId)
+        }
+        portalDelete("/member/arrival-subscribes/{id}", auth = true) {
+            arrivalService.cancel(portalPrincipal().userId, longParam("id"))
+            null
         }
     }
 }

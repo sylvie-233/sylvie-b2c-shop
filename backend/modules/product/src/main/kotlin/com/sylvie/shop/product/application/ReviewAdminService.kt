@@ -14,6 +14,7 @@ import com.sylvie.shop.platform.persistence.notDeleted
 import com.sylvie.shop.platform.persistence.softDeleteById
 import com.sylvie.shop.platform.persistence.softDeleteWhere
 import com.sylvie.shop.platform.persistence.updateAudited
+import com.sylvie.shop.platform.web.FileResult
 import com.sylvie.shop.product.infrastructure.PmsAnswerTable
 import com.sylvie.shop.product.infrastructure.PmsProductSkuTable
 import com.sylvie.shop.product.infrastructure.PmsProductTable
@@ -22,6 +23,7 @@ import com.sylvie.shop.product.infrastructure.PmsReviewTable
 import com.sylvie.shop.product.infrastructure.PmsSensitiveWordTable
 import org.jetbrains.exposed.v1.core.*
 import org.jetbrains.exposed.v1.jdbc.selectAll
+import java.time.format.DateTimeFormatter
 
 class ReviewAdminService {
 
@@ -461,6 +463,17 @@ class ReviewAdminService {
             }
         }
         SensitiveWordImportResult(importedCount = imported, skippedCount = skipped)
+    }
+
+    suspend fun exportSensitiveWords(): FileResult {
+        val rows = dbQuery {
+            PmsSensitiveWordTable.selectAll()
+                .where { PmsSensitiveWordTable.notDeleted() }
+                .orderBy(PmsSensitiveWordTable.id to SortOrder.ASC)
+                .map { listOf(it[PmsSensitiveWordTable.word], if (it[PmsSensitiveWordTable.status] == 0.toShort()) "启用" else "停用") }
+        }
+        val fileName = "sensitive_words_" + TimeUtils.now().format(DateTimeFormatter.ofPattern("yyyyMMddHHmmss")) + ".csv"
+        return FileResult(fileName = fileName, contentType = "text/csv; charset=utf-8", bytes = csvBytes(listOf("敏感词", "状态"), rows))
     }
 
     private fun toSensitiveWordDto(row: ResultRow): SensitiveWordDto = SensitiveWordDto(

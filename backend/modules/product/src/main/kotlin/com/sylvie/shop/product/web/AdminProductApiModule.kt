@@ -17,6 +17,8 @@ import com.sylvie.shop.product.application.CategorySaveRequest
 import com.sylvie.shop.product.application.CategorySortRequest
 import com.sylvie.shop.product.application.CategoryUpdateRequest
 import com.sylvie.shop.product.application.HideReviewRequest
+import com.sylvie.shop.product.application.HotKeywordAdminService
+import com.sylvie.shop.product.application.HotKeywordSaveRequest
 import com.sylvie.shop.product.application.ImportRequest
 import com.sylvie.shop.product.application.ProductAdminService
 import com.sylvie.shop.product.application.ProductSaveRequest
@@ -34,6 +36,7 @@ class AdminProductApiModule(
     private val productAdminService: ProductAdminService,
     private val catalogAdminService: CatalogAdminService,
     private val reviewAdminService: ReviewAdminService,
+    private val hotKeywordService: HotKeywordAdminService,
 ) : ApiModule {
     override val basePath: String = "/api/admin"
 
@@ -46,6 +49,7 @@ class AdminProductApiModule(
         registerReviews()
         registerQuestions()
         registerSensitiveWords()
+        registerHotKeywords()
     }
 
     private fun Route.registerProducts() {
@@ -62,6 +66,9 @@ class AdminProductApiModule(
         }
         adminGet("/products/import-template", "product:import") {
             productAdminService.importTemplateCsv()
+        }
+        adminGet("/products/export", "product:list", "商品管理") {
+            productAdminService.exportProducts()
         }
         adminPost("/products/import", "product:import", "商品管理", "批量导入商品") {
             val result = productAdminService.importProducts(body<ImportRequest>())
@@ -307,6 +314,9 @@ class AdminProductApiModule(
         adminGet("/sensitive-words", "review:view") {
             reviewAdminService.listSensitiveWords(query("keyword"), queryPage())
         }
+        adminGet("/sensitive-words/export", "review:view", "评价管理") {
+            reviewAdminService.exportSensitiveWords()
+        }
         adminPost("/sensitive-words/import", "review:manage", "评价管理", "导入敏感词") {
             val result = reviewAdminService.importSensitiveWords(body<SensitiveWordImportRequest>())
             opSummary = "导入敏感词：成功 ${result.importedCount}，跳过 ${result.skippedCount}"
@@ -323,6 +333,32 @@ class AdminProductApiModule(
             reviewAdminService.deleteSensitiveWord(id)
             opObjectId = id.toString()
             opSummary = "删除敏感词 #$id"
+            null
+        }
+    }
+
+    private fun Route.registerHotKeywords() {
+        adminGet("/hot-keywords", "product:hot_keyword", "商品管理") {
+            hotKeywordService.list(query("keyword"), queryPage())
+        }
+        adminPost("/hot-keywords", "product:hot_keyword", "商品管理", "新增热搜词") {
+            val created = hotKeywordService.create(body<HotKeywordSaveRequest>())
+            opObjectId = created.id.toString()
+            opSummary = "新增热搜词 ${created.keyword}"
+            created
+        }
+        adminPut("/hot-keywords/{id}", "product:hot_keyword", "商品管理", "修改热搜词") {
+            val id = longParam("id")
+            val updated = hotKeywordService.update(id, body<HotKeywordSaveRequest>())
+            opObjectId = id.toString()
+            opSummary = "修改热搜词 ${updated.keyword}"
+            updated
+        }
+        adminDelete("/hot-keywords/{id}", "product:hot_keyword", "商品管理", "删除热搜词") {
+            val id = longParam("id")
+            hotKeywordService.delete(id)
+            opObjectId = id.toString()
+            opSummary = "删除热搜词 #$id"
             null
         }
     }

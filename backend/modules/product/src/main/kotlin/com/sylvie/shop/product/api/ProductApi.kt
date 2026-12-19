@@ -158,3 +158,8 @@ interface ProductQuery {
     fun getReviewBriefById(reviewId: Long): ReviewBrief?
     fun allSkuSnapshots(): List<SkuSnapshot>
 }
+
+/** 到货提醒通知端口（由 product 模块实现，inventory 补货时调用）。 */
+interface ArrivalNotifyPort {
+    fun notifyRestock(skuIds: Collection<Long>): Int
+}

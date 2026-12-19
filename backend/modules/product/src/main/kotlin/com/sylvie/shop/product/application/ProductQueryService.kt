@@ -7,6 +7,8 @@ import com.sylvie.shop.platform.common.TimeUtils
 import com.sylvie.shop.platform.common.bizError
 import com.sylvie.shop.platform.common.paramError
 import com.sylvie.shop.platform.persistence.dbQuery
+import com.sylvie.shop.platform.persistence.dbTx
+import com.sylvie.shop.platform.persistence.insertAudited
 import com.sylvie.shop.platform.persistence.dbTxBlocking
 import com.sylvie.shop.platform.persistence.notDeleted
 import com.sylvie.shop.platform.persistence.updateAudited
@@ -29,6 +31,7 @@ import com.sylvie.shop.product.infrastructure.PmsProductDetailTable
 import com.sylvie.shop.product.infrastructure.PmsProductSkuTable
 import com.sylvie.shop.product.infrastructure.PmsProductTable
 import com.sylvie.shop.product.infrastructure.PmsReviewTable
+import com.sylvie.shop.product.infrastructure.PmsSearchLogTable
 import org.jetbrains.exposed.v1.core.*
 import org.jetbrains.exposed.v1.jdbc.selectAll
 import java.math.BigDecimal
@@ -506,6 +509,16 @@ class ProductQueryService(
     ): PageResult<ProductCardDto> {
         val kw = keyword?.trim()?.takeIf { it.isNotEmpty() }
         if (kw != null && kw.length > 50) paramError("关键词长度不能超过 50", "keyword")
+        if (kw != null && kw.length >= 2) {
+            runCatching {
+                dbTx {
+                    PmsSearchLogTable.insertAudited {
+                        it[PmsSearchLogTable.keyword] = kw.take(64)
+                        it[PmsSearchLogTable.userId] = 0L
+                    }
+                }
+            }
+        }
         val minP = minPrice?.trim()?.takeIf { it.isNotEmpty() }?.let { parseAmount(it, "minPrice") }
         val maxP = maxPrice?.trim()?.takeIf { it.isNotEmpty() }?.let { parseAmount(it, "maxPrice") }
         if (minP != null && maxP != null && minP > maxP) paramError("最低价不能高于最高价", "minPrice")

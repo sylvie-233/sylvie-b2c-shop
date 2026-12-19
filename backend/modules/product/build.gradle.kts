@@ -14,6 +14,7 @@ dependencies {
     implementation(libs.kotlinx.coroutines.core)
     implementation(libs.kotlin.logging)
     implementation(project(":platform:cache"))
+    implementation(project(":modules:system"))
     implementation(project(":platform:jobs"))
     testImplementation(libs.junit.jupiter)
     testRuntimeOnly(libs.junit.platform.launcher)

@@ -30,6 +30,7 @@ import org.jetbrains.exposed.v1.core.*
 import org.jetbrains.exposed.v1.jdbc.selectAll
 import org.slf4j.LoggerFactory
 import java.math.BigDecimal
+import java.time.format.DateTimeFormatter
 
 private data class ValidatedSkuInput(
     val existingId: Long?,
@@ -827,6 +828,65 @@ class ProductAdminService(
             contentType = "text/csv; charset=utf-8",
             bytes = csvBytes(header, listOf(sample)),
         )
+    }
+
+    suspend fun exportProducts(): FileResult {
+        val products = dbQuery {
+            PmsProductTable.selectAll()
+                .where { PmsProductTable.notDeleted() }
+                .orderBy(PmsProductTable.id to SortOrder.ASC)
+                .toList()
+        }
+        val skus = dbQuery {
+            PmsProductSkuTable.selectAll()
+                .where { PmsProductSkuTable.notDeleted() and PmsProductSkuTable.deletedAt.isNull() }
+                .orderBy(PmsProductSkuTable.productId to SortOrder.ASC, PmsProductSkuTable.id to SortOrder.ASC)
+                .toList()
+        }
+        val skuIds = skus.map { it[PmsProductSkuTable.id] }
+        val stockMap = runCatching { skuStockPort.availableStock(skuIds) }.getOrDefault(emptyMap())
+        val skusByProduct = skus.groupBy { it[PmsProductSkuTable.productId] }
+        val header = listOf(
+            "商品ID", "商品编号", "商品名称", "副标题", "类目ID", "品牌ID", "商品状态",
+            "SKU编码", "SKU名称", "规格值", "售价", "划线价", "会员价", "成本价", "重量", "条码", "可用库存", "SKU销量",
+        )
+        val rows = mutableListOf<List<String>>()
+        products.forEach { p ->
+            val pid = p[PmsProductTable.id]
+            val prefix = listOf(
+                pid.toString(),
+                p[PmsProductTable.productNo],
+                p[PmsProductTable.name],
+                p[PmsProductTable.subtitle],
+                p[PmsProductTable.categoryId].toString(),
+                p[PmsProductTable.brandId].toString(),
+                if (p[PmsProductTable.status] == 1.toShort()) "上架" else "下架",
+            )
+            val productSkus = skusByProduct[pid].orEmpty()
+            if (productSkus.isEmpty()) {
+                rows.add(prefix + List(11) { "" })
+            } else {
+                productSkus.forEach { sku ->
+                    rows.add(
+                        prefix + listOf(
+                            sku[PmsProductSkuTable.skuCode],
+                            sku[PmsProductSkuTable.name],
+                            sku[PmsProductSkuTable.specValuesJson],
+                            formatAmount(sku[PmsProductSkuTable.price]),
+                            formatAmount(sku[PmsProductSkuTable.marketPrice]),
+                            formatAmount(sku[PmsProductSkuTable.memberPrice]),
+                            formatAmount(sku[PmsProductSkuTable.costPrice]),
+                            sku[PmsProductSkuTable.weight].toPlainString(),
+                            sku[PmsProductSkuTable.barcode],
+                            (stockMap[sku[PmsProductSkuTable.id]] ?: 0).toString(),
+                            sku[PmsProductSkuTable.salesCount].toString(),
+                        ),
+                    )
+                }
+            }
+        }
+        val fileName = "products_" + TimeUtils.now().format(DateTimeFormatter.ofPattern("yyyyMMddHHmmss")) + ".csv"
+        return FileResult(fileName = fileName, contentType = "text/csv; charset=utf-8", bytes = csvBytes(header, rows))
     }
 
     suspend fun importProducts(req: ImportRequest): ImportResult {
