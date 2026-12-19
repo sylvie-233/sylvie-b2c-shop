@@ -1,0 +1,5 @@
+# 业务模块角色约束（由 verifyModuleDependencies 强制）
+# leaf：共享内核/基础叶子模块，不得依赖任何其他业务模块（白名单必须为空）
+leaf=system,member,payment,content
+# sink：终端汇聚/只读聚合模块，只允许被 app 依赖，禁止被任何业务模块写入依赖白名单
+sink=report

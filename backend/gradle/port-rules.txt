@@ -1,0 +1,15 @@
+# 跨模块端口登记表（由 verifyModuleDependencies 强制）
+# 格式：<接口全限定名>=<实现模块>|<kind>
+# kind=consumer：消费方声明的倒置端口（consumer-side SPI）
+#   - 接口必须位于声明方 :modules:<consumer>-api 的 com.sylvie.shop.<consumer>.api.spi 包；
+#   - 实现方作为叶子适配器提供实现与 Koin 绑定（只依赖自身仓储/缓存/platform，不得反向注入消费方服务）；
+#   - 声明方白名单中不得出现实现方（编译期不形成反向依赖）。
+# kind=platform：platform/* 声明的 SPI，由业务模块实现并由 app/平台在运行时注入。
+com.sylvie.shop.product.api.spi.SkuStockPort=inventory|consumer
+com.sylvie.shop.product.api.spi.ActivityOfferPort=marketing|consumer
+com.sylvie.shop.product.api.spi.ProductOrderUsagePort=order|consumer
+com.sylvie.shop.member.api.spi.MemberTagRulePort=app|consumer
+com.sylvie.shop.platform.security.AdminAuthorizer=system|platform
+com.sylvie.shop.platform.security.TokenRepository=system|platform
+com.sylvie.shop.platform.web.OperationLogRecorder=system|platform
+com.sylvie.shop.platform.common.SettingProvider=system|platform

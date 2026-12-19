@@ -1,21 +1,32 @@
-# 模块依赖白名单（对应《技术栈规划》2.3）
-# 每行：模块名=允许依赖的业务模块（除 platform/* 与 app 外）
-# 只允许依赖对方 api 包，禁止依赖 domain/application/infrastructure/web。
-# 说明：order → cart 为结算下单必需（购物车勾选项转订单）；其余与文档白名单一致。
+# 模块依赖白名单 —— 后端模块拆分规范 v1（见 docs/adr/ADR-009-module-api-impl-split.md）
+#
+# 目录/坐标约定：
+#   每个业务模块统一拆为两个 Gradle 子项目：
+#     :modules:<module>-api   对外契约（DTO / Query / Command / Event / Port），纯契约、无实现
+#     :modules:<module>-impl  业务实现（application / domain / infrastructure / web / Koin / Jobs）
+#
+# 依赖方向（由根 build.gradle.kts 的 verifyModuleDependencies 强制）：
+#   1. 跨模块只能依赖对方 :modules:<module>-api，禁止依赖任何模块的 :impl；
+#   2. 只有 app（组合根）可以依赖 :impl 与 platform/* 实现；
+#   3. 本文件每行 <module>=<deps> 同时约束该模块的 api 与 impl 子项目（api 只能使用对方 api 包）；
+#   4. api 子项目只允许依赖 platform/common 与白名单内模块的 api；impl 可依赖 platform/* 与白名单内模块的 api；
+#   5. 业务模块禁止依赖 app；platform/* 禁止依赖任何业务模块或 app。
+#
+# 业务模块白名单（除 platform/* 外，只允许依赖下列业务模块的 api）：
 system=
 member=
 product=system
 inventory=product
-cart=product,member
+cart=product
 order=product,inventory,marketing,member,payment,cart
 payment=
 aftersale=order,payment,inventory,product
 marketing=product,member
 content=
-report=system,member,product,inventory,cart,order,payment,aftersale,marketing,content
+report=order,payment,product,inventory,marketing
 csc=system,member
 
-# platform/* 内部依赖白名单（单向，禁止环）
+# platform/* 内部依赖白名单（单向，禁止环；零业务语义）
 platform:common=
 platform:logger=common
 platform:persistence=common,logger

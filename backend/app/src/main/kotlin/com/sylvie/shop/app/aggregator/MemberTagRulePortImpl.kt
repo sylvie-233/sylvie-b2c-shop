@@ -1,6 +1,6 @@
 package com.sylvie.shop.app.aggregator
 
-import com.sylvie.shop.member.api.MemberTagRulePort
+import com.sylvie.shop.member.api.spi.MemberTagRulePort
 import com.sylvie.shop.order.api.OrderReportApi
 import com.sylvie.shop.platform.common.TimeUtils
 

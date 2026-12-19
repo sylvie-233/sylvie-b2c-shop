@@ -12,7 +12,7 @@ import com.sylvie.shop.csc.cscKoinModule
 import com.sylvie.shop.inventory.inventoryKoinModule
 import com.sylvie.shop.marketing.marketingKoinModule
 import com.sylvie.shop.member.MemberAuthService
-import com.sylvie.shop.member.api.MemberTagRulePort
+import com.sylvie.shop.member.api.spi.MemberTagRulePort
 import com.sylvie.shop.member.memberKoinModule
 import com.sylvie.shop.order.orderKoinModule
 import com.sylvie.shop.payment.paymentKoinModule
@@ -49,6 +49,7 @@ import kotlinx.coroutines.withContext
 import org.koin.core.Koin
 import org.koin.core.context.startKoin
 import org.koin.core.qualifier.named
+import org.koin.core.module.Module
 import org.koin.dsl.module
 import org.slf4j.LoggerFactory
 import javax.sql.DataSource
@@ -63,6 +64,25 @@ fun appKoinModule() = module {
     single<ApiModule>(named("app-apimodule-3")) { PortalPaymentApiModule(get(), get(), get<OutboxDispatcher>()) }
     single<ApiModule>(named("app-apimodule-4")) { PortalReviewApiModule(get(), get(), get(), get()) }
 }
+
+
+/** 生产环境完整 Koin 模块清单：启动入口与 Koin 依赖图测试共用，避免测试漏装模块。 */
+fun productionKoinModules(platformModule: Module): List<Module> = listOf(
+    platformModule,
+    systemKoinModule,
+    memberKoinModule,
+    productKoinModule,
+    inventoryKoinModule,
+    cartKoinModule,
+    orderKoinModule,
+    paymentKoinModule,
+    aftersaleKoinModule,
+    marketingKoinModule,
+    contentKoinModule,
+    reportKoinModule,
+    cscKoinModule,
+    appKoinModule(),
+)
 
 fun Application.appModule(
     koin: Koin,
@@ -104,24 +124,9 @@ fun main() {
     runCatching { storage.ensureBucket() }
         .onFailure { log.warn("对象存储初始化失败（不影响商品/订单主链路，上传功能将不可用）: {}", it.message) }
 
-    // 3. Koin 装配
+    // 3. Koin 装配（生产模块清单集中声明，供启动与 Koin 依赖图测试共用）
     val koinApp = startKoin {
-        modules(
-            platformKoinModule(config, cachePlatform, supportPlatform, storage),
-            systemKoinModule,
-            memberKoinModule,
-            productKoinModule,
-            inventoryKoinModule,
-            cartKoinModule,
-            orderKoinModule,
-            paymentKoinModule,
-            aftersaleKoinModule,
-            marketingKoinModule,
-            contentKoinModule,
-            reportKoinModule,
-            cscKoinModule,
-            appKoinModule(),
-        )
+        modules(*productionKoinModules(platformKoinModule(config, cachePlatform, supportPlatform, storage)).toTypedArray())
     }
     val koin = koinApp.koin
 

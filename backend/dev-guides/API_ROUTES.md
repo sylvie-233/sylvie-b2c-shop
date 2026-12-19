@@ -10,7 +10,7 @@
 - `dbTx` / `dbQuery` 的 block 是非 suspend lambda，不能在内部调用 suspend 函数；需要返回数据时在事务外查询。
 - **Kotlin 注释中禁止出现 `/*` 字符序列**（如 `modules/*` 会触发嵌套注释吞掉后续代码）。
 - Koin：app 已统一绑定并注入以下基础单例，模块内**不要重复定义**：`JwtService`、`PasswordHasher`、`TokenService`、`CacheClient`、`ShopRedis`、`LockExecutor`、`RateLimiter`、`BizNoGenerator`、`EventPublisher`、`ObjectStorage`、`SmsSender`、`LogisticsProvider`、`PayChannelAdapter`、`SettingProvider`、`AdminAuthorizer`、`TokenRepository`、`OperationLogRecorder`、`NotificationService`。各模块的 Koin module 只绑定自己的 Repository、Service、对外端口实现（`MemberQuery`/`ProductQuery`/`InventoryCommand`/…）、`ApiModule`、`EventHandler`、`ScheduledJob`。
-- 跨模块只能 import 对方 `*.api` 包（`verifyModuleDependencies` 会检查）；只读依赖已有 API，不要改他人模块代码；如需新增公共 API 在本模块 `api` 包声明并在汇报中说明。
+- 模块统一拆分为 `:modules:<module>-api`（契约，目录 `modules/<module>/api`）与 `:modules:<module>-impl`（实现，目录 `modules/<module>/impl`，见 ADR-009）；跨模块只能依赖对方 `-api` 子项目并 import 其 `*.api` / `*.api.spi` 包；禁止依赖任何 `-impl`（仅 `app` 组合根可依赖）。只读依赖已有 API，不要改他人模块代码；如需新增公共 API 在本模块 `api` 子项目声明并在汇报中说明；consumer-side SPI 放 `api.spi` 并登记 `gradle/port-rules.txt`。
 - `ApiCall` 提供：`query(name)`、`queryInt/queryLong`、`queryPage()`、`param/longParam/intParam`、`header`、`clientIp()`、`userAgent()`、`portalPrincipal()`、`adminPrincipal()`、`body<T>()`、`opSummary/opObjectId`。
 - 访问原始请求体（支付回调）可用 `call.receiveText()`（`io.ktor.server.request.receiveText`）。
 
@@ -68,7 +68,7 @@
 
 ## 2. product 模块（`productKoinModule`）
 
-表：`pms_category`、`pms_brand`、`pms_attribute`、`pms_attribute_value`、`pms_spec_template`、`pms_product`、`pms_product_detail`、`pms_product_sku`、`pms_product_attribute`、`pms_review`、`pms_review_like`、`pms_question`、`pms_answer`、`pms_sensitive_word`。实现并绑定 `ProductQuery`、`ProductReviewCommand`。依赖注入：`SkuStockPort`（inventory 实现）、`ActivityOfferPort`（marketing 实现）、`ProductOrderUsagePort`（order 实现）；三者若未被测试绑定可用空实现兜底（Koin `getOrNull` + 默认空端口）。`SettingProvider`。
+表：`pms_category`、`pms_brand`、`pms_attribute`、`pms_attribute_value`、`pms_spec_template`、`pms_product`、`pms_product_detail`、`pms_product_sku`、`pms_product_attribute`、`pms_review`、`pms_review_like`、`pms_question`、`pms_answer`、`pms_sensitive_word`。实现并绑定 `ProductQuery`、`ProductReviewCommand`。依赖注入：`SkuStockPort`（inventory 叶子适配器 `InventoryStockQueryAdapter` 实现）、`ActivityOfferPort`（marketing 实现）、`ProductOrderUsagePort`（order 实现），均位于 `product.api.spi`；生产装配必需绑定（fail-fast，禁止 `getOrNull`/空实现兜底），模块测试使用显式 fake；`SettingProvider`。
 
 ### 前台 `/api/portal`
 - `GET /categories/tree`（public）：is_show=1 且未删除，按 sort,id 组成 3 级 `CategoryNodeDto {id, name, parentId, level, iconUrl, children}`。
@@ -143,7 +143,7 @@
 
 ## 3. inventory 模块（`inventoryKoinModule`）
 
-表：`inv_stock`、`inv_stock_log`、`inv_reservation`、`inv_stocktake`、`inv_stocktake_item`。实现并绑定 `InventoryCommand`、`SkuStockPort`。依赖 `CacheClient`（Lua + 库存 key）、`ProductQuery`、`BizNoGenerator`、`LockExecutor`（可选）。
+表：`inv_stock`、`inv_stock_log`、`inv_reservation`、`inv_stocktake`、`inv_stocktake_item`、`inv_stock_order`、`inv_stock_order_item`。`InventoryCore` 实现并绑定 `InventoryCommand`（含只读 `InventoryQuery`）；`SkuStockPort` 由独立叶子适配器 `InventoryStockQueryAdapter` 实现（只依赖库存表 + `CacheClient`，不注入 product Bean）。依赖 `CacheClient`（Lua + 库存 key）、`ProductQuery`、`ArrivalNotifyPort`、`BizNoGenerator`、`LockExecutor`（可选）。
 
 ### 核心规则
 - `inv_stock.stock`=在库总量；`locked_stock`=预占；可用 = stock - locked（最小 0）。
@@ -472,7 +472,7 @@ basePath `/api/admin`：
 
 ## 10. report 模块（`reportKoinModule`）
 
-无自有业务表（只读聚合）。依赖：`OrderReportApi`、`PaymentReportApi`、`MemberQuery`、`ProductQuery`、`InventoryCommand`、`MarketingAdminQuery`、`MarketingStatQuery`、`SettingProvider`。所有接口为 `adminGet`。
+自有流量埋点表 `rpt_traffic_log`（`/api/portal/track/events` 写入），其余为只读聚合。依赖：`OrderReportApi`、`PaymentReportApi`、`ProductQuery`、`InventoryQuery`（只读，不依赖写命令）、`MarketingStatQuery`、`SettingProvider` 等（以 `modules/report/impl/build.gradle.kts` 为准）。报表接口为 `adminGet`。
 
 basePath `/api/admin`：
 - `GET /reports/dashboard`（`report:dashboard`）query `days`（默认 7，1..90）或 `startDate`+`endDate`（yyyy-MM-dd，优先）：返回 `DashboardDto`：
