@@ -64,8 +64,9 @@ fun Application.appModule(
     koin: Koin,
     dataSource: DataSource,
     cachePlatform: CachePlatform,
+    corsAllowedOrigins: List<String>,
 ) {
-    configureWeb(koin)
+    configureWeb(koin, corsAllowedOrigins)
     routing {
         healthRoutes {
             val dbReady = withContext(Dispatchers.IO) {
@@ -140,7 +141,7 @@ fun main() {
 
     // 6. HTTP 服务
     val server = embeddedServer(Netty, port = config.port, host = config.host) {
-        appModule(koin, dataSource, cachePlatform)
+        appModule(koin, dataSource, cachePlatform, config.corsAllowedOrigins)
     }
     server.start(wait = false)
     log.info("后端启动完成：http://127.0.0.1:{} （健康检查 /health/live、/health/ready）", config.port)

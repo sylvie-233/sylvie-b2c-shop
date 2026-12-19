@@ -35,6 +35,7 @@ import kotlinx.serialization.SerializationException
 import org.koin.core.Koin
 import org.slf4j.LoggerFactory
 import org.slf4j.event.Level
+import java.net.URI
 import java.util.UUID
 
 /** Koin 容器与请求属性 Key。 */
@@ -46,8 +47,21 @@ val AdminPrincipalKey = AttributeKey<com.sylvie.shop.platform.security.AdminPrin
 fun ApplicationCall.koin(): Koin =
     if (application.attributes.contains(KoinKey)) application.attributes[KoinKey] else error("Koin 容器未装配")
 
+/** 默认允许的浏览器来源（本机开发端口）；可通过 APP_CORS_ALLOWED_ORIGINS 覆盖，`*` 表示放行任意来源。 */
+val DEFAULT_CORS_ALLOWED_ORIGINS: List<String> = listOf(
+    "http://localhost:3000",
+    "http://127.0.0.1:3000",
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+    "http://localhost:8080",
+    "http://127.0.0.1:8080",
+)
+
 /** 安装 Ktor 插件：序列化、CORS、压缩、TraceId、访问日志、统一错误映射。 */
-fun Application.configureWeb(koin: Koin) {
+fun Application.configureWeb(
+    koin: Koin,
+    corsAllowedOrigins: List<String> = DEFAULT_CORS_ALLOWED_ORIGINS,
+) {
     attributes.put(KoinKey, koin)
     val log = LoggerFactory.getLogger("WebConfig")
 
@@ -57,12 +71,19 @@ fun Application.configureWeb(koin: Koin) {
         deflate()
     }
     install(CORS) {
-        allowHost("localhost:3000", schemes = listOf("http"))
-        allowHost("127.0.0.1:3000", schemes = listOf("http"))
-        allowHost("localhost:5173", schemes = listOf("http"))
-        allowHost("127.0.0.1:5173", schemes = listOf("http"))
-        allowHost("localhost:8080", schemes = listOf("http"))
-        allowHost("127.0.0.1:8080", schemes = listOf("http"))
+        val origins = corsAllowedOrigins.ifEmpty { DEFAULT_CORS_ALLOWED_ORIGINS }
+        origins.forEach { origin ->
+            if (origin == "*") {
+                anyHost()
+            } else {
+                val uri = runCatching { URI.create(origin) }.getOrNull()
+                val host = uri?.host
+                if (host != null) {
+                    val hostWithPort = if (uri.port != -1) "$host:${uri.port}" else host
+                    allowHost(hostWithPort, schemes = listOf(uri.scheme ?: "http"))
+                }
+            }
+        }
         allowMethod(HttpMethod.Get)
         allowMethod(HttpMethod.Post)
         allowMethod(HttpMethod.Put)

@@ -5,6 +5,7 @@ import com.sylvie.shop.platform.persistence.DbConfig
 import com.sylvie.shop.platform.security.JwtConfig
 import com.sylvie.shop.platform.storage.StorageConfig
 import com.sylvie.shop.platform.support.SupportConfig
+import com.sylvie.shop.platform.web.DEFAULT_CORS_ALLOWED_ORIGINS
 
 data class AppConfig(
     val host: String = "0.0.0.0",
@@ -19,6 +20,8 @@ data class AppConfig(
     val devReturnSmsCode: Boolean = true,
     val accessTtlSeconds: Long = 30 * 60,
     val refreshTtlDays: Long = 7,
+    /** 允许跨域访问 API 的浏览器来源（http://host:port 形式） */
+    val corsAllowedOrigins: List<String> = DEFAULT_CORS_ALLOWED_ORIGINS,
 )
 
 private fun env(key: String, default: String = ""): String =
@@ -30,6 +33,14 @@ fun loadAppConfig(): AppConfig {
         "jdbc:mysql://127.0.0.1:3306/sylvie_shop_dev?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&useSSL=false",
     )
     val redisPassword = env("REDIS_PASSWORD", "redis123456")
+    val storageEndpoint = env("STORAGE_ENDPOINT", "http://127.0.0.1:9000")
+    val storageBucket = env("STORAGE_BUCKET", "sylvie-shop-dev")
+    val storagePublicEndpoint = env("STORAGE_PUBLIC_ENDPOINT", storageEndpoint).trimEnd('/')
+    val storagePublicBaseUrl = env("STORAGE_PUBLIC_BASE_URL", "$storagePublicEndpoint/$storageBucket").trimEnd('/')
+    val corsAllowedOrigins = env(
+        "APP_CORS_ALLOWED_ORIGINS",
+        DEFAULT_CORS_ALLOWED_ORIGINS.joinToString(","),
+    ).split(",").map { it.trim() }.filter { it.isNotEmpty() }.ifEmpty { DEFAULT_CORS_ALLOWED_ORIGINS }
     return AppConfig(
         host = env("APP_HOST", "0.0.0.0"),
         port = env("APP_PORT", "8081").toIntOrNull() ?: 8081,
@@ -53,13 +64,14 @@ fun loadAppConfig(): AppConfig {
         ),
         aesKey = env("AES_KEY", "0123456789abcdef0123456789abcdef"),
         storage = StorageConfig(
-            endpoint = env("STORAGE_ENDPOINT", "http://127.0.0.1:9000"),
+            endpoint = storageEndpoint,
+            publicEndpoint = storagePublicEndpoint,
             accessKey = env("STORAGE_ACCESS_KEY", "sylvieadmin"),
             secretKey = env("STORAGE_SECRET_KEY", "sylvieadmin123"),
-            bucket = env("STORAGE_BUCKET", "sylvie-shop-dev"),
-            publicBaseUrl = env("STORAGE_PUBLIC_BASE_URL", "http://127.0.0.1:9000/sylvie-shop-dev"),
+            bucket = storageBucket,
+            publicBaseUrl = storagePublicBaseUrl,
             publicRead = env("STORAGE_PUBLIC_READ", "true").toBoolean(),
-            corsAllowedOrigins = env("STORAGE_CORS_ALLOWED_ORIGINS", "*").split(","),
+            corsAllowedOrigins = env("STORAGE_CORS_ALLOWED_ORIGINS", "*").split(",").map { it.trim() }.filter { it.isNotEmpty() },
         ),
         support = SupportConfig(
             smsProvider = env("SMS_PROVIDER", "mock"),
@@ -68,5 +80,6 @@ fun loadAppConfig(): AppConfig {
         ),
         jobsEnabled = env("JOBS_ENABLED", "true").toBoolean(),
         devReturnSmsCode = env("DEV_RETURN_SMS_CODE", "true").toBoolean(),
+        corsAllowedOrigins = corsAllowedOrigins,
     )
 }
