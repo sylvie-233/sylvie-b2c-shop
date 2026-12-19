@@ -108,6 +108,37 @@ data class RefundFailedEvent(
     val reason: String,
 )
 
+data class InvoiceApplyCommand(
+    val orderId: Long,
+    val orderNo: String,
+    val userId: Long,
+    val type: Int,                  // 1个人 2企业
+    val title: String,
+    val taxNo: String = "",
+    val email: String = "",
+    val amount: BigDecimal,
+    val content: String = "商品明细",
+)
+
+data class InvoiceSnapshot(
+    val id: Long,
+    val invoiceNo: String,
+    val orderId: Long,
+    val orderNo: String,
+    val userId: Long,
+    val type: Int,
+    val title: String,
+    val taxNo: String,
+    val email: String,
+    val amount: BigDecimal,
+    val content: String,
+    val status: Int,                // 0待开 1已开 2已红冲
+    val invoicedAt: LocalDateTime?,
+    val redFlushedAt: LocalDateTime?,
+    val remark: String,
+    val createdAt: LocalDateTime,
+)
+
 /**
  * 支付模块对外端口（payment 不反向依赖 order：订单信息以快照命令传入，结果经事件回写）。
  */
@@ -119,6 +150,11 @@ interface PaymentApi {
     fun mockPay(paymentNo: String): PaymentSnapshot
     fun createRefund(cmd: RefundCommand): RefundResult
     fun retryRefund(refundNo: String): RefundResult
+    fun applyInvoice(cmd: InvoiceApplyCommand): InvoiceSnapshot
+    fun getInvoiceByOrder(orderNo: String): InvoiceSnapshot?
+
+    /** 关闭该订单所有待支付支付单（订单改价后调用，让用户用新金额重新发起支付）。 */
+    fun cancelPendingPayments(orderNo: String)
 }
 
 interface PaymentReportApi {
