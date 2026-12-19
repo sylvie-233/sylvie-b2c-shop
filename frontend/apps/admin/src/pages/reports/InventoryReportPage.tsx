@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import {
   Button,
@@ -21,6 +21,7 @@ import { formatMoney } from '@sylvie/shared';
 import { adminClient, apiCall, getApiErrorCode, getErrorMessage } from '@/lib/api';
 import { Chart, type ChartOption } from '@/components/Chart';
 import { PageHeader } from '@/components/PageHeader';
+import { downloadWithAuth } from '@/lib/download';
 import { QueryErrorState } from './components/QueryErrorState';
 import {
   escapeHtml,
@@ -174,6 +175,18 @@ function InventorySkeleton() {
 
 /** 库存报表：库存核心指标、滞销库存金额 Top 10 图表与滞销 SKU 明细。 */
 export default function InventoryReportPage() {
+  const [exporting, setExporting] = useState(false);
+  const handleExport = async () => {
+    if (exporting) return;
+    setExporting(true);
+    try {
+      await downloadWithAuth('/api/admin/reports/inventory/export', 'inventory_report.csv');
+    } catch (error) {
+      toast.error(getErrorMessage(error, '导出库存报表失败'));
+    } finally {
+      setExporting(false);
+    }
+  };
   const toast = useToast();
 
   const query = useQuery({
@@ -353,6 +366,16 @@ export default function InventoryReportPage() {
       <PageHeader
         title="库存报表"
         description="查看 SKU 库存总量、库存金额、低库存与滞销库存情况"
+        actions={
+          <Button
+            variant="outline"
+            leftIcon={<Icon name="download" size={15} />}
+            loading={exporting}
+            onClick={() => void handleExport()}
+          >
+            导出 CSV
+          </Button>
+        }
       />
 
       {query.isLoading ? (

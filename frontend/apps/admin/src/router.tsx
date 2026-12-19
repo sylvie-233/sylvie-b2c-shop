@@ -54,6 +54,7 @@ import SummaryPage from '@/pages/finance/SummaryPage';
 
 import ProductRankPage from '@/pages/reports/ProductRankPage';
 import InventoryReportPage from '@/pages/reports/InventoryReportPage';
+import TrafficReportPage from '@/pages/reports/TrafficReportPage';
 
 import AdminsPage from '@/pages/system/AdminsPage';
 import RolesPage from '@/pages/system/RolesPage';

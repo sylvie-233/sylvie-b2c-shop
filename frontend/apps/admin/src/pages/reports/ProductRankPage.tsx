@@ -24,6 +24,7 @@ import { adminClient, apiCall, getApiErrorCode, getErrorMessage } from '@/lib/ap
 import { Chart, type ChartOption } from '@/components/Chart';
 import { FilterBar } from '@/components/FilterBar';
 import { PageHeader } from '@/components/PageHeader';
+import { downloadWithAuth } from '@/lib/download';
 import { QueryErrorState } from './components/QueryErrorState';
 import {
   LIMIT_OPTIONS,
@@ -232,6 +233,25 @@ export default function ProductRankPage() {
   const toast = useToast();
   const [draft, setDraft] = useState<RankFilters>(() => createDefaultFilters());
   const [applied, setApplied] = useState<RankFilters>(() => createDefaultFilters());
+  const [exporting, setExporting] = useState(false);
+  const handleExport = async () => {
+    if (exporting) return;
+    setExporting(true);
+    try {
+      const params = new URLSearchParams({
+        startDate: applied.startDate,
+        endDate: applied.endDate,
+        sort: applied.sort === 'sales' ? 'sales' : 'amount',
+        limit: applied.limit,
+      });
+      if (applied.categoryId.trim()) params.set('categoryId', applied.categoryId.trim());
+      await downloadWithAuth(`/api/admin/reports/products/export?${params.toString()}`, 'product_rank.csv');
+    } catch (error) {
+      toast.error(getErrorMessage(error, '导出商品排行失败'));
+    } finally {
+      setExporting(false);
+    }
+  };
   const [searchTick, setSearchTick] = useState(0);
 
   const query = useQuery({
@@ -373,6 +393,16 @@ export default function ProductRankPage() {
       <PageHeader
         title="商品排行"
         description="基于已支付订单商品明细，按销售额或销量分析热销商品"
+        actions={
+          <Button
+            variant="outline"
+            leftIcon={<Icon name="download" size={15} />}
+            loading={exporting}
+            onClick={() => void handleExport()}
+          >
+            导出 CSV
+          </Button>
+        }
       />
 
       <FilterBar onSearch={handleSearch} onReset={handleReset} loading={query.isFetching}>

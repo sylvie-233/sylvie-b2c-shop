@@ -20,6 +20,7 @@ import {
 } from '@sylvie/ui';
 import { ORDER_STATUS, formatDateTime, formatMoney, type OrderStatus } from '@sylvie/shared';
 import { adminClient, apiCall, getApiErrorCode, getErrorMessage } from '@/lib/api';
+import { downloadWithAuth } from '@/lib/download';
 import { useAdminPerm } from '@/lib/permissions';
 import { Chart, type ChartOption } from '@/components/Chart';
 import { PageHeader } from '@/components/PageHeader';
@@ -356,6 +357,22 @@ export default function DashboardPage() {
         hint: '退款成功 ÷ 支付订单',
       },
       {
+        key: 'payConversionRate',
+        label: '支付转化率',
+        value: formatPercent(m.payConversionRate),
+        icon: 'trending-up',
+        iconClass: 'bg-brand-50 text-brand-600',
+        hint: `支付订单 ÷ 商品详情 UV（${m.productUv.toLocaleString('zh-CN')}）`,
+      },
+      {
+        key: 'orderConversionRate',
+        label: '下单转化率',
+        value: formatPercent(m.orderConversionRate),
+        icon: 'bar-chart',
+        iconClass: 'bg-info-50 text-info-600',
+        hint: '提交订单 ÷ 商品详情 UV',
+      },
+      {
         key: 'pendingDeliver',
         label: '待发货',
         value: m.pendingDeliverCount.toLocaleString('zh-CN'),
@@ -660,6 +677,14 @@ export default function DashboardPage() {
           .join('，')}`
       : '订单状态分布图';
 
+  const handleExport = async () => {
+    try {
+      await downloadWithAuth(`/api/admin/reports/dashboard/export?days=${days}`, 'dashboard.csv');
+    } catch (error) {
+      toast.error(getErrorMessage(error, '导出看板数据失败'));
+    }
+  };
+
   const rangeActions = (
     <div className="flex flex-wrap items-center gap-2">
       <div
@@ -687,6 +712,13 @@ export default function DashboardPage() {
           );
         })}
       </div>
+      <Button
+        variant="outline"
+        leftIcon={<Icon name="download" size={15} />}
+        onClick={() => void handleExport()}
+      >
+        导出 CSV
+      </Button>
       <Button
         variant="outline"
         leftIcon={<Icon name="refresh" size={15} />}

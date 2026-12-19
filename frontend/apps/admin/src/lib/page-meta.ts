@@ -49,6 +49,7 @@ const PAGE_META: Record<string, PageMeta> = {
 
   '/reports/products': { title: '商品排行', group: '数据报表' },
   '/reports/inventory': { title: '库存报表', group: '数据报表' },
+  '/reports/traffic': { title: '流量来源', group: '数据报表' },
 
   '/system/admins': { title: '管理员', group: '系统管理' },
   '/system/roles': { title: '角色权限', group: '系统管理' },
