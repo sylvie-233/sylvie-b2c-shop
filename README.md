@@ -62,7 +62,7 @@ cd backend
 1. Flyway 执行 `backend/db/migration/V1.0.1 ~ V1.0.12`（70 张表 + 基础数据 + 演示商品/内容/营销数据）；
 2. 幂等创建默认管理员与演示会员；
 3. 启动 Outbox 事件投递器（500ms 轮询）与定时任务（关单、自动确认、售后超时、券过期、库存对账等）；
-4. 初始化 RustFS bucket 并开启开发环境公共读（失败不阻塞主链路，仅上传不可用）。
+4. 初始化 RustFS bucket、开启开发环境公共读并写入 bucket CORS（允许浏览器预签名直传；来源可用 `STORAGE_CORS_ALLOWED_ORIGINS` 配置，默认 `*`；失败不阻塞主链路，仅上传不可用）。
 
 ### 3. 启动前台商城 / 管理后台
 
@@ -112,7 +112,10 @@ cd backend
 .\gradlew verifyModuleDependencies
 
 # 后端端到端冒烟（需先启动中间件与 :app:run；mock 支付/短信/物流）
-python scripts/e2e_smoke.py          # 105 项断言：下单→支付→发货→收货→评价→售后→退款全链路
+python scripts/e2e_smoke.py          # 106 项断言：下单→支付→发货→收货→评价→售后→退款全链路
+
+# 前端页面巡检（需后端 :8081、Web 构建后 :3000、Admin :5173 均在运行，本机有 Chrome/Edge）
+node scripts/ui_smoke.mjs            # 70 项检查：前台/后台全部路由白屏、报错、5xx 巡检并截图
 
 # 契约校验与前端生成
 python scripts/verify_contract.py
