@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="800" viewBox="0 0 800 800" fill="none" role="img" aria-label="星光银头戴式无线耳机">
+<defs>
+  <clipPath id="round"><rect width="800" height="800" rx="48"/></clipPath>
+  <linearGradient id="bg" x1="0" y1="0" x2="800" y2="800" gradientUnits="userSpaceOnUse">
+    <stop stop-color="#f8f5f0"/><stop offset="1" stop-color="#e4dcd1"/>
+  </linearGradient>
+  <linearGradient id="sheen" x1="0" y1="0" x2="420" y2="360" gradientUnits="userSpaceOnUse">
+    <stop stop-color="#ffffff" stop-opacity=".62"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+  </linearGradient>
+  <radialGradient id="glow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(400 362) scale(340)">
+    <stop stop-color="#f1ddc5" stop-opacity=".95"/><stop offset=".58" stop-color="#f1ddc5" stop-opacity=".35"/><stop offset="1" stop-color="#f1ddc5" stop-opacity="0"/>
+  </radialGradient>
+  <radialGradient id="floor" cx=".5" cy=".5" r=".5">
+    <stop stop-color="#101827" stop-opacity=".32"/><stop offset=".55" stop-color="#101827" stop-opacity=".13"/><stop offset="1" stop-color="#101827" stop-opacity="0"/>
+  </radialGradient>
+  <filter id="drop" x="-35%" y="-30%" width="170%" height="170%">
+    <feDropShadow dx="0" dy="24" stdDeviation="20" flood-color="#0f172a" flood-opacity=".20"/>
+  </filter>
+  <clipPath id="cupClip"><rect x="-80" y="-102" width="156" height="204" rx="72"/></clipPath>
+  <linearGradient id="bandG" x1="0" y1="0" x2="1" y2="0">
+    <stop stop-color="#9ba5b2"/><stop offset=".24" stop-color="#ffffff"/><stop offset=".62" stop-color="#d4dae2"/><stop offset="1" stop-color="#9ba5b2"/>
+  </linearGradient>
+  <linearGradient id="bandInner" x1="0" y1="0" x2="1" y2="1">
+    <stop stop-color="#4a515c"/><stop offset="1" stop-color="#20242b"/>
+  </linearGradient>
+  <linearGradient id="cupG" x1="0" y1="0" x2="1" y2="1">
+    <stop stop-color="#ffffff"/><stop offset=".46" stop-color="#d0d7e0"/><stop offset="1" stop-color="#96a1af"/>
+  </linearGradient>
+  <linearGradient id="cupRim" x1="0" y1="0" x2="1" y2="1">
+    <stop stop-color="#ffffff"/><stop offset="1" stop-color="#8b96a5"/>
+  </linearGradient>
+  <linearGradient id="cushionG" x1="0" y1="0" x2="1" y2="1">
+    <stop stop-color="#444b56"/><stop offset="1" stop-color="#1b1f26"/>
+  </linearGradient>
+  <linearGradient id="metalG" x1="0" y1="0" x2="1" y2="0">
+    <stop stop-color="#ffffff"/><stop offset="1" stop-color="#939dab"/>
+  </linearGradient>
+</defs>
+<g clip-path="url(#round)">
+  <rect width="800" height="800" fill="url(#bg)"/>
+  <path d="M0 0H560C410 74 260 162 128 300C72 358 32 426 0 504V0Z" fill="url(#sheen)" fill-opacity=".55"/>
+  <circle cx="400" cy="362" r="342" fill="url(#glow)"/>
+  <circle cx="400" cy="362" r="306" stroke="#ffffff" stroke-opacity=".72" stroke-width="1.5"/>
+  <circle cx="400" cy="362" r="348" stroke="#ffffff" stroke-opacity=".38" stroke-width="1"/>
+  <circle cx="400" cy="362" r="306" fill="none" stroke="#ff5a1f" stroke-width="5" stroke-linecap="round" pathLength="100" stroke-dasharray="13 87" transform="rotate(-128 400 362)" opacity=".9"/>
+  <circle cx="714" cy="684" r="62" fill="#ff5a1f" fill-opacity=".07"/>
+  <circle cx="714" cy="684" r="62" stroke="#ff5a1f" stroke-opacity=".20" stroke-width="1.5"/>
+  <circle cx="714" cy="684" r="78" stroke="#ffffff" stroke-opacity=".55" stroke-width="1" stroke-dasharray="2 9"/>
+  <circle cx="652" cy="88" r="2.2" fill="#ff5a1f" fill-opacity=".30"/><circle cx="671" cy="88" r="2.2" fill="#ff5a1f" fill-opacity=".30"/><circle cx="690" cy="88" r="2.2" fill="#ff5a1f" fill-opacity=".30"/><circle cx="709" cy="88" r="2.2" fill="#ff5a1f" fill-opacity=".30"/><circle cx="652" cy="107" r="2.2" fill="#ff5a1f" fill-opacity=".30"/><circle cx="671" cy="107" r="2.2" fill="#ff5a1f" fill-opacity=".30"/><circle cx="690" cy="107" r="2.2" fill="#ff5a1f" fill-opacity=".30"/><circle cx="709" cy="107" r="2.2" fill="#ff5a1f" fill-opacity=".30"/><circle cx="652" cy="126" r="2.2" fill="#ff5a1f" fill-opacity=".30"/><circle cx="671" cy="126" r="2.2" fill="#ff5a1f" fill-opacity=".30"/><circle cx="690" cy="126" r="2.2" fill="#ff5a1f" fill-opacity=".30"/><circle cx="709" cy="126" r="2.2" fill="#ff5a1f" fill-opacity=".30"/><circle cx="652" cy="145" r="2.2" fill="#ff5a1f" fill-opacity=".30"/><circle cx="671" cy="145" r="2.2" fill="#ff5a1f" fill-opacity=".30"/><circle cx="690" cy="145" r="2.2" fill="#ff5a1f" fill-opacity=".30"/><circle cx="709" cy="145" r="2.2" fill="#ff5a1f" fill-opacity=".30"/>
+  <path d="M104 137h18M113 128v18" stroke="#ff5a1f" stroke-width="2.5" stroke-linecap="round" opacity=".7"/>
+  <circle cx="104" cy="98" r="4.5" fill="#ff5a1f" opacity=".85"/>
+  <path d="M662 622h14M669 615v14" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" opacity=".8"/>
+
+  <ellipse cx="400" cy="650" rx="242" ry="30" fill="url(#floor)" opacity="1.0"/>
+  <g>
+    <!-- headband -->
+    <path d="M240 412C240 170 560 170 560 412" stroke="url(#bandG)" stroke-width="48" stroke-linecap="round"/>
+    <path d="M240 412C240 170 560 170 560 412" stroke="url(#bandInner)" stroke-width="23" stroke-linecap="round" transform="translate(0 9)" opacity=".95"/>
+    <path d="M272 298C284 238 334 204 386 199" stroke="#ffffff" stroke-opacity=".70" stroke-width="6" stroke-linecap="round" opacity=".55"/>
+    <!-- sliders -->
+    <rect x="225" y="368" width="30" height="72" rx="15" fill="url(#metalG)"/>
+    <rect x="545" y="368" width="30" height="72" rx="15" fill="url(#metalG)"/>
+    <rect x="233" y="378" width="5" height="38" rx="2.5" fill="#ffffff" fill-opacity=".35"/>
+    <rect x="553" y="378" width="5" height="38" rx="2.5" fill="#ffffff" fill-opacity=".35"/>
+  <g transform="translate(250 510) rotate(-5) translate(0 0)" filter="url(#drop)">
+    <rect x="-20" y="-84" width="112" height="168" rx="54" fill="url(#cushionG)"/>
+    <rect x="-70" y="-88" width="92" height="176" rx="46" fill="none" stroke="#ffffff" stroke-opacity=".06" stroke-width="2"/>
+    <rect x="-80" y="-102" width="156" height="204" rx="72" fill="url(#cupG)" stroke="url(#cupRim)" stroke-width="2.2"/>
+    <g clip-path="url(#cupClip)">
+      <path d="M-86 -106C-46 -112 10 -112 54 -92C18 -74 -8 -20 -22 70C-36 114 -86 108 -86 60Z" fill="#ffffff" fill-opacity=".70" opacity=".42"/>
+      <path d="M-80 76C-24 112 42 112 80 72V106H-80Z" fill="#000000" fill-opacity=".14"/>
+    </g>
+    <rect x="-73" y="-95" width="142" height="190" rx="65" stroke="#ffffff" stroke-opacity=".70" stroke-width="1.4" opacity=".55"/>
+    <path d="M0 -2C1.9 -11 3.6 -12.7 12.6 -14.6C3.6 -16.5 1.9 -18.2 0 -27.2C-1.9 -18.2 -3.6 -16.5 -12.6 -14.6C-3.6 -12.7 -1.9 -11 0 -2Z" fill="#ff5a1f" fill-opacity=".98" transform="translate(0 26) scale(1.1)"/>
+  </g>
+  <g transform="translate(550 510) rotate(5) scale(-1 1)" filter="url(#drop)">
+    <rect x="-20" y="-84" width="112" height="168" rx="54" fill="url(#cushionG)"/>
+    <rect x="-70" y="-88" width="92" height="176" rx="46" fill="none" stroke="#ffffff" stroke-opacity=".06" stroke-width="2"/>
+    <rect x="-80" y="-102" width="156" height="204" rx="72" fill="url(#cupG)" stroke="url(#cupRim)" stroke-width="2.2"/>
+    <g clip-path="url(#cupClip)">
+      <path d="M-86 -106C-46 -112 10 -112 54 -92C18 -74 -8 -20 -22 70C-36 114 -86 108 -86 60Z" fill="#ffffff" fill-opacity=".70" opacity=".42"/>
+      <path d="M-80 76C-24 112 42 112 80 72V106H-80Z" fill="#000000" fill-opacity=".14"/>
+    </g>
+    <rect x="-73" y="-95" width="142" height="190" rx="65" stroke="#ffffff" stroke-opacity=".70" stroke-width="1.4" opacity=".55"/>
+    <path d="M0 -2C1.9 -11 3.6 -12.7 12.6 -14.6C3.6 -16.5 1.9 -18.2 0 -27.2C-1.9 -18.2 -3.6 -16.5 -12.6 -14.6C-3.6 -12.7 -1.9 -11 0 -2Z" fill="#ff5a1f" fill-opacity=".98" transform="translate(0 26) scale(1.1)"/>
+  </g>
+    <!-- hinges -->
+    <circle cx="240" cy="424" r="19" fill="url(#metalG)"/>
+    <circle cx="240" cy="424" r="10" fill="#171b21"/>
+    <circle cx="240" cy="424" r="3.2" fill="#0a0c10"/>
+    <circle cx="240" cy="424" r="19" stroke="#ffffff" stroke-opacity=".75" stroke-width="1.4"/>
+    <circle cx="560" cy="424" r="19" fill="url(#metalG)"/>
+    <circle cx="560" cy="424" r="10" fill="#171b21"/>
+    <circle cx="560" cy="424" r="3.2" fill="#0a0c10"/>
+    <circle cx="560" cy="424" r="19" stroke="#ffffff" stroke-opacity=".75" stroke-width="1.4"/>
+  </g>
+</g>
+<rect x="1" y="1" width="798" height="798" rx="47" stroke="#ffffff" stroke-opacity=".6" stroke-width="2"/>
+</svg>

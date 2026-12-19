@@ -1,0 +1,117 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="800" viewBox="0 0 800 800" fill="none" role="img" aria-label="曜石黑微单相机">
+<defs>
+  <clipPath id="round"><rect width="800" height="800" rx="48"/></clipPath>
+  <linearGradient id="bg" x1="0" y1="0" x2="800" y2="800" gradientUnits="userSpaceOnUse">
+    <stop stop-color="#eef3f9"/><stop offset="1" stop-color="#d5e1ee"/>
+  </linearGradient>
+  <linearGradient id="sheen" x1="0" y1="0" x2="420" y2="360" gradientUnits="userSpaceOnUse">
+    <stop stop-color="#ffffff" stop-opacity=".62"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+  </linearGradient>
+  <radialGradient id="glow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(400 362) scale(340)">
+    <stop stop-color="#c4d6ea" stop-opacity=".95"/><stop offset=".58" stop-color="#c4d6ea" stop-opacity=".35"/><stop offset="1" stop-color="#c4d6ea" stop-opacity="0"/>
+  </radialGradient>
+  <radialGradient id="floor" cx=".5" cy=".5" r=".5">
+    <stop stop-color="#101827" stop-opacity=".32"/><stop offset=".55" stop-color="#101827" stop-opacity=".13"/><stop offset="1" stop-color="#101827" stop-opacity="0"/>
+  </radialGradient>
+  <filter id="drop" x="-35%" y="-30%" width="170%" height="170%">
+    <feDropShadow dx="0" dy="24" stdDeviation="20" flood-color="#0f172a" flood-opacity=".20"/>
+  </filter>
+  <clipPath id="gripClip"><rect x="488" y="304" width="86" height="218" rx="40"/></clipPath>
+  <linearGradient id="bodyG" x1="0" y1="0" x2="1" y2="1">
+    <stop stop-color="#525967"/><stop offset=".46" stop-color="#272c35"/><stop offset="1" stop-color="#0d0f13"/>
+  </linearGradient>
+  <linearGradient id="rimG" x1="0" y1="0" x2="1" y2="1">
+    <stop stop-color="#959eac"/><stop offset="1" stop-color="#181c22"/>
+  </linearGradient>
+  <linearGradient id="gripG" x1="0" y1="0" x2="1" y2="0">
+    <stop stop-color="#3d434e"/><stop offset=".55" stop-color="#232830"/><stop offset="1" stop-color="#111419"/>
+  </linearGradient>
+  <linearGradient id="metalG" x1="0" y1="0" x2="0" y2="1">
+    <stop stop-color="#c2cad6"/><stop offset=".48" stop-color="#7f8998"/><stop offset="1" stop-color="#3c434e"/>
+  </linearGradient>
+  <radialGradient id="barrelG" cx=".34" cy=".28" r=".86">
+    <stop stop-color="#8e98a7"/><stop offset=".40" stop-color="#414854"/><stop offset=".78" stop-color="#1c2028"/><stop offset="1" stop-color="#0b0d11"/>
+  </radialGradient>
+  <radialGradient id="barrelInner" cx=".36" cy=".3" r=".8">
+    <stop stop-color="#4c5461"/><stop offset=".55" stop-color="#20242c"/><stop offset="1" stop-color="#0c0e12"/>
+  </radialGradient>
+  <radialGradient id="lensGlassG" cx=".34" cy=".28" r=".82">
+    <stop stop-color="#5b78b6"/><stop offset=".36" stop-color="#1e2c52"/><stop offset=".72" stop-color="#0d1530"/><stop offset="1" stop-color="#04060d"/>
+  </radialGradient>
+  <radialGradient id="lensDeepG" cx=".42" cy=".36" r=".66">
+    <stop stop-color="#274b8e"/><stop offset=".5" stop-color="#0c1734"/><stop offset="1" stop-color="#03050a"/>
+  </radialGradient>
+  <pattern id="gripDots" width="7" height="7" patternUnits="userSpaceOnUse">
+    <circle cx="2" cy="2" r="1.2" fill="#ffffff" fill-opacity=".12"/>
+  </pattern>
+</defs>
+<g clip-path="url(#round)">
+  <rect width="800" height="800" fill="url(#bg)"/>
+  <path d="M0 0H560C410 74 260 162 128 300C72 358 32 426 0 504V0Z" fill="url(#sheen)" fill-opacity=".55"/>
+  <circle cx="400" cy="362" r="342" fill="url(#glow)"/>
+  <circle cx="400" cy="362" r="306" stroke="#ffffff" stroke-opacity=".72" stroke-width="1.5"/>
+  <circle cx="400" cy="362" r="348" stroke="#ffffff" stroke-opacity=".38" stroke-width="1"/>
+  <circle cx="400" cy="362" r="306" fill="none" stroke="#ff5a1f" stroke-width="5" stroke-linecap="round" pathLength="100" stroke-dasharray="13 87" transform="rotate(-128 400 362)" opacity=".9"/>
+  <circle cx="714" cy="684" r="62" fill="#ff5a1f" fill-opacity=".07"/>
+  <circle cx="714" cy="684" r="62" stroke="#ff5a1f" stroke-opacity=".20" stroke-width="1.5"/>
+  <circle cx="714" cy="684" r="78" stroke="#ffffff" stroke-opacity=".55" stroke-width="1" stroke-dasharray="2 9"/>
+  <circle cx="652" cy="88" r="2.2" fill="#ff5a1f" fill-opacity=".30"/><circle cx="671" cy="88" r="2.2" fill="#ff5a1f" fill-opacity=".30"/><circle cx="690" cy="88" r="2.2" fill="#ff5a1f" fill-opacity=".30"/><circle cx="709" cy="88" r="2.2" fill="#ff5a1f" fill-opacity=".30"/><circle cx="652" cy="107" r="2.2" fill="#ff5a1f" fill-opacity=".30"/><circle cx="671" cy="107" r="2.2" fill="#ff5a1f" fill-opacity=".30"/><circle cx="690" cy="107" r="2.2" fill="#ff5a1f" fill-opacity=".30"/><circle cx="709" cy="107" r="2.2" fill="#ff5a1f" fill-opacity=".30"/><circle cx="652" cy="126" r="2.2" fill="#ff5a1f" fill-opacity=".30"/><circle cx="671" cy="126" r="2.2" fill="#ff5a1f" fill-opacity=".30"/><circle cx="690" cy="126" r="2.2" fill="#ff5a1f" fill-opacity=".30"/><circle cx="709" cy="126" r="2.2" fill="#ff5a1f" fill-opacity=".30"/><circle cx="652" cy="145" r="2.2" fill="#ff5a1f" fill-opacity=".30"/><circle cx="671" cy="145" r="2.2" fill="#ff5a1f" fill-opacity=".30"/><circle cx="690" cy="145" r="2.2" fill="#ff5a1f" fill-opacity=".30"/><circle cx="709" cy="145" r="2.2" fill="#ff5a1f" fill-opacity=".30"/>
+  <path d="M104 137h18M113 128v18" stroke="#ff5a1f" stroke-width="2.5" stroke-linecap="round" opacity=".7"/>
+  <circle cx="104" cy="98" r="4.5" fill="#ff5a1f" opacity=".85"/>
+  <path d="M662 622h14M669 615v14" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" opacity=".8"/>
+
+  <ellipse cx="400" cy="558" rx="238" ry="26" fill="url(#floor)" opacity="1.0"/>
+  <g filter="url(#drop)">
+    <!-- strap lugs -->
+    <rect x="238" y="332" width="20" height="32" rx="8" fill="#2c313a" stroke="#77808e" stroke-width="1.5"/>
+    <rect x="570" y="332" width="20" height="32" rx="8" fill="#2c313a" stroke="#77808e" stroke-width="1.5"/>
+    <!-- evf hump + hot shoe -->
+    <rect x="336" y="252" width="132" height="82" rx="24" fill="url(#bodyG)" stroke="url(#rimG)" stroke-width="2"/>
+    <rect x="380" y="238" width="44" height="16" rx="5" fill="url(#metalG)" stroke="#0c0e12" stroke-width="1.4"/>
+    <rect x="386" y="241" width="32" height="7" rx="2" fill="#0b0d11"/>
+    <!-- top controls -->
+    <rect x="520" y="270" width="42" height="24" rx="11" fill="url(#metalG)" stroke="#ffffff" stroke-opacity=".25" stroke-width="1.2"/>
+    <circle cx="541" cy="281" r="4.2" fill="#ff5a1f"/>
+    <rect x="280" y="272" width="52" height="22" rx="9" fill="url(#metalG)"/>
+    <path d="M290 275V291M300 275V291M310 275V291M320 275V291" stroke="#0d1015" stroke-opacity=".5" stroke-width="2"/>
+    <!-- body -->
+    <rect x="248" y="290" width="332" height="242" rx="36" fill="url(#bodyG)" stroke="url(#rimG)" stroke-width="2.5"/>
+    <rect x="253" y="295" width="322" height="232" rx="31" stroke="#ffffff" stroke-opacity=".18" stroke-width="1.4"/>
+    <path d="M252 322C252 303 267 294 288 294H540C561 294 576 303 576 322" stroke="#ffffff" stroke-opacity=".16" stroke-width="2"/>
+    <!-- grip -->
+    <rect x="488" y="304" width="86" height="218" rx="40" fill="url(#gripG)"/>
+    <g clip-path="url(#gripClip)">
+      <rect x="488" y="304" width="86" height="218" fill="url(#gripDots)"/>
+      <rect x="496" y="318" width="8" height="178" rx="4" fill="#ffffff" fill-opacity=".10"/>
+      <path d="M488 480C510 512 550 520 574 500V522H488Z" fill="#000000" fill-opacity=".25"/>
+    </g>
+    <rect x="488" y="304" width="86" height="218" rx="40" stroke="#ffffff" stroke-opacity=".12" stroke-width="1.5"/>
+    <circle cx="541" cy="326" r="9" fill="#ff5a1f" fill-opacity=".18"/>
+    <circle cx="541" cy="326" r="4" fill="#ff5a1f"/>
+    <!-- lens -->
+    <circle cx="344" cy="416" r="126" fill="url(#barrelG)" stroke="url(#rimG)" stroke-width="2.5"/>
+    <path d="M233 376A118 118 0 0 1 318 304" stroke="#ffffff" stroke-opacity=".30" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="344" cy="416" r="113" fill="#181c23"/>
+    <circle cx="344" cy="416" r="104" stroke="#0a0c10" stroke-width="6" stroke-dasharray="3 5.5" opacity=".7"/>
+    <circle cx="344" cy="416" r="97" fill="url(#barrelInner)"/>
+    <circle cx="344" cy="416" r="88" stroke="#ff5a1f" stroke-width="7.5"/>
+    <circle cx="344" cy="416" r="88" stroke="#ffffff" stroke-opacity=".16" stroke-width="1.5"/>
+    <circle cx="344" cy="416" r="78" fill="#101319" stroke="#4a5260" stroke-width="2"/>
+    <circle cx="344" cy="416" r="68" fill="#090b0f"/>
+    <circle cx="344" cy="416" r="61" fill="url(#lensGlassG)" stroke="#04060a" stroke-width="2"/>
+    <circle cx="344" cy="416" r="47" fill="url(#lensDeepG)"/>
+    <circle cx="344" cy="416" r="39" stroke="#a78bfa" stroke-opacity=".28" stroke-width="3"/>
+    <circle cx="344" cy="416" r="29" fill="#070c1c" stroke="#2f4b84" stroke-width="1.5"/>
+    <circle cx="344" cy="416" r="17" fill="#03050a"/>
+    <circle cx="344" cy="416" r="8" fill="#0d1830"/>
+    <ellipse cx="324" cy="394" rx="24" ry="13" transform="rotate(-36 324 394)" fill="#ffffff" fill-opacity=".24"/>
+    <path d="M302 390A54 54 0 0 1 358 362" stroke="#ffffff" stroke-opacity=".58" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="374" cy="444" r="8" fill="#7dd3fc" fill-opacity=".44"/>
+    <circle cx="370" cy="448" r="3.5" fill="#ffffff" fill-opacity=".72"/>
+    <circle cx="328" cy="448" r="5" fill="#ff9a5a" fill-opacity=".42"/>
+    <!-- badge -->
+    <path d="M520 506C521.2 512.5 523 514.3 529.5 515.5C523 516.7 521.2 518.5 520 525C518.8 518.5 517 516.7 510.5 515.5C517 514.3 518.8 512.5 520 506Z" fill="#ff5a1f" fill-opacity=".92"/>
+  </g>
+</g>
+<rect x="1" y="1" width="798" height="798" rx="47" stroke="#ffffff" stroke-opacity=".6" stroke-width="2"/>
+</svg>
