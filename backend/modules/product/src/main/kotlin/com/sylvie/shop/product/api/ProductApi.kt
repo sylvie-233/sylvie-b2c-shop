@@ -111,11 +111,41 @@ object PricingRules {
 /** 库存可用量端口：由 inventory 模块实现并在 app 中绑定，避免 product ↔ inventory 互相依赖。 */
 interface SkuStockPort {
     fun availableStock(skuIds: Collection<Long>): Map<Long, Int>
+
+    /** 新建 SKU 时初始化库存（幂等：已存在则忽略）。由 inventory 模块实现。 */
+    fun initStock(skuId: Long, productId: Long, stock: Int, lowStockThreshold: Int = 5) {}
 }
 
 /** 单品活动报价端口：由 marketing 模块实现并在 app 中绑定。 */
 interface ActivityOfferPort {
     fun bestOffers(skuIds: Collection<Long>): Map<Long, SkuActivityOffer>
+}
+
+/** 商品是否已被订单引用（由 order 模块实现，删除商品前校验）。 */
+interface ProductOrderUsagePort {
+    fun hasOrders(productId: Long): Boolean
+    fun hasOrdersForSku(skuId: Long): Boolean
+}
+
+/** 评价写入命令（由 app 层在调用 order.api 校验订单资格后调用 product 模块落库）。 */
+data class CreateReviewCommand(
+    val orderId: Long,
+    val orderNo: String,
+    val orderItemId: Long,
+    val productId: Long,
+    val skuId: Long,
+    val userId: Long,
+    val userNickname: String,
+    val userAvatar: String = "",
+    val rating: Int,
+    val content: String,
+    val images: List<String> = emptyList(),
+    val isAnonymous: Boolean = false,
+)
+
+interface ProductReviewCommand {
+    /** 返回新评价 ID；命中敏感词时自动进入待审核且不展示。 */
+    fun createReview(cmd: CreateReviewCommand): Long
 }
 
 interface ProductQuery {
