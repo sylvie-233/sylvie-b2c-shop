@@ -24,7 +24,7 @@ val marketingKoinModule = module {
     single<MarketingAdminQuery> { get<MarketingQueryImpl>() }
     single<MarketingStatQuery> { get<MarketingQueryImpl>() }
 
-    single { MarketingPortalService(get(), get(), get()) }
+    single { MarketingPortalService(get(), get(), get(), getOrNull()) }
     single { MarketingAdminService(get(), get(), get()) }
 
     single<ApiModule>(named("marketing-apimodule-1")) { MarketingPortalApiModule(get()) }

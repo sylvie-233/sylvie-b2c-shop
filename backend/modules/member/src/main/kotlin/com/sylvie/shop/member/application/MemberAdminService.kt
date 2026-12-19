@@ -27,6 +27,7 @@ import kotlin.math.abs
 class MemberAdminService(
     private val tokenService: TokenService,
     private val bizNoGenerator: BizNoGenerator? = null,
+    private val tagService: MemberTagService? = null,
 ) {
 
     suspend fun listMembers(
@@ -34,16 +35,28 @@ class MemberAdminService(
         status: Int?,
         startDate: String?,
         endDate: String?,
+        tagId: Long? = null,
         query: PageQuery,
     ): PageResult<MemberAdminDto> {
         if (status != null && status !in 0..1) {
             paramError("status 取值不合法", "status")
+        }
+        val tagMemberIds = if (tagId != null && tagId > 0) {
+            tagService?.resolveTagMemberIds(listOf(tagId)) ?: emptyList()
+        } else {
+            null
+        }
+        if (tagMemberIds != null && tagMemberIds.isEmpty()) {
+            return PageResult.of(emptyList(), 0, query)
         }
         return dbQuery {
             val startAt: LocalDateTime? = startDate?.takeIf { it.isNotBlank() }?.let { TimeUtils.parseDateStart(it) }
             val endAt: LocalDateTime? = endDate?.takeIf { it.isNotBlank() }?.let { TimeUtils.parseDateEnd(it) }
             if (startAt != null && endAt != null && startAt.isAfter(endAt)) {
                 paramError("开始日期不能晚于结束日期", "startDate")
+            }
+            if (tagMemberIds != null) {
+                if (tagMemberIds.isEmpty()) return@dbQuery PageResult.of(emptyList(), 0, query)
             }
             var cond: Op<Boolean> = UsrMemberTable.notDeleted() and UsrMemberTable.deletedAt.isNull()
             keyword?.trim()?.takeIf { it.isNotEmpty() }?.let { raw ->
@@ -53,13 +66,16 @@ class MemberAdminService(
             status?.let { cond = cond and (UsrMemberTable.status eq it.toShort()) }
             startAt?.let { cond = cond and (UsrMemberTable.createdAt greaterEq it) }
             endAt?.let { cond = cond and (UsrMemberTable.createdAt lessEq it) }
+            tagMemberIds?.let { cond = cond and (UsrMemberTable.id inList it) }
 
             val total = UsrMemberTable.selectAll().where { cond }.count()
-            val rows = UsrMemberTable.selectAll().where { cond }
+            val memberRows = UsrMemberTable.selectAll().where { cond }
                 .orderBy(UsrMemberTable.createdAt to SortOrder.DESC, UsrMemberTable.id to SortOrder.DESC)
                 .limit(query.safeSize)
                 .offset(query.offset)
-                .map { it.toAdminDto() }
+                .toList()
+            val tagsMap = loadTagsForMembersBlocking(memberRows.map { it[UsrMemberTable.id] })
+            val rows = memberRows.map { it.toAdminDto(tagsMap[it[UsrMemberTable.id]].orEmpty()) }
             PageResult.of(rows, total, query)
         }
     }
@@ -89,8 +105,9 @@ class MemberAdminService(
             .limit(10)
             .map { it.toLoginLogDto() }
 
+        val tagsMap = loadTagsForMembersBlocking(listOf(memberId))
         MemberDetailDto(
-            profile = memberRow.toAdminDto(),
+            profile = memberRow.toAdminDto(tagsMap[memberId].orEmpty()),
             addresses = addresses,
             pointLogs = pointLogs,
             loginLogs = loginLogs,
@@ -112,7 +129,7 @@ class MemberAdminService(
         if (newStatus == 1) {
             tokenService.revokeAll(SubjectType.MEMBER, memberId)
         }
-        return updated.toAdminDto()
+        return updated.toAdminDto(loadTagsForMembersBlocking(listOf(memberId))[memberId].orEmpty())
     }
 
     suspend fun adjustPoints(memberId: Long, req: MemberPointsRequest): MemberAdminDto {
@@ -182,7 +199,7 @@ class MemberAdminService(
                 bizCode = bizNo,
                 remarkText = reasonText,
             )
-            afterRow.toAdminDto()
+            afterRow.toAdminDto(loadTagsForMembersBlocking(listOf(memberId))[memberId].orEmpty())
         }
     }
 

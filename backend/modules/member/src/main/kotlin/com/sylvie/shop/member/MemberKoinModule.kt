@@ -1,6 +1,8 @@
 package com.sylvie.shop.member
 
 import com.sylvie.shop.member.api.MemberQuery
+import com.sylvie.shop.member.api.MemberTagRulePort
+import com.sylvie.shop.member.application.MemberTagService
 import com.sylvie.shop.member.application.CancelCooldownJob
 import com.sylvie.shop.member.application.MemberAddressService
 import com.sylvie.shop.member.application.MemberAdminService
@@ -23,8 +25,9 @@ import org.koin.core.qualifier.named
 import org.koin.dsl.module
 
 val memberKoinModule = module {
-    single { MemberQueryImpl() }
+    single { MemberQueryImpl(getOrNull<MemberTagRulePort>()) }
     single<MemberQuery> { get<MemberQueryImpl>() }
+    single { MemberTagService(getOrNull<MemberTagRulePort>()) }
 
     single {
         MemberAuthService(
@@ -47,6 +50,7 @@ val memberKoinModule = module {
         MemberAdminService(
             tokenService = get<TokenService>(),
             bizNoGenerator = getOrNull<BizNoGenerator>(),
+            tagService = get<MemberTagService>(),
         )
     }
 
@@ -55,7 +59,7 @@ val memberKoinModule = module {
 
     single<ApiModule>(named("member-apimodule-2")) { PortalAuthApiModule(get()) }
     single<ApiModule>(named("member-apimodule-3")) { PortalMemberApiModule(get(), get()) }
-    single<ApiModule>(named("member-apimodule-4")) { AdminMemberApiModule(get()) }
+    single<ApiModule>(named("member-apimodule-4")) { AdminMemberApiModule(get(), get()) }
 }
 
 // 启动引导入口：app 可通过 Koin 扩展或 get<MemberAuthService>().bootstrapDemoMember() 调用

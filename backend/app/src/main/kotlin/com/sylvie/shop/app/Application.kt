@@ -1,6 +1,7 @@
 package com.sylvie.shop.app
 
 import com.sylvie.shop.aftersale.aftersaleKoinModule
+import com.sylvie.shop.app.aggregator.MemberTagRulePortImpl
 import com.sylvie.shop.app.aggregator.NotificationEventHandler
 import com.sylvie.shop.app.aggregator.PortalHomeApiModule
 import com.sylvie.shop.app.aggregator.PortalPaymentApiModule
@@ -11,6 +12,7 @@ import com.sylvie.shop.csc.cscKoinModule
 import com.sylvie.shop.inventory.inventoryKoinModule
 import com.sylvie.shop.marketing.marketingKoinModule
 import com.sylvie.shop.member.MemberAuthService
+import com.sylvie.shop.member.api.MemberTagRulePort
 import com.sylvie.shop.member.memberKoinModule
 import com.sylvie.shop.order.orderKoinModule
 import com.sylvie.shop.payment.paymentKoinModule
@@ -55,6 +57,7 @@ private val log = LoggerFactory.getLogger("Application")
 
 /** app 层聚合路由与事件处理器装配。 */
 fun appKoinModule() = module {
+    single<MemberTagRulePort> { MemberTagRulePortImpl(get()) }
     single<EventHandler>(named("app-eventhandler-1")) { NotificationEventHandler(get(), get(), get()) }
     single<ApiModule>(named("app-apimodule-2")) { PortalHomeApiModule(get(), get(), getOrNull<CacheClient>()) }
     single<ApiModule>(named("app-apimodule-3")) { PortalPaymentApiModule(get(), get(), get<OutboxDispatcher>()) }

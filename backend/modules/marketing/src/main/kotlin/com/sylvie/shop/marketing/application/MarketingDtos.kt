@@ -184,6 +184,7 @@ data class CouponRecordAdminDto(
 data class CouponGrantRequest(
     val userIds: List<Long>? = null,
     val mobiles: List<String>? = null,
+    val tagIds: List<Long>? = null,
     @Serializable(with = FlexibleBooleanSerializer::class)
     val allUsers: Boolean = false,
 )

@@ -4557,6 +4557,59 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/member-tags": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 会员标签列表 */
+        get: operations["adminMemberTagList"];
+        put?: never;
+        /** 新增会员标签 */
+        post: operations["adminMemberTagCreate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/member-tags/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** 修改会员标签 */
+        put: operations["adminMemberTagUpdate"];
+        post?: never;
+        /** 删除会员标签 */
+        delete: operations["adminMemberTagDelete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/members/{id}/tags": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** 调整会员标签 */
+        put: operations["adminMemberAssignTags"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -5603,6 +5656,8 @@ export interface components {
              * @example 2026-12-19T10:30:00+08:00
              */
             createdAt: string;
+            /** @description 会员标签列表 */
+            tags?: components["schemas"]["MemberTagBriefDto"][];
         };
         /** @description 会员登录日志 */
         LoginLogDto: {
@@ -10018,6 +10073,8 @@ export interface components {
             userIds?: number[] | null;
             /** @description 定向发放的手机号列表 */
             mobiles?: string[] | null;
+            /** @description 按会员标签定向发放的标签 ID 列表 */
+            tagIds?: number[] | null;
             /**
              * @description 是否向全部会员发放（兼容 true/false 与 0/1）
              * @default false
@@ -12662,6 +12719,94 @@ export interface components {
             page: number;
             /** Format: int32 */
             size: number;
+        };
+        /** @description 会员标签摘要 */
+        MemberTagBriefDto: {
+            /** Format: int64 */
+            id: number;
+            /** @description 标签名称 */
+            name: string;
+            /** @description 标签色值 */
+            color: string;
+            /**
+             * Format: int32
+             * @description 规则类型：0手动 1N天未下单
+             */
+            ruleType: number;
+        };
+        /** @description 会员标签 */
+        MemberTagDto: {
+            /** Format: int64 */
+            id: number;
+            /** @description 标签名称 */
+            name: string;
+            /** @description 标签色值 */
+            color: string;
+            /**
+             * Format: int32
+             * @description 规则类型：0手动 1N天未下单
+             */
+            ruleType: number;
+            /** @description 规则说明 */
+            ruleTypeText: string;
+            /**
+             * Format: int32
+             * @description 规则天数
+             */
+            ruleDays: number;
+            /** Format: int32 */
+            sort: number;
+            /**
+             * Format: int32
+             * @description 状态：0停用 1启用
+             */
+            status: number;
+            /** @description 备注 */
+            remark: string;
+            /**
+             * Format: int32
+             * @description 命中的会员数
+             */
+            memberCount: number;
+            /** @description 创建时间 */
+            createdAt: string;
+        };
+        /** @description 会员标签保存请求 */
+        MemberTagSaveRequest: {
+            /** @description 标签名称（1-16 字） */
+            name?: string;
+            /** @description 标签色值 */
+            color?: string;
+            /**
+             * Format: int32
+             * @description 规则类型：0手动 1N天未下单
+             * @default 0
+             */
+            ruleType: number;
+            /**
+             * Format: int32
+             * @description 未下单天数（ruleType=1）
+             * @default 0
+             */
+            ruleDays: number;
+            /**
+             * Format: int32
+             * @default 0
+             */
+            sort: number;
+            /**
+             * Format: int32
+             * @description 状态：0停用 1启用
+             * @default 1
+             */
+            status: number;
+            /** @description 备注 */
+            remark?: string;
+        };
+        /** @description 会员标签分配请求 */
+        MemberTagsAssignRequest: {
+            /** @description 标签 ID 列表（仅手动标签） */
+            tagIds?: number[];
         };
     };
     responses: never;
@@ -16961,6 +17106,8 @@ export interface operations {
                 startDate?: string;
                 /** @description 注册结束日期（yyyy-MM-dd） */
                 endDate?: string;
+                /** @description 按会员标签筛选 */
+                tagId?: number;
                 /** @description 页码，从 1 开始，默认 1 */
                 page?: number;
                 /** @description 每页条数，默认 20，上限 100 */
@@ -22056,6 +22203,170 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description 错误响应（HTTP 状态码表达协议层，响应体为统一 ApiError） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    adminMemberTagList: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 成功 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MemberTagDto"][];
+                };
+            };
+            /** @description 错误响应（HTTP 状态码表达协议层，响应体为统一 ApiError） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    adminMemberTagCreate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MemberTagSaveRequest"];
+            };
+        };
+        responses: {
+            /** @description 成功 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MemberTagDto"];
+                };
+            };
+            /** @description 错误响应（HTTP 状态码表达协议层，响应体为统一 ApiError） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    adminMemberTagUpdate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description 标签 ID */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MemberTagSaveRequest"];
+            };
+        };
+        responses: {
+            /** @description 成功 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MemberTagDto"];
+                };
+            };
+            /** @description 错误响应（HTTP 状态码表达协议层，响应体为统一 ApiError） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    adminMemberTagDelete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description 标签 ID */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 成功 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description 错误响应（HTTP 状态码表达协议层，响应体为统一 ApiError） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    adminMemberAssignTags: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description 会员 ID */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MemberTagsAssignRequest"];
+            };
+        };
+        responses: {
+            /** @description 成功 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MemberAdminDto"];
+                };
             };
             /** @description 错误响应（HTTP 状态码表达协议层，响应体为统一 ApiError） */
             default: {

@@ -349,9 +349,11 @@ class MarketingAdminService(
 
         val rawUserIds = req.userIds.orEmpty().filter { it > 0 }.distinct()
         val rawMobiles = req.mobiles.orEmpty().map { it.trim() }.filter { it.isNotEmpty() }.distinct()
-        if (!req.allUsers && rawUserIds.isEmpty() && rawMobiles.isEmpty()) {
+        val rawTagIds = req.tagIds.orEmpty().filter { it > 0 }.distinct()
+        if (!req.allUsers && rawUserIds.isEmpty() && rawMobiles.isEmpty() && rawTagIds.isEmpty()) {
             paramError("请指定发放对象", "userIds")
         }
+        val tagUserIds = if (rawTagIds.isNotEmpty()) memberQuery.memberIdsByTagIds(rawTagIds) else emptyList()
         val targets = mutableListOf<GrantTarget>()
         val seenUserIds = mutableSetOf<Long>()
         if (req.allUsers) {
@@ -364,6 +366,11 @@ class MarketingAdminService(
         rawUserIds.forEach { uid ->
             if (seenUserIds.add(uid)) {
                 targets += GrantTarget(uid.toString(), uid)
+            }
+        }
+        tagUserIds.forEach { uid ->
+            if (uid > 0 && seenUserIds.add(uid)) {
+                targets += GrantTarget("标签会员#$uid", uid)
             }
         }
         rawMobiles.forEach { mobile ->

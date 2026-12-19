@@ -170,6 +170,45 @@ data class FootprintDto(
 )
 
 @Serializable
+data class MemberTagBriefDto(
+    val id: Long = 0,
+    val name: String = "",
+    val color: String = "",
+    val ruleType: Int = 0,
+)
+
+@Serializable
+data class MemberTagDto(
+    val id: Long = 0,
+    val name: String = "",
+    val color: String = "",
+    val ruleType: Int = 0,
+    val ruleTypeText: String = "",
+    val ruleDays: Int = 0,
+    val sort: Int = 0,
+    val status: Int = 0,
+    val remark: String = "",
+    val memberCount: Int = 0,
+    val createdAt: String = "",
+)
+
+@Serializable
+data class MemberTagSaveRequest(
+    val name: String = "",
+    val color: String = "",
+    val ruleType: Int = 0,
+    val ruleDays: Int = 0,
+    val sort: Int = 0,
+    val status: Int = 1,
+    val remark: String = "",
+)
+
+@Serializable
+data class MemberTagsAssignRequest(
+    val tagIds: List<Long> = emptyList(),
+)
+
+@Serializable
 data class MemberAdminDto(
     val id: Long,
     val mobile: String,
@@ -183,6 +222,7 @@ data class MemberAdminDto(
     val registerSource: Int = 0,
     val lastLoginAt: String? = null,
     val createdAt: String = "",
+    val tags: List<MemberTagBriefDto> = emptyList(),
 )
 
 @Serializable

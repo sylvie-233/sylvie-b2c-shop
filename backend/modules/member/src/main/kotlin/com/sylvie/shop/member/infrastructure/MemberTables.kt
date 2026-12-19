@@ -67,3 +67,20 @@ object UsrLoginLogTable : BaseTable("usr_login_log") {
     val loginType = short("login_type")
     val success = short("success")
 }
+
+// 会员标签
+object UsrMemberTagTable : BaseTable("usr_member_tag") {
+    val name = varchar("name", 32)
+    val color = varchar("color", 16)
+    val ruleType = short("rule_type")
+    val ruleDays = integer("rule_days")
+    val sort = integer("sort")
+    val status = short("status")
+    val remark = varchar("remark", 255)
+}
+
+// 会员-标签关联
+object UsrMemberTagRelTable : BaseTable("usr_member_tag_rel") {
+    val memberId = long("member_id")
+    val tagId = long("tag_id")
+}

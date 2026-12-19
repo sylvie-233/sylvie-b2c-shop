@@ -58,4 +58,13 @@ interface MemberQuery {
     fun grantPoints(userId: Long, points: Int, bizNo: String, remark: String)
 
     fun isNewUserWithinDays(userId: Long, days: Int): Boolean
+
+    /** 按标签解析会员 ID 列表（手动标签取关联，规则标签按规则实时计算）。 */
+    fun memberIdsByTagIds(tagIds: Collection<Long>): List<Long>
+}
+
+/** 会员规则标签计算端口（由 app 层结合订单数据实现，避免 member 反向依赖 order）。 */
+interface MemberTagRulePort {
+    /** 从候选会员中筛选符合规则的会员：ruleType=1 表示近 ruleDays 天未下单。 */
+    fun filterMemberIdsByRule(ruleType: Int, ruleDays: Int, candidateIds: List<Long>): List<Long>
 }

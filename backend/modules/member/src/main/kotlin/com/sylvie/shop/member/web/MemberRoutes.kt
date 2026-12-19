@@ -13,11 +13,15 @@ import com.sylvie.shop.member.application.MemberPointsRequest
 import com.sylvie.shop.member.application.MemberProfileService
 import com.sylvie.shop.member.application.MemberRegisterRequest
 import com.sylvie.shop.member.application.MemberStatusRequest
+import com.sylvie.shop.member.application.MemberTagSaveRequest
+import com.sylvie.shop.member.application.MemberTagService
+import com.sylvie.shop.member.application.MemberTagsAssignRequest
 import com.sylvie.shop.member.application.RefreshTokenRequest
 import com.sylvie.shop.member.application.SmsCodeRequest
 import com.sylvie.shop.member.application.UpdateProfileRequest
 import com.sylvie.shop.platform.web.ApiModule
 import com.sylvie.shop.platform.web.adminGet
+import com.sylvie.shop.platform.web.adminDelete
 import com.sylvie.shop.platform.web.adminPost
 import com.sylvie.shop.platform.web.adminPut
 import com.sylvie.shop.platform.web.body
@@ -132,7 +136,10 @@ class PortalMemberApiModule(
 }
 
 // 后台会员管理：/api/admin/members
-class AdminMemberApiModule(private val adminService: MemberAdminService) : ApiModule {
+class AdminMemberApiModule(
+    private val adminService: MemberAdminService,
+    private val tagService: MemberTagService,
+) : ApiModule {
     override val basePath: String = "/api/admin"
 
     override fun Route.register() {
@@ -142,6 +149,7 @@ class AdminMemberApiModule(private val adminService: MemberAdminService) : ApiMo
                 status = queryInt("status"),
                 startDate = query("startDate"),
                 endDate = query("endDate"),
+                tagId = queryLong("tagId"),
                 query = queryPage(),
             )
         }
@@ -166,6 +174,37 @@ class AdminMemberApiModule(private val adminService: MemberAdminService) : ApiMo
         }
         adminGet("/members/{id}/point-logs", "member:view", "会员管理") {
             adminService.listPointLogs(longParam("id"), queryPage())
+        }
+        adminPut("/members/{id}/tags", "member:manage", "会员管理", "调整会员标签") {
+            val memberId = longParam("id")
+            val req = body<MemberTagsAssignRequest>()
+            val tags = tagService.assignMemberTags(memberId, req.tagIds)
+            opObjectId = memberId.toString()
+            opSummary = "调整会员 #$memberId 标签为：${tags.joinToString("、") { it.name }.ifEmpty { "无" }}"
+            adminService.getMemberDetail(memberId).profile
+        }
+        adminGet("/member-tags", "member:view", "会员管理") {
+            tagService.listTags()
+        }
+        adminPost("/member-tags", "member:manage", "会员管理", "新增会员标签") {
+            val created = tagService.createTag(body<MemberTagSaveRequest>())
+            opObjectId = created.id.toString()
+            opSummary = "新增会员标签 ${created.name}"
+            created
+        }
+        adminPut("/member-tags/{id}", "member:manage", "会员管理", "修改会员标签") {
+            val id = longParam("id")
+            val updated = tagService.updateTag(id, body<MemberTagSaveRequest>())
+            opObjectId = id.toString()
+            opSummary = "修改会员标签 ${updated.name}"
+            updated
+        }
+        adminDelete("/member-tags/{id}", "member:manage", "会员管理", "删除会员标签") {
+            val id = longParam("id")
+            tagService.deleteTag(id)
+            opObjectId = id.toString()
+            opSummary = "删除会员标签 #$id"
+            null
         }
     }
 }

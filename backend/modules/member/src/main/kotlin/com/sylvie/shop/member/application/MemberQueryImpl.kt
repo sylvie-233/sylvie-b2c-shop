@@ -2,6 +2,7 @@ package com.sylvie.shop.member.application
 
 import com.sylvie.shop.member.api.AddressSnapshot
 import com.sylvie.shop.member.api.MemberQuery
+import com.sylvie.shop.member.api.MemberTagRulePort
 import com.sylvie.shop.member.api.MemberSnapshot
 import com.sylvie.shop.member.api.PointsDeductResult
 import com.sylvie.shop.member.infrastructure.UsrAddressTable
@@ -46,7 +47,9 @@ internal fun ResultRow.toAddressSnapshot(): AddressSnapshot = AddressSnapshot(
     tag = this[UsrAddressTable.tag],
 )
 
-class MemberQueryImpl : MemberQuery {
+class MemberQueryImpl(
+    private val tagRulePort: MemberTagRulePort? = null,
+) : MemberQuery {
     private val log = LoggerFactory.getLogger(MemberQueryImpl::class.java)
 
     override fun getMember(userId: Long): MemberSnapshot? = dbTxBlocking {
@@ -304,4 +307,7 @@ class MemberQueryImpl : MemberQuery {
         val result: PointsDeductResult,
         val retry: Boolean = false,
     )
+
+    override fun memberIdsByTagIds(tagIds: Collection<Long>): List<Long> =
+        resolveTagMemberIdsBlocking(tagIds, tagRulePort)
 }

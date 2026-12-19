@@ -4,6 +4,7 @@ import com.sylvie.shop.marketing.infrastructure.MktActivityItemTable
 import com.sylvie.shop.marketing.infrastructure.MktActivityTable
 import com.sylvie.shop.marketing.infrastructure.MktCouponRecordTable
 import com.sylvie.shop.marketing.infrastructure.MktCouponTable
+import com.sylvie.shop.member.api.MemberQuery
 import com.sylvie.shop.platform.cache.CacheClient
 import com.sylvie.shop.platform.common.BizNoGenerator
 import com.sylvie.shop.platform.common.ErrorCodes
@@ -37,6 +38,7 @@ class MarketingPortalService(
     private val productQuery: ProductQuery,
     private val bizNoGenerator: BizNoGenerator,
     private val cache: CacheClient,
+    private val memberQuery: MemberQuery? = null,
 ) {
 
     // ==================== 优惠券 ====================
@@ -104,6 +106,10 @@ class MarketingPortalService(
     }
 
     suspend fun claim(userId: Long, couponId: Long): CouponRecordDto {
+        val member = memberQuery?.getMember(userId)
+        if (member != null && member.isBlacklisted) {
+            bizError(ErrorCodes.BLACKLISTED, "账号已被禁用，暂无法领取优惠券")
+        }
         return dbTx {
             val now = TimeUtils.now()
             val coupon = MktCouponTable.selectAll()

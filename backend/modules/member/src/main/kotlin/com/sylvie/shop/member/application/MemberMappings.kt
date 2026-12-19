@@ -92,7 +92,7 @@ internal fun MemberRecord.toProfileDto(): MemberProfileDto = MemberProfileDto(
     createdAt = TimeUtils.formatIsoRequired(createdAt),
 )
 
-internal fun ResultRow.toAdminDto(): MemberAdminDto = MemberAdminDto(
+internal fun ResultRow.toAdminDto(tags: List<MemberTagBriefDto> = emptyList()): MemberAdminDto = MemberAdminDto(
     id = this[UsrMemberTable.id],
     mobile = this[UsrMemberTable.mobile],
     nickname = this[UsrMemberTable.nickname],
@@ -105,6 +105,7 @@ internal fun ResultRow.toAdminDto(): MemberAdminDto = MemberAdminDto(
     registerSource = this[UsrMemberTable.registerSource].toInt(),
     lastLoginAt = TimeUtils.formatIso(this[UsrMemberTable.lastLoginAt]),
     createdAt = TimeUtils.formatIsoRequired(this[UsrMemberTable.createdAt]),
+    tags = tags,
 )
 
 internal fun ResultRow.toAddressDto(): AddressDto = AddressDto(
