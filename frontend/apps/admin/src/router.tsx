@@ -179,7 +179,7 @@ export const router = createBrowserRouter([
           { path: 'system/dicts', element: guard('system:dict', <DictsPage />) },
           {
             path: 'system/templates',
-            element: guard('system:templates', <TemplatesPage />),
+            element: guard('system:template', <TemplatesPage />),
           },
 
           { path: '*', element: <NotFoundPage /> },
