@@ -1,0 +1,16 @@
+.git
+.gitignore
+.gradle
+**/.gradle
+.kotlin
+**/.kotlin
+build
+**/build
+build-logic/.gradle
+build-logic/build
+*.log
+**/*.log
+**/.env
+**/.env.*
+!**/.env.example
+README.md

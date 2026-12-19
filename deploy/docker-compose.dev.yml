@@ -6,11 +6,11 @@ services:
     container_name: shop-mysql
     restart: unless-stopped
     ports:
-      - "3306:3306"                     # 若本机已有 MySQL 占用，改 3307:3306
+      - "${MYSQL_PORT:-3306}:3306"      # 若本机已有 MySQL 占用，在 deploy/.env 改 MYSQL_PORT=3307
     environment:
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root123456}
-      MYSQL_DATABASE: sylvie_shop_dev
-      MYSQL_USER: shop
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-sylvie_shop_dev}
+      MYSQL_USER: ${MYSQL_USER:-shop}
       MYSQL_PASSWORD: ${MYSQL_PASSWORD:-shop123456}
       TZ: Asia/Shanghai
     command:
@@ -24,7 +24,7 @@ services:
       - mysql-data:/var/lib/mysql
       - ./mysql/init:/docker-entrypoint-initdb.d:ro
     healthcheck:
-      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p\"$$MYSQL_ROOT_PASSWORD\" --silent"]
       interval: 10s
       timeout: 5s
       retries: 10
@@ -35,7 +35,7 @@ services:
     container_name: shop-redis
     restart: unless-stopped
     ports:
-      - "6379:6379"
+      - "${REDIS_PORT:-6379}:6379"
     environment:
       REDIS_PASSWORD: ${REDIS_PASSWORD:-redis123456}
     command:
@@ -61,8 +61,8 @@ services:
     container_name: shop-rustfs
     restart: unless-stopped
     ports:
-      - "9000:9000"                     # S3 API
-      - "9001:9001"                     # 控制台
+      - "${RUSTFS_PORT:-9000}:9000"     # S3 API
+      - "${RUSTFS_CONSOLE_PORT:-9001}:9001"  # 控制台
     environment:
       RUSTFS_ACCESS_KEY: ${RUSTFS_ACCESS_KEY:-sylvieadmin}
       RUSTFS_SECRET_KEY: ${RUSTFS_SECRET_KEY:-sylvieadmin123}
@@ -71,9 +71,17 @@ services:
       RUSTFS_CONSOLE_ENABLE: "true"
       RUSTFS_VOLUMES: /data
       RUSTFS_OBS_LOGGER_LEVEL: info
+      TZ: Asia/Shanghai
     volumes:
       - rustfs-data:/data
     command: ["/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:9000/health >/dev/null || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+    stop_grace_period: 15s
 
   nginx:
     image: nginx:1.29

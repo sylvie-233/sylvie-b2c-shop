@@ -1,0 +1,237 @@
+# ============================================================================
+# Sylvie B2C 商城 · 全栈镜像编排（单机 / 预发）
+#   MySQL 8.0 + Redis 7.4 + RustFS + API（Kotlin/Ktor）+ Web（Next.js）+ Admin（React/Nginx）
+#
+# 推荐通过根目录 manage.ps1 操作：
+#   pwsh ./manage.ps1 up        # 构建镜像并启动全部服务（等待健康检查）
+#   pwsh ./manage.ps1 status    # 查看容器状态与访问地址
+#   pwsh ./manage.ps1 logs -Target api -Follow
+#   pwsh ./manage.ps1 down      # 停止并移除容器（保留数据卷）
+#
+# 也可直接执行：
+#   docker compose -f deploy/docker-compose.yml up -d --build
+#
+# 说明：
+# - 与 deploy/docker-compose.dev.yml 同属 compose 项目 sylvie-shop，共享数据卷与中间件容器；
+#   dev 文件仅启动中间件供本机调试，本文件额外包含 api / web / admin 三个应用镜像。
+# - 后端启动时由 Flyway 自动迁移建表与写入种子数据，首次启动无需手工导入 SQL。
+# - 默认允许浏览器直传 RustFS（STORAGE_PUBLIC_ENDPOINT 指向宿主机映射端口）；
+#   远程部署时请把 STORAGE_PUBLIC_ENDPOINT / STORAGE_PUBLIC_BASE_URL 改为浏览器可达地址，
+#   并替换 MySQL 密码、JWT/AES 与 RustFS 密钥。
+# - 环境变量可写入 deploy/.env（参考 deploy/.env.example）。
+# ============================================================================
+name: sylvie-shop
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: shop-mysql
+    restart: unless-stopped
+    ports:
+      - "${MYSQL_PORT:-3306}:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root123456}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-sylvie_shop_dev}
+      MYSQL_USER: ${MYSQL_USER:-shop}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-shop123456}
+      TZ: Asia/Shanghai
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_0900_ai_ci
+      - --default-time-zone=+08:00
+      - --lower_case_table_names=1
+      - --max_connections=500
+      - --innodb-buffer-pool-size=512M
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./mysql/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p\"$$MYSQL_ROOT_PASSWORD\" --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 40s
+    stop_grace_period: 30s
+
+  redis:
+    image: redis:7.4-alpine
+    container_name: shop-redis
+    restart: unless-stopped
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-redis123456}
+    command:
+      - redis-server
+      - --appendonly
+      - "yes"
+      - --requirepass
+      - ${REDIS_PASSWORD:-redis123456}
+      - --maxmemory
+      - 256mb
+      - --maxmemory-policy
+      - volatile-lru
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli -a \"$$REDIS_PASSWORD\" ping | grep PONG"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    stop_grace_period: 10s
+
+  rustfs:
+    # RustFS 仅发布 latest，按 digest 锁定，避免镜像漂移
+    image: rustfs/rustfs:latest@sha256:b81d16a90ee25bd9511280127ca1471788c6e874cf0f0da759645f46b2dc1d74
+    container_name: shop-rustfs
+    restart: unless-stopped
+    ports:
+      - "${RUSTFS_PORT:-9000}:9000"          # S3 API（浏览器预签名直传也走这里）
+      - "${RUSTFS_CONSOLE_PORT:-9001}:9001"  # 控制台
+    environment:
+      RUSTFS_ACCESS_KEY: ${RUSTFS_ACCESS_KEY:-sylvieadmin}
+      RUSTFS_SECRET_KEY: ${RUSTFS_SECRET_KEY:-sylvieadmin123}
+      RUSTFS_ADDRESS: 0.0.0.0:9000
+      RUSTFS_CONSOLE_ADDRESS: 0.0.0.0:9001
+      RUSTFS_CONSOLE_ENABLE: "true"
+      RUSTFS_VOLUMES: /data
+      RUSTFS_OBS_LOGGER_LEVEL: info
+      TZ: Asia/Shanghai
+    volumes:
+      - rustfs-data:/data
+    command: ["/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:9000/health >/dev/null || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+    stop_grace_period: 15s
+
+  api:
+    build:
+      context: ../backend
+      dockerfile: Dockerfile
+    image: sylvie-b2c-shop-api:local
+    container_name: shop-api
+    restart: unless-stopped
+    init: true
+    environment:
+      TZ: Asia/Shanghai
+      APP_HOST: 0.0.0.0
+      APP_PORT: 8081
+      DB_URL: "jdbc:mysql://mysql:3306/${MYSQL_DATABASE:-sylvie_shop_dev}?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&useSSL=false"
+      DB_USER: ${MYSQL_USER:-shop}
+      DB_PASSWORD: ${MYSQL_PASSWORD:-shop123456}
+      DB_POOL_SIZE: ${DB_POOL_SIZE:-20}
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-redis123456}
+      REDIS_DATABASE: ${REDIS_DATABASE:-0}
+      JWT_SECRET: ${JWT_SECRET:-sylvie-b2c-shop-dev-jwt-secret-change-me-please-2026}
+      JWT_ADMIN_SECRET: ${JWT_ADMIN_SECRET:-sylvie-b2c-shop-dev-admin-jwt-secret-change-me-2026}
+      AES_KEY: ${AES_KEY:-0123456789abcdef0123456789abcdef}
+      # 容器内网访问 RustFS 用 STORAGE_ENDPOINT；浏览器直传/读图用 STORAGE_PUBLIC_ENDPOINT 生成预签名 URL
+      STORAGE_ENDPOINT: http://rustfs:9000
+      STORAGE_PUBLIC_ENDPOINT: ${STORAGE_PUBLIC_ENDPOINT:-http://127.0.0.1:9000}
+      STORAGE_ACCESS_KEY: ${RUSTFS_ACCESS_KEY:-sylvieadmin}
+      STORAGE_SECRET_KEY: ${RUSTFS_SECRET_KEY:-sylvieadmin123}
+      STORAGE_BUCKET: ${STORAGE_BUCKET:-sylvie-shop-dev}
+      # 留空时由后端按 STORAGE_PUBLIC_ENDPOINT + STORAGE_BUCKET 自动派生
+      STORAGE_PUBLIC_BASE_URL: "${STORAGE_PUBLIC_BASE_URL:-}"
+      STORAGE_PUBLIC_READ: ${STORAGE_PUBLIC_READ:-true}
+      STORAGE_CORS_ALLOWED_ORIGINS: "${STORAGE_CORS_ALLOWED_ORIGINS:-*}"
+      # 允许跨域访问 API 的浏览器来源；* 表示放行任意来源（Bearer Token 鉴权，不依赖 Cookie），生产建议按域名收敛
+      APP_CORS_ALLOWED_ORIGINS: "${APP_CORS_ALLOWED_ORIGINS:-*}"
+      ADMIN_DEFAULT_PASSWORD: ${ADMIN_DEFAULT_PASSWORD:-Admin@123456}
+      PAY_PROVIDER: ${PAY_PROVIDER:-mock}
+      SMS_PROVIDER: ${SMS_PROVIDER:-mock}
+      LOGISTICS_PROVIDER: ${LOGISTICS_PROVIDER:-mock}
+      JOBS_ENABLED: ${JOBS_ENABLED:-true}
+      DEV_RETURN_SMS_CODE: ${DEV_RETURN_SMS_CODE:-true}
+    ports:
+      - "${API_PORT:-8081}:8081"
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      rustfs:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8081/health/ready || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 40s
+    stop_grace_period: 20s
+
+  web:
+    build:
+      context: ../frontend
+      dockerfile: apps/web/Dockerfile
+      args:
+        NPM_REGISTRY: ${NPM_REGISTRY:-https://registry.npmmirror.com}
+        # Next rewrites 在构建期固化，Docker 网络内通过服务名访问后端
+        API_BASE_URL: http://api:8081
+    image: sylvie-b2c-shop-web:local
+    container_name: shop-web
+    restart: unless-stopped
+    init: true
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      HOSTNAME: 0.0.0.0
+      TZ: Asia/Shanghai
+      # 运行时 RSC 服务端渲染访问后端
+      API_BASE_URL: http://api:8081
+    ports:
+      - "${WEB_PORT:-3000}:3000"
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3000/').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 15s
+    stop_grace_period: 10s
+
+  admin:
+    build:
+      context: ../frontend
+      dockerfile: apps/admin/Dockerfile
+      args:
+        NPM_REGISTRY: ${NPM_REGISTRY:-https://registry.npmmirror.com}
+        # 后台预览按钮跳转的前台地址（远程部署改为浏览器可达的 Web 地址）
+        WEB_URL: ${WEB_PUBLIC_URL:-http://localhost:3000}
+    image: sylvie-b2c-shop-admin:local
+    container_name: shop-admin
+    restart: unless-stopped
+    init: true
+    environment:
+      TZ: Asia/Shanghai
+    ports:
+      - "${ADMIN_PORT:-5173}:80"
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1/health >/dev/null || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 10s
+    stop_grace_period: 10s
+
+volumes:
+  mysql-data:
+  redis-data:
+  rustfs-data:

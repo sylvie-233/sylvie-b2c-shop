@@ -1,0 +1,8 @@
+# 跨平台换行约束：Linux 容器构建脚本必须保持 LF
+gradlew text eol=lf
+*.sh text eol=lf
+*.bat text eol=crlf
+Dockerfile text eol=lf
+*.conf text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
