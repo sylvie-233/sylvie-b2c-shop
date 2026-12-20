@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- 自研品牌标记：购物袋 + S 形提手 -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M36,42h36a4,4 0,0 1,4 4l3,29a6,6 0,0 1,-6 7H35a6,6 0,0 1,-6 -7l3,-29a4,4 0,0 1,4 -4z" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FF5A1F"
+        android:strokeWidth="5"
+        android:strokeLineCap="round"
+        android:pathData="M43,44v-7a11,11 0,0 1,22 0v7" />
+    <path
+        android:fillColor="#FF5A1F"
+        android:pathData="M54,56c-4.5,0 -8,2.4 -8,5.6 0,3 2.3,4.6 6.4,5.6 2.7,0.7 3.5,1.3 3.5,2.3 0,1.2 -1.4,2 -3.9,2 -2.7,0 -5.1,-0.9 -6.9,-2.2l-1.8,3.6c2.2,1.5 5.1,2.5 8.5,2.5 5,0 8.4,-2.4 8.4,-6 0,-3.2 -2.3,-4.9 -6.6,-5.9 -2.6,-0.6 -3.4,-1.2 -3.4,-2.1 0,-1 1.2,-1.7 3.4,-1.7 2.1,0 4.2,0.6 5.8,1.6l1.8,-3.6c-2,-1.2 -4.6,-1.9 -7.2,-1.9z" />
+</vector>
