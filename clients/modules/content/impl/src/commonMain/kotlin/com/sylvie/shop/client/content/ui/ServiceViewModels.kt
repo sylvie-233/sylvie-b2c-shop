@@ -141,7 +141,7 @@ class ServiceViewModel(
         _state.update {
             it.copy(
                 showTicketSheet = true,
-                ticketType = 0,
+                ticketType = if (initialOrderNo.isNullOrBlank()) 0 else 3,
                 orderNo = initialOrderNo.orEmpty(),
                 description = "",
                 contact = "",
@@ -156,7 +156,7 @@ class ServiceViewModel(
         _state.update { it.copy(showTicketSheet = false) }
     }
 
-    fun setType(type: Int) = _state.update { it.copy(ticketType = type.coerceIn(0, 2), fieldErrors = it.fieldErrors - "type") }
+    fun setType(type: Int) = _state.update { it.copy(ticketType = type.coerceIn(0, 3), fieldErrors = it.fieldErrors - "type") }
     fun setOrderNo(value: String) = _state.update { it.copy(orderNo = value.take(32), fieldErrors = it.fieldErrors - "orderNo") }
     fun setDescription(value: String) = _state.update { it.copy(description = value.take(DESCRIPTION_MAX), fieldErrors = it.fieldErrors - "description") }
     fun setContact(value: String) = _state.update { it.copy(contact = value.take(64), fieldErrors = it.fieldErrors - "contact") }

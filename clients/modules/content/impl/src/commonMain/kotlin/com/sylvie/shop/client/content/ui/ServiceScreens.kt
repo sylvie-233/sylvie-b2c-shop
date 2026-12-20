@@ -420,7 +420,7 @@ private fun NewTicketSheet(
                 Text("问题类型", fontSize = 12.sp, fontWeight = FontWeight.Medium, color = SylvieColors.textSecondary)
                 Spacer(Modifier.height(6.dp))
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf(0 to "投诉", 1 to "咨询", 2 to "建议").forEach { (value, label) ->
+                    listOf(0 to "投诉", 1 to "咨询", 2 to "建议", 3 to "售后协助").forEach { (value, label) ->
                         SelectableChip(label = label, selected = state.ticketType == value) { onTypeChange(value) }
                     }
                 }

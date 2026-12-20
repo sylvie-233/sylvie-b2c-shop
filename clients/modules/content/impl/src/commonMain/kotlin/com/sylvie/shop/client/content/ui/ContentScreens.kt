@@ -228,6 +228,8 @@ fun HelpScreen() {
     val expanded = LocalLayoutMode.current == LayoutMode.Expanded
     val listState = rememberLazyListState()
 
+    LaunchedEffect(Unit) { viewModel.onEnter() }
+
     Box(modifier = Modifier.fillMaxSize().background(SylvieColors.surfaceSubtle), contentAlignment = Alignment.TopCenter) {
         Column(
             modifier = Modifier
@@ -290,7 +292,8 @@ fun HelpScreen() {
                             LoadMoreFooter(
                                 loading = state.loadingMore,
                                 hasMore = state.articles.size.toLong() < state.total,
-                                onRetry = { viewModel.loadMore() },
+                                error = state.loadMoreError,
+                                onRetry = { viewModel.retryLoadMore() },
                             )
                         }
                     }
@@ -301,7 +304,7 @@ fun HelpScreen() {
 
     LoadMoreEffect(
         listState = listState,
-        enabled = !state.loading && !state.loadingMore && state.articles.isNotEmpty() && state.articles.size.toLong() < state.total,
+        enabled = !state.loading && !state.loadingMore && state.loadMoreError == null && state.articles.isNotEmpty() && state.articles.size.toLong() < state.total,
         onLoadMore = { viewModel.loadMore() },
     )
 }

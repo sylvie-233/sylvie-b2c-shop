@@ -100,6 +100,7 @@ data class HelpUiState(
     val page: Int = 1,
     val loading: Boolean = true,
     val loadingMore: Boolean = false,
+    val loadMoreError: String? = null,
     val error: String? = null,
 )
 
@@ -110,9 +111,13 @@ class HelpViewModel(
     val state: StateFlow<HelpUiState> = _state.asStateFlow()
 
     private var searchJob: Job? = null
+    private var requestJob: Job? = null
+    private var loadMoreJob: Job? = null
+    private var requestSeq = 0L
 
-    init {
-        loadCategories()
+    /** 进入帮助中心页面时调用：首次加载分类，并按当前筛选刷新文章列表。 */
+    fun onEnter() {
+        if (_state.value.categories.isEmpty()) loadCategories()
         searchNow()
     }
 
@@ -151,8 +156,11 @@ class HelpViewModel(
 
     private fun searchNowInternal() {
         val current = _state.value
-        _state.update { it.copy(loading = true, error = null, page = 1) }
-        viewModelScope.launch {
+        loadMoreJob?.cancel()
+        requestJob?.cancel()
+        val seq = ++requestSeq
+        _state.update { it.copy(loading = true, error = null, loadMoreError = null, page = 1, loadingMore = false) }
+        requestJob = viewModelScope.launch {
             repository.helpArticles(
                 categoryId = current.selectedCategoryId,
                 keyword = current.keyword.trim().takeIf { it.isNotBlank() },
@@ -160,11 +168,13 @@ class HelpViewModel(
                 size = PAGE_SIZE,
             )
                 .onSuccess { page ->
+                    if (seq != requestSeq) return@onSuccess
                     _state.update {
                         it.copy(loading = false, error = null, articles = page.list, total = page.total, page = page.page)
                     }
                 }
                 .onFailure { error ->
+                    if (seq != requestSeq) return@onFailure
                     _state.update { it.copy(loading = false, error = error.userMessage(), articles = emptyList(), total = 0) }
                 }
         }
@@ -178,10 +188,12 @@ class HelpViewModel(
 
     fun loadMore() {
         val current = _state.value
-        if (current.loading || current.loadingMore || current.error != null || current.articles.size.toLong() >= current.total) return
+        if (current.loading || current.loadingMore || current.error != null || current.loadMoreError != null) return
+        if (current.articles.size.toLong() >= current.total) return
         val next = current.page + 1
-        _state.update { it.copy(loadingMore = true) }
-        viewModelScope.launch {
+        val seq = requestSeq
+        _state.update { it.copy(loadingMore = true, loadMoreError = null) }
+        loadMoreJob = viewModelScope.launch {
             repository.helpArticles(
                 categoryId = current.selectedCategoryId,
                 keyword = current.keyword.trim().takeIf { it.isNotBlank() },
@@ -189,17 +201,27 @@ class HelpViewModel(
                 size = PAGE_SIZE,
             )
                 .onSuccess { page ->
+                    if (seq != requestSeq) return@onSuccess
                     _state.update {
                         it.copy(
                             loadingMore = false,
+                            loadMoreError = null,
                             articles = (it.articles + page.list).distinctBy { article -> article.id },
                             total = page.total,
                             page = page.page,
                         )
                     }
                 }
-                .onFailure { _state.update { it.copy(loadingMore = false) } }
+                .onFailure { error ->
+                    if (seq != requestSeq) return@onFailure
+                    _state.update { it.copy(loadingMore = false, loadMoreError = error.userMessage()) }
+                }
         }
+    }
+
+    fun retryLoadMore() {
+        _state.update { it.copy(loadMoreError = null) }
+        loadMore()
     }
 
     private companion object {
