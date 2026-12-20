@@ -83,10 +83,16 @@ class AccountRepository(
         response
     }
 
-    /** 退出登录：尽力通知服务端吊销 refreshToken，无论成功失败都清理本地会话。 */
+    /**
+     * 退出登录：尽力通知服务端吊销 refreshToken，无论成功失败都清理本地会话。
+     * 若 accessToken 已过期，ApiClient 会在 401 时自动刷新并轮换 refreshToken，
+     * 此时最初取到的旧 refreshToken 已失效，需要再用轮换后的新 token 补发一次吊销。
+     */
     suspend fun logout() {
-        val refreshToken = sessionManager.currentRefreshToken()
-        if (refreshToken != null) {
+        var refreshToken = sessionManager.currentRefreshToken()
+        var attempts = 0
+        while (refreshToken != null && attempts < 2) {
+            attempts++
             try {
                 apiClient.postUnit(
                     path = "/api/portal/auth/logout",
@@ -97,6 +103,9 @@ class AccountRepository(
             } catch (_: Throwable) {
                 // 服务端吊销失败不影响本地退出
             }
+            val latest = sessionManager.currentRefreshToken()
+            if (latest == null || latest == refreshToken) break
+            refreshToken = latest
         }
         sessionManager.clear()
     }

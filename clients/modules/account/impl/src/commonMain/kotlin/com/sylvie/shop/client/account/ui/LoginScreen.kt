@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
@@ -68,13 +69,21 @@ fun LoginScreen() {
     val sessionManager = koinInject<SessionManager>()
 
     LaunchedEffect(Unit) {
+        viewModel.onEnter()
         if (sessionManager.isAuthenticated()) navigator.completeLogin()
     }
     LaunchedEffect(viewModel) {
         viewModel.events.collect { event ->
             when (event) {
                 is AuthEvent.LoginSuccess -> {
-                    messenger.show(if (event.mergedCartCount > 0) "已合并 ${event.mergedCartCount} 件购物车商品" else "登录成功")
+                    val message = when {
+                        event.mergedCartCount > 0 && event.skippedCartCount > 0 ->
+                            "已合并 ${event.mergedCartCount} 件购物车商品，${event.skippedCartCount} 件因下架/售罄/限购未合并"
+                        event.mergedCartCount > 0 -> "已合并 ${event.mergedCartCount} 件购物车商品"
+                        event.skippedCartCount > 0 -> "登录成功，${event.skippedCartCount} 件游客购物车商品因下架/售罄/限购未合并"
+                        else -> "登录成功"
+                    }
+                    messenger.show(message)
                     navigator.completeLogin()
                 }
                 is AuthEvent.ShowMessage -> messenger.show(event.message)
@@ -93,7 +102,7 @@ fun LoginScreen() {
                 ),
             ),
     ) {
-        Column(modifier = Modifier.fillMaxSize()) {
+        Column(modifier = Modifier.fillMaxSize().statusBarsPadding()) {
             Row(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 6.dp),
                 verticalAlignment = Alignment.CenterVertically,

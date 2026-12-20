@@ -108,6 +108,7 @@ data class FavoritesUiState(
     val items: List<FavoriteItemUi> = emptyList(),
     val total: Long = 0L,
     val page: Int = 1,
+    val hasMore: Boolean = false,
     val managing: Boolean = false,
     val selectedProductIds: Set<Long> = emptySet(),
     val removing: Boolean = false,
@@ -148,11 +149,22 @@ class FavoritesViewModel(
         val cards = repository.loadProductCards(ids)
         val productMap = when (cards) {
             is com.sylvie.shop.client.core.result.AppResult.Success -> cards.data.associateBy { it.id }
-            is com.sylvie.shop.client.core.result.AppResult.Failure -> emptyMap()
+            is com.sylvie.shop.client.core.result.AppResult.Failure -> {
+                if (append) {
+                    _state.update { it.copy(loadingMore = false) }
+                    _events.tryEmit(FavoritesEvent.ShowMessage(cards.error.userMessage()))
+                } else {
+                    _state.update { it.copy(loading = false, error = cards.error.userMessage(), items = emptyList(), total = 0, hasMore = false) }
+                }
+                return
+            }
         }
         val mapped = favorites.list.mapNotNull { favorite ->
             productMap[favorite.productId]?.let { FavoriteItemUi(favorite.id, it) }
         }
+        // 是否还有下一页按服务端原始分页判断：下架商品不会出现在 batch 结果里，
+        // 不能用过滤后的 items.size 与 total 比较，否则会永远认为还有更多而反复加载。
+        val hasMore = favorites.list.isNotEmpty() && favorites.page.toLong() * PAGE_SIZE < favorites.total
         _state.update { current ->
             val merged = if (append) {
                 (current.items + mapped).distinctBy { it.favoriteId }
@@ -166,13 +178,14 @@ class FavoritesViewModel(
                 items = merged,
                 total = favorites.total,
                 page = favorites.page,
+                hasMore = hasMore,
             )
         }
     }
 
     fun loadMore() {
         val current = _state.value
-        if (current.loading || current.loadingMore || current.error != null || current.items.size.toLong() >= current.total) return
+        if (current.loading || current.loadingMore || current.error != null || !current.hasMore) return
         _state.update { it.copy(loadingMore = true) }
         viewModelScope.launch { loadPage(current.page + 1, append = true) }
     }
@@ -274,6 +287,7 @@ data class FootprintsUiState(
     val entries: List<FootprintItemUi> = emptyList(),
     val total: Long = 0L,
     val page: Int = 1,
+    val hasMore: Boolean = false,
     val busy: Boolean = false,
 )
 
@@ -309,20 +323,29 @@ class FootprintsViewModel(
         val cards = repository.loadProductCards(footprints.list.map { it.productId })
         val productMap = when (cards) {
             is com.sylvie.shop.client.core.result.AppResult.Success -> cards.data.associateBy { it.id }
-            is com.sylvie.shop.client.core.result.AppResult.Failure -> emptyMap()
+            is com.sylvie.shop.client.core.result.AppResult.Failure -> {
+                if (append) {
+                    _state.update { it.copy(loadingMore = false) }
+                    _events.tryEmit(FootprintsEvent.ShowMessage(cards.error.userMessage()))
+                } else {
+                    _state.update { it.copy(loading = false, error = cards.error.userMessage(), entries = emptyList(), total = 0, hasMore = false) }
+                }
+                return
+            }
         }
         val mapped = footprints.list.mapNotNull { footprint: FootprintDto ->
             productMap[footprint.productId]?.let { FootprintItemUi(it, footprint.viewedAt) }
         }
+        val hasMore = footprints.list.isNotEmpty() && footprints.page.toLong() * PAGE_SIZE < footprints.total
         _state.update { current ->
             val merged = if (append) current.entries + mapped else mapped
-            current.copy(loading = false, loadingMore = false, error = null, entries = merged, total = footprints.total, page = footprints.page)
+            current.copy(loading = false, loadingMore = false, error = null, entries = merged, total = footprints.total, page = footprints.page, hasMore = hasMore)
         }
     }
 
     fun loadMore() {
         val current = _state.value
-        if (current.loading || current.loadingMore || current.error != null || current.entries.size.toLong() >= current.total) return
+        if (current.loading || current.loadingMore || current.error != null || !current.hasMore) return
         _state.update { it.copy(loadingMore = true) }
         viewModelScope.launch { loadPage(current.page + 1, append = true) }
     }

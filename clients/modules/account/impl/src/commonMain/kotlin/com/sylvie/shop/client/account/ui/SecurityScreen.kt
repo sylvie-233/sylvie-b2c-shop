@@ -60,17 +60,18 @@ fun SecurityScreen() {
     var showCancelConfirm by remember { mutableStateOf(false) }
 
     LaunchedEffect(viewModel) {
+        viewModel.onEnter()
         viewModel.events.collect { event ->
             when (event) {
                 is SecurityEvent.ShowMessage -> messenger.show(event.message)
                 SecurityEvent.PasswordChanged -> {
                     messenger.show("密码已修改，请重新登录")
-                    navigator.resetToTab(AppTab.MINE)
+                    navigator.resetToRoots(AppTab.MINE)
                 }
                 SecurityEvent.MobileChanged -> messenger.show("手机号已更换")
                 SecurityEvent.AccountCancelled -> {
                     messenger.show("注销申请已提交，7 天后账号将被匿名化")
-                    navigator.resetToTab(AppTab.HOME)
+                    navigator.resetToRoots(AppTab.HOME)
                 }
             }
         }

@@ -89,6 +89,7 @@ fun ProfileScreen() {
     val member = sessionManager.currentMember()
 
     LaunchedEffect(viewModel) {
+        viewModel.onEnter()
         viewModel.events.collect { event ->
             when (event) {
                 is ProfileEvent.ShowMessage -> messenger.show(event.message)
@@ -352,6 +353,7 @@ fun AddressEditScreen(addressId: Long? = null) {
     val expanded = LocalLayoutMode.current == LayoutMode.Expanded
 
     LaunchedEffect(viewModel) {
+        viewModel.onEnter()
         viewModel.events.collect { event ->
             when (event) {
                 is AddressEditEvent.ShowMessage -> messenger.show(event.message)
@@ -371,7 +373,7 @@ fun AddressEditScreen(addressId: Long? = null) {
         Box(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
             when {
                 state.loading -> LoadingState()
-                state.error != null -> ErrorState(state.error.orEmpty(), onRetry = { navigator.pop() }, retryText = "返回列表")
+                state.error != null -> ErrorState(state.error.orEmpty(), onRetry = { viewModel.onEnter() })
                 else -> Column(
                     modifier = Modifier
                         .widthIn(max = 600.dp)

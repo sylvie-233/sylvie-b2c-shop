@@ -35,6 +35,7 @@ data class MineUiState(
 
 sealed interface MineEvent {
     data class ShowMessage(val message: String) : MineEvent
+    data object LoggedOut : MineEvent
 }
 
 class MineViewModel(
@@ -94,6 +95,7 @@ class MineViewModel(
             repository.logout()
             _state.update { it.copy(loggingOut = false) }
             _events.tryEmit(MineEvent.ShowMessage("已退出登录"))
+            _events.tryEmit(MineEvent.LoggedOut)
         }
     }
 
@@ -135,7 +137,26 @@ class ProfileViewModel(
     private val _events = MutableSharedFlow<ProfileEvent>(extraBufferCapacity = 8)
     val events: SharedFlow<ProfileEvent> = _events.asSharedFlow()
 
+    private var lastMemberId: Long? = sessionManager.currentMember()?.id
+
     init {
+        resetFromSession()
+        // 切换账号 / 退出登录时同步重置资料草稿，避免把上一账号的昵称、头像、性别带入新会话
+        viewModelScope.launch {
+            sessionManager.state.collect { state ->
+                val memberId = (state as? SessionState.Authenticated)?.member?.id
+                if (memberId != lastMemberId) {
+                    lastMemberId = memberId
+                    resetFromSession()
+                }
+            }
+        }
+    }
+
+    /** 每次进入个人资料页时以当前会话资料覆盖未保存草稿。 */
+    fun onEnter() {
+        if (_state.value.saving || _state.value.uploading) return
+        lastMemberId = sessionManager.currentMember()?.id
         resetFromSession()
     }
 
@@ -204,6 +225,7 @@ class ProfileViewModel(
             _events.tryEmit(ProfileEvent.ShowMessage(errors.values.first()))
             return
         }
+        val memberIdAtRequest = sessionManager.currentMember()?.id
         _state.update { it.copy(saving = true) }
         viewModelScope.launch {
             repository.updateProfile(
@@ -212,14 +234,20 @@ class ProfileViewModel(
                 avatarUrl = current.avatarUrl.trim().ifBlank { null },
             )
                 .onSuccess { profile ->
+                    if (sessionManager.currentMember()?.id != memberIdAtRequest) {
+                        _state.update { it.copy(saving = false) }
+                        return@onSuccess
+                    }
                     _state.update {
                         it.copy(
                             saving = false,
                             nickname = profile.nickname,
+                            gender = profile.gender,
                             originalNickname = profile.nickname,
                             originalGender = profile.gender,
                             originalAvatarUrl = profile.avatarUrl,
                             avatarUrl = profile.avatarUrl,
+                            fieldErrors = emptyMap(),
                         )
                     }
                     _events.tryEmit(ProfileEvent.Saved)
@@ -339,8 +367,18 @@ class AddressEditViewModel(
     private val _events = MutableSharedFlow<AddressEditEvent>(extraBufferCapacity = 8)
     val events: SharedFlow<AddressEditEvent> = _events.asSharedFlow()
 
-    init {
-        if (addressId != null) loadExisting()
+    /**
+     * 进入地址编辑页时调用：
+     * - 编辑已有地址：重置为加载态并重新拉取最新地址（同时用于失败重试）；
+     * - 新增地址：重置为空白表单，避免复用被缓存的 ViewModel 时残留上次输入。
+     */
+    fun onEnter() {
+        if (addressId != null) {
+            _state.value = AddressEditUiState(loading = true)
+            loadExisting()
+        } else {
+            _state.value = AddressEditUiState()
+        }
     }
 
     private fun loadExisting() {
@@ -417,7 +455,8 @@ class AddressEditViewModel(
             val result = if (addressId == null) repository.createAddress(request) else repository.updateAddress(addressId, request)
             result
                 .onSuccess {
-                    _state.update { it.copy(saving = false) }
+                    // 保存成功后清空表单草稿，下次进入（新增或编辑）从干净状态开始
+                    _state.value = AddressEditUiState()
                     _events.tryEmit(AddressEditEvent.Saved)
                 }
                 .onFailure { error ->

@@ -73,6 +73,7 @@ import com.sylvie.shop.client.ui.components.SylvieCheckbox
 import com.sylvie.shop.client.ui.components.SylvieCouponCard
 import com.sylvie.shop.client.ui.components.SylvieDivider
 import com.sylvie.shop.client.ui.components.SylvieImage
+import com.sylvie.shop.client.ui.ReportScreenFooter
 import com.sylvie.shop.client.ui.components.SylviePageTopBar
 import com.sylvie.shop.client.ui.components.SylvieProductCard
 import com.sylvie.shop.client.ui.components.SylvieTabItem
@@ -298,7 +299,7 @@ fun FavoritesScreen() {
                     item(key = "footer", span = { androidx.compose.foundation.lazy.grid.GridItemSpan(maxLineSpan) }) {
                         LoadMoreFooter(
                             loading = state.loadingMore,
-                            hasMore = state.items.size.toLong() < state.total,
+                            hasMore = state.hasMore,
                             onRetry = { viewModel.loadMore() },
                         )
                     }
@@ -306,11 +307,13 @@ fun FavoritesScreen() {
             }
         }
         if (state.managing && state.items.isNotEmpty()) {
+            ReportScreenFooter()
             Surface(color = SylvieColors.surface, shadowElevation = 8.dp, modifier = Modifier.fillMaxWidth()) {
                 Column {
                     SylvieDivider()
+                    Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
                     Row(
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
+                        modifier = Modifier.widthIn(max = 1100.dp).fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Row(
@@ -334,6 +337,7 @@ fun FavoritesScreen() {
                             size = SylvieButtonSize.Small,
                         )
                     }
+                    }
                 }
             }
         }
@@ -341,7 +345,7 @@ fun FavoritesScreen() {
 
     LoadMoreGridEffect(
         gridState = gridState,
-        enabled = !state.loading && !state.loadingMore && state.items.isNotEmpty() && state.items.size.toLong() < state.total,
+        enabled = !state.loading && !state.loadingMore && state.items.isNotEmpty() && state.hasMore,
         onLoadMore = { viewModel.loadMore() },
     )
 }
@@ -422,7 +426,7 @@ fun FootprintsScreen() {
                     item(key = "footer") {
                         LoadMoreFooter(
                             loading = state.loadingMore,
-                            hasMore = state.entries.size.toLong() < state.total,
+                            hasMore = state.hasMore,
                             onRetry = { viewModel.loadMore() },
                         )
                     }
@@ -433,7 +437,7 @@ fun FootprintsScreen() {
 
     LoadMoreEffect(
         listState = listState,
-        enabled = !state.loading && !state.loadingMore && state.entries.isNotEmpty() && state.entries.size.toLong() < state.total,
+        enabled = !state.loading && !state.loadingMore && state.entries.isNotEmpty() && state.hasMore,
         onLoadMore = { viewModel.loadMore() },
     )
 

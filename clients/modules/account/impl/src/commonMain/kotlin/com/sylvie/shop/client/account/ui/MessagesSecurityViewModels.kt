@@ -189,16 +189,67 @@ class SecurityViewModel(
 
     private var oldCountdownJob: Job? = null
     private var newCountdownJob: Job? = null
+    private var lastMemberId: Long? = sessionManager.currentMember()?.id
 
     init {
         viewModelScope.launch {
             sessionManager.state.collect { session ->
-                if (session is SessionState.Authenticated) {
+                val memberId = (session as? SessionState.Authenticated)?.member?.id
+                if (memberId != lastMemberId) {
+                    // 退出/切换账号：清空密码、验证码等敏感输入与进行中的倒计时
+                    lastMemberId = memberId
+                    oldCountdownJob?.cancel()
+                    newCountdownJob?.cancel()
+                    val member = (session as? SessionState.Authenticated)?.member
+                    _state.value = SecurityUiState(member = member)
+                } else if (session is SessionState.Authenticated) {
                     _state.update { it.copy(member = session.member) }
                 }
             }
         }
     }
+
+    /** 进入账户安全页时清空敏感输入草稿（ViewModel 会跨页面存活，不能保留明文密码）。 */
+    fun onEnter() {
+        oldCountdownJob?.cancel()
+        newCountdownJob?.cancel()
+        _state.update {
+            it.copy(
+                oldPassword = "",
+                newPassword = "",
+                confirmPassword = "",
+                passwordErrors = emptyMap(),
+                oldCode = "",
+                newMobile = "",
+                newCode = "",
+                mobileErrors = emptyMap(),
+                oldDevHint = null,
+                newDevHint = null,
+                oldCountdown = 0,
+                newCountdown = 0,
+                sendingOld = false,
+                sendingNew = false,
+            )
+        }
+    }
+
+    private fun SecurityUiState.withSensitiveCleared(): SecurityUiState = copy(
+        oldPassword = "",
+        newPassword = "",
+        confirmPassword = "",
+        passwordErrors = emptyMap(),
+        oldCode = "",
+        newMobile = "",
+        newCode = "",
+        mobileErrors = emptyMap(),
+        oldDevHint = null,
+        newDevHint = null,
+        changingPassword = false,
+        changingMobile = false,
+        cancelling = false,
+        sendingOld = false,
+        sendingNew = false,
+    )
 
     fun setOldPassword(value: String) = _state.update { it.copy(oldPassword = value.take(32), passwordErrors = it.passwordErrors - "oldPassword") }
     fun setNewPassword(value: String) = _state.update { it.copy(newPassword = value.take(32), passwordErrors = it.passwordErrors - "newPassword") }
@@ -315,7 +366,9 @@ class SecurityViewModel(
                 newPassword = current.newPassword,
             )
                 .onSuccess {
-                    _state.update { it.copy(changingPassword = false) }
+                    oldCountdownJob?.cancel()
+                    newCountdownJob?.cancel()
+                    _state.update { it.withSensitiveCleared() }
                     sessionManager.clear()
                     _events.tryEmit(SecurityEvent.PasswordChanged)
                 }
@@ -358,6 +411,7 @@ class SecurityViewModel(
                             newMobile = "",
                             oldDevHint = null,
                             newDevHint = null,
+                            mobileErrors = emptyMap(),
                         )
                     }
                     _events.tryEmit(SecurityEvent.MobileChanged)
@@ -378,7 +432,9 @@ class SecurityViewModel(
         viewModelScope.launch {
             repository.cancelAccount()
                 .onSuccess {
-                    _state.update { it.copy(cancelling = false) }
+                    oldCountdownJob?.cancel()
+                    newCountdownJob?.cancel()
+                    _state.value = SecurityUiState()
                     sessionManager.clear()
                     _events.tryEmit(SecurityEvent.AccountCancelled)
                 }

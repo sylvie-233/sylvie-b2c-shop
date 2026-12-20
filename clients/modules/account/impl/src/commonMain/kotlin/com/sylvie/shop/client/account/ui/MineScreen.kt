@@ -13,9 +13,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
@@ -95,6 +97,7 @@ fun MineScreen() {
         viewModel.events.collect { event ->
             when (event) {
                 is MineEvent.ShowMessage -> messenger.show(event.message)
+                MineEvent.LoggedOut -> navigator.resetToRoots(AppTab.MINE)
             }
         }
     }
@@ -102,10 +105,20 @@ fun MineScreen() {
     val authenticated = state.session is SessionState.Authenticated
     val member = (state.session as? SessionState.Authenticated)?.member
     val summary = state.summary
+    val listState = rememberLazyListState()
+    // 退出登录后回到页首，展示未登录状态与登录入口，而不是停留在底部工具区
+    LaunchedEffect(authenticated) {
+        if (!authenticated) listState.scrollToItem(0)
+    }
 
     Box(modifier = Modifier.fillMaxSize().background(SylvieColors.surfaceSubtle), contentAlignment = Alignment.TopCenter) {
         LazyColumn(
-            modifier = Modifier.widthIn(max = 960.dp).fillMaxWidth().fillMaxSize(),
+            state = listState,
+            modifier = Modifier
+                .widthIn(max = 960.dp)
+                .fillMaxWidth()
+                .fillMaxSize()
+                .statusBarsPadding(),
             contentPadding = PaddingValues(
                 start = if (expanded) 20.dp else 12.dp,
                 end = if (expanded) 20.dp else 12.dp,
@@ -287,7 +300,11 @@ fun MineScreen() {
             item(key = "tools") {
                 SylvieCard(modifier = Modifier.fillMaxWidth()) {
                     Column(modifier = Modifier.fillMaxWidth()) {
-                        TOOL_ITEMS.forEachIndexed { index, tool ->
+                        // 未登录时隐藏“退出登录”入口（其余入口由导航守卫引导先登录）
+                        val visibleTools = remember(authenticated) {
+                            TOOL_ITEMS.filter { tool -> tool.key != "logout" || authenticated }
+                        }
+                        visibleTools.forEachIndexed { index, tool ->
                             val badge = if (tool.key == "messages" && authenticated) summary?.unreadMessages ?: 0 else 0
                             Row(
                                 modifier = Modifier
@@ -326,7 +343,7 @@ fun MineScreen() {
                                     Icon(SylvieIcons.ChevronRight, contentDescription = null, tint = SylvieColors.ink400, modifier = Modifier.size(18.dp))
                                 }
                             }
-                            if (index != TOOL_ITEMS.lastIndex) {
+                            if (index != visibleTools.lastIndex) {
                                 SylvieDivider(modifier = Modifier.padding(start = 46.dp))
                             }
                         }

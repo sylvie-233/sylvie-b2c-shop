@@ -39,7 +39,7 @@ data class AuthUiState(
 )
 
 sealed interface AuthEvent {
-    data class LoginSuccess(val mergedCartCount: Int) : AuthEvent
+    data class LoginSuccess(val mergedCartCount: Int, val skippedCartCount: Int = 0) : AuthEvent
     data class ShowMessage(val message: String) : AuthEvent
 }
 
@@ -54,6 +54,24 @@ class AuthViewModel(
     val events: SharedFlow<AuthEvent> = _events.asSharedFlow()
 
     private var countdownJob: Job? = null
+
+    /** 进入登录页时重置敏感输入与校验状态（ViewModel 跨页面存活，避免残留上一账号或上次输入的凭据）。 */
+    fun onEnter() {
+        countdownJob?.cancel()
+        _state.update {
+            it.copy(
+                password = "",
+                code = "",
+                nickname = "",
+                devCodeHint = null,
+                smsCountdown = 0,
+                sendingCode = false,
+                submitting = false,
+                error = null,
+                fieldErrors = emptyMap(),
+            )
+        }
+    }
 
     fun setMode(mode: AuthMode) {
         if (_state.value.mode == mode) return
@@ -72,7 +90,7 @@ class AuthViewModel(
 
     fun setMethod(method: LoginMethod) {
         if (_state.value.method == method) return
-        _state.update { it.copy(method = method, error = null, fieldErrors = emptyMap()) }
+        _state.update { it.copy(method = method, code = "", password = "", error = null, fieldErrors = emptyMap()) }
     }
 
     fun setMobile(value: String) {
@@ -193,9 +211,16 @@ class AuthViewModel(
             }
             result
                 .onSuccess {
-                    val merged = cartFacade.mergeGuestCart().getOrNull() ?: 0
-                    _state.update { it.copy(submitting = false) }
-                    _events.tryEmit(AuthEvent.LoginSuccess(merged))
+                    val mergeOutcome = cartFacade.mergeGuestCart().getOrNull()
+                    // 登录成功后彻底清空表单（手机号、密码、验证码等），避免退出后回到登录页仍保留上一账号凭据
+                    countdownJob?.cancel()
+                    _state.value = AuthUiState()
+                    _events.tryEmit(
+                        AuthEvent.LoginSuccess(
+                            mergedCartCount = mergeOutcome?.mergedCount ?: 0,
+                            skippedCartCount = mergeOutcome?.skippedCount ?: 0,
+                        ),
+                    )
                 }
                 .onFailure { error ->
                     val fieldMap = if (error is com.sylvie.shop.client.core.result.AppError.Api) {
