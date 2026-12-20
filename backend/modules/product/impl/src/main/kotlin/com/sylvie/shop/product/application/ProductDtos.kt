@@ -125,6 +125,8 @@ data class ReviewDto(
     val repliedAt: String? = null,
     val likeCount: Int = 0,
     val liked: Boolean = false,
+    /** 是否为当前登录用户本人发布的评价（未登录恒为 false），用于控制「追评」入口。 */
+    val mine: Boolean = false,
     val createdAt: String = "",
 )
 

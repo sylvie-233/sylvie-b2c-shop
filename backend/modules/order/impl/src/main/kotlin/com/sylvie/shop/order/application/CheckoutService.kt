@@ -578,6 +578,7 @@ class CheckoutService(
             recordId = snap.id,
             couponName = snap.couponName,
             couponType = snap.couponType,
+            scopeType = snap.scopeType,
             amount = Money.format(snap.amount),
             discountRate = formatRate(snap.discountRate),
             minAmount = Money.format(snap.minAmount),

@@ -154,6 +154,7 @@ data class CouponOption(
     val recordId: Long = 0,
     val couponName: String = "",
     val couponType: Int = 0,
+    val scopeType: Int = 0,
     val amount: String = "0.00",
     val discountRate: String = "0",
     val minAmount: String = "0.00",

@@ -12576,6 +12576,9 @@ components:
         liked:
           type: boolean
           description: 当前登录用户是否已点赞（未登录为 false）
+        mine:
+          type: boolean
+          description: 是否为当前登录用户本人发布的评价（未登录为 false），用于判断能否追评
         createdAt:
           type: string
           example: '2026-12-19T10:30:00+08:00'
@@ -14636,6 +14639,10 @@ components:
           type: integer
           format: int32
           description: 优惠券类型：0 满减；1 折扣；2 新人券
+        scopeType:
+          type: integer
+          format: int32
+          description: 适用范围：0 全场通用；1 指定类目；2 指定商品
         amount:
           type: string
           example: '199.00'

@@ -35,6 +35,7 @@ internal fun reviewRecordToDto(
     r: ReviewRecord,
     skuName: String,
     liked: Boolean,
+    mine: Boolean = false,
 ): ReviewDto = ReviewDto(
     id = r.id,
     productId = r.productId,
@@ -53,6 +54,7 @@ internal fun reviewRecordToDto(
     repliedAt = r.repliedAt?.let { TimeUtils.formatIso(it) },
     likeCount = r.likeCount,
     liked = liked,
+    mine = mine,
     createdAt = TimeUtils.formatIso(r.createdAt) ?: "",
 )
 
@@ -175,7 +177,12 @@ class ReviewService(
             names to liked
         }
         val dtos = pageRows.map { r ->
-            reviewRecordToDto(r, skuNames[r.skuId].orEmpty(), r.id in likedIds)
+            reviewRecordToDto(
+                r,
+                skuNames[r.skuId].orEmpty(),
+                r.id in likedIds,
+                mine = currentUserId != null && r.userId == currentUserId,
+            )
         }
         return ReviewListResponseDto(summary = summary, page = PageResult.of(dtos, total, query))
     }
@@ -282,7 +289,7 @@ class ReviewService(
                 .count() > 0
             skuName to liked
         }
-        return reviewRecordToDto(updated, skuName, liked)
+        return reviewRecordToDto(updated, skuName, liked, mine = true)
     }
 
     // ==================== 商品问答 ====================
