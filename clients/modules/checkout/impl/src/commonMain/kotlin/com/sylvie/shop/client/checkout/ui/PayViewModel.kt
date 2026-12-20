@@ -90,12 +90,27 @@ class PayViewModel(
 
     private fun restorePayment(order: OrderDetailDto) {
         val snapshot = order.payment ?: return
-        if (snapshot.status != 0) return
+        // 订单上的支付快照已支付：直接完成收银台，无需等待用户点击
+        if (snapshot.status == 1) {
+            finishPaid()
+            return
+        }
+        // 已关闭/已退款等终态支付单不能作为当前待支付单复用，置空后重新发起时会创建新支付单
+        if (snapshot.status != 0) {
+            _state.update { it.copy(payment = null) }
+            return
+        }
         viewModelScope.launch {
             repository.getPayment(snapshot.paymentNo)
                 .onSuccess { payment ->
-                    _state.update { it.copy(payment = payment) }
-                    if (payment.status == 1) finishPaid()
+                    when (payment.status) {
+                        0 -> _state.update { it.copy(payment = payment) }
+                        1 -> {
+                            _state.update { it.copy(payment = payment) }
+                            finishPaid()
+                        }
+                        else -> _state.update { it.copy(payment = null) }
+                    }
                 }
         }
     }
@@ -115,25 +130,26 @@ class PayViewModel(
         viewModelScope.launch {
             _state.update { it.copy(paying = true) }
             try {
-                var payment = current.payment
+                // 仅待支付（status=0）的支付单可复用；已关闭/已退款/已支付的支付单重新发起时另建新单
+                var payment = current.payment?.takeIf { it.status == 0 }
                 if (payment == null) {
-                    _state.update { it.copy(creatingPayment = true) }
+                    _state.update { it.copy(payment = null, creatingPayment = true) }
                     val created = repository.createPayment(orderNo, current.channel, current.tradeType)
                     _state.update { it.copy(creatingPayment = false) }
                     when (created) {
                         is AppResult.Success -> {
                             payment = created.data
-                            _state.update { it.copy(payment = created.data) }
                             if (payment.status == 1) {
-                                _state.update { it.copy(paying = false) }
+                                _state.update { it.copy(paying = false, payment = payment) }
                                 finishPaid()
                                 return@launch
                             }
-                            if (payment.status == 2) {
-                                _state.update { it.copy(paying = false) }
+                            if (payment.status != 0) {
+                                _state.update { it.copy(paying = false, payment = null) }
                                 _events.tryEmit(PayEvent.ShowMessage("支付单已关闭，请重新发起支付"))
                                 return@launch
                             }
+                            _state.update { it.copy(payment = payment) }
                         }
                         is AppResult.Failure -> {
                             _state.update { it.copy(paying = false) }
@@ -214,7 +230,9 @@ class PayViewModel(
             val paymentNo = current.payment?.paymentNo
             if (paymentNo != null) {
                 repository.queryPayment(paymentNo).onSuccess { updated ->
-                    _state.update { it.copy(payment = updated) }
+                    _state.update { state ->
+                        state.copy(payment = updated.takeIf { it.status == 0 || it.status == 1 })
+                    }
                 }
             }
             repository.getOrder(orderNo)

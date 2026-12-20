@@ -58,6 +58,7 @@ import com.sylvie.shop.client.navigation.AddressEditDestination
 import com.sylvie.shop.client.navigation.AppTab
 import com.sylvie.shop.client.navigation.PayDestination
 import com.sylvie.shop.client.ui.LocalAppNavigator
+import com.sylvie.shop.client.ui.ReportScreenFooter
 import com.sylvie.shop.client.ui.LocalUiMessenger
 import com.sylvie.shop.client.ui.components.ConfirmDialog
 import com.sylvie.shop.client.ui.components.CopyableText
@@ -81,7 +82,6 @@ import com.sylvie.shop.client.ui.components.SylvieTextLink
 import com.sylvie.shop.client.ui.icons.SylvieIcons
 import com.sylvie.shop.client.ui.theme.LayoutMode
 import com.sylvie.shop.client.ui.theme.LocalLayoutMode
-import com.sylvie.shop.client.ui.theme.LocalLayoutMode
 import com.sylvie.shop.client.ui.theme.PriceSize
 import com.sylvie.shop.client.ui.theme.SylvieColors
 import com.sylvie.shop.client.ui.theme.TagTone
@@ -93,9 +93,10 @@ fun CheckoutScreen(
     cartItemIds: List<Long> = emptyList(),
     skuId: Long? = null,
     quantity: Int = 1,
+    entryId: String = "",
 ) {
     val viewModel: CheckoutViewModel = koinViewModel(
-        key = "checkout-${cartItemIds.joinToString("_")}-$skuId-$quantity",
+        key = "checkout-$entryId-${cartItemIds.joinToString("_")}-$skuId-$quantity",
         parameters = { parametersOf(CheckoutArgs(cartItemIds, skuId, quantity)) },
     )
     val state by viewModel.state.collectAsState()
@@ -362,9 +363,9 @@ private fun CheckoutItemsCard(items: List<PreviewItem>, totalQuantity: Int) {
                             Text(item.invalidReason, fontSize = 11.sp, color = SylvieColors.danger600, modifier = Modifier.padding(top = 3.dp))
                         }
                         Row(modifier = Modifier.padding(top = 5.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Text("¥${item.unitPrice} × ${item.quantity}", fontSize = 12.sp, color = SylvieColors.textMuted)
+                            Text("${Money.format(item.unitPrice, symbol = true)} × ${item.quantity}", fontSize = 12.sp, color = SylvieColors.textMuted)
                             Spacer(Modifier.weight(1f))
-                            Text("¥${item.lineAmount}", fontSize = 13.sp, fontWeight = FontWeight.Medium, color = SylvieColors.text)
+                            Text(Money.format(item.lineAmount, symbol = true), fontSize = 13.sp, fontWeight = FontWeight.Medium, color = SylvieColors.text)
                         }
                     }
                 }
@@ -568,6 +569,7 @@ private fun CheckoutAmountRow(
 @Composable
 private fun CheckoutBottomBar(state: CheckoutUiState, preview: PreviewResponse, onSubmit: () -> Unit) {
     val totalQuantity = CheckoutMath.totalQuantity(preview)
+    ReportScreenFooter(70.dp)
     Surface(color = SylvieColors.surface, shadowElevation = 10.dp, modifier = Modifier.fillMaxWidth()) {
         Column {
             SylvieDivider()
@@ -741,7 +743,7 @@ private fun CouponPickerSheet(
                         typeLabel = CheckoutLabels.couponType(coupon.couponType),
                         valueText = CheckoutLabels.couponValue(coupon),
                         thresholdText = CheckoutLabels.couponThreshold(coupon),
-                        scopeText = CheckoutLabels.couponScope(coupon.couponType),
+                        scopeText = CheckoutLabels.couponScope(coupon.scopeType ?: -1),
                         validText = CheckoutLabels.couponValid(coupon),
                         description = CheckoutLabels.couponBenefit(coupon).ifBlank { null },
                         statusLabel = if (selected) "已选" else null,
@@ -759,7 +761,7 @@ private fun CouponPickerSheet(
                         typeLabel = CheckoutLabels.couponType(coupon.couponType),
                         valueText = CheckoutLabels.couponValue(coupon),
                         thresholdText = CheckoutLabels.couponThreshold(coupon),
-                        scopeText = CheckoutLabels.couponScope(coupon.couponType),
+                        scopeText = CheckoutLabels.couponScope(coupon.scopeType ?: -1),
                         validText = CheckoutLabels.couponValid(coupon),
                         description = coupon.reason.ifBlank { "不满足使用条件" },
                         disabled = true,

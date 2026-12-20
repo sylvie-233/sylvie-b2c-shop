@@ -46,6 +46,7 @@ import com.sylvie.shop.client.core.time.TimeUtils
 import com.sylvie.shop.client.navigation.AppTab
 import com.sylvie.shop.client.navigation.OrderDetailDestination
 import com.sylvie.shop.client.ui.LocalAppNavigator
+import com.sylvie.shop.client.ui.ReportScreenFooter
 import com.sylvie.shop.client.ui.LocalUiMessenger
 import com.sylvie.shop.client.ui.components.ConfirmDialog
 import com.sylvie.shop.client.ui.components.CopyableText
@@ -53,6 +54,7 @@ import com.sylvie.shop.client.ui.components.CountdownText
 import com.sylvie.shop.client.ui.components.EmptyState
 import com.sylvie.shop.client.ui.components.ErrorState
 import com.sylvie.shop.client.ui.components.InfoRow
+import com.sylvie.shop.client.ui.components.InfoParagraph
 import com.sylvie.shop.client.ui.components.LoadingState
 import com.sylvie.shop.client.ui.components.PriceText
 import com.sylvie.shop.client.ui.components.SylvieButton
@@ -135,6 +137,46 @@ fun PayScreen(orderNo: String) {
                     )
                     SylvieTextLink("返回首页", onClick = { navigator.resetToTab(AppTab.HOME) })
                 }
+                expanded -> Box(
+                    modifier = Modifier.fillMaxSize().padding(horizontal = 20.dp, vertical = 12.dp),
+                    contentAlignment = Alignment.TopCenter,
+                ) {
+                    Row(
+                        modifier = Modifier.widthIn(max = 1200.dp).fillMaxWidth().fillMaxSize(),
+                        horizontalArrangement = Arrangement.spacedBy(16.dp),
+                    ) {
+                        Column(
+                            modifier = Modifier
+                                .weight(1f)
+                                .verticalScroll(rememberScrollState()),
+                            verticalArrangement = Arrangement.spacedBy(12.dp),
+                        ) {
+                            PayHeaderCard(order = order, state = state, onExpired = viewModel::onDeadlineExpired)
+                            PayMethodCard(state = state, onRefresh = viewModel::refreshStatus)
+                            PayOrderItemsCard(order = order)
+                            PayOrderInfoCard(order = order, state = state, onCancel = { showCancelConfirm = true })
+                            Spacer(Modifier.height(6.dp))
+                        }
+                        // 桌面端右侧固定汇总与支付按钮，避免主操作被长商品清单挤到首屏之外
+                        Column(modifier = Modifier.width(320.dp)) {
+                            if (order.orderStatus == 0) {
+                                PayDesktopSubmitCard(state = state, onPay = viewModel::pay)
+                            } else {
+                                SylvieCard(modifier = Modifier.fillMaxWidth()) {
+                                    Column(modifier = Modifier.fillMaxWidth().padding(16.dp)) {
+                                        Text("订单状态", fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = SylvieColors.text)
+                                        Spacer(Modifier.height(6.dp))
+                                        Text(
+                                            if (state.redirecting) "支付已确认，正在跳转..." else "当前订单无需支付",
+                                            fontSize = 13.sp,
+                                            color = SylvieColors.textSecondary,
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
                 else -> Column(
                     modifier = Modifier
                         .widthIn(max = 860.dp)
@@ -159,9 +201,6 @@ fun PayScreen(orderNo: String) {
                         state = state,
                         onCancel = { showCancelConfirm = true },
                     )
-                    if (expanded && order.orderStatus == 0) {
-                        PayDesktopSubmitCard(state = state, onPay = viewModel::pay)
-                    }
                     Spacer(Modifier.height(6.dp))
                 }
             }
@@ -317,7 +356,7 @@ private fun PayOrderItemsCard(order: OrderDetailDto) {
                         }
                     }
                     Column(horizontalAlignment = Alignment.End) {
-                        Text("¥${item.price}", fontSize = 12.sp, color = SylvieColors.text)
+                        Text("${Money.format(item.price, symbol = true)}", fontSize = 12.sp, color = SylvieColors.text)
                         Text("×${item.quantity}", fontSize = 11.sp, color = SylvieColors.textMuted)
                     }
                 }
@@ -344,7 +383,7 @@ private fun PayOrderInfoCard(order: OrderDetailDto, state: PayUiState, onCancel:
             val extra = CheckoutMath.extraDiscountCents(order)
             if (extra > 0L) InfoRow("活动优惠", "-${Money.formatCents(extra, symbol = true)}", valueColor = SylvieColors.brand600)
             if (Money.parseCents(order.pointAmount) > 0L) InfoRow("积分抵扣", "-${Money.format(order.pointAmount, symbol = true)}", valueColor = SylvieColors.brand600)
-            if (order.buyerRemark.isNotBlank()) InfoRow("买家备注", order.buyerRemark)
+            if (order.buyerRemark.isNotBlank()) InfoParagraph("买家备注", order.buyerRemark)
             if (order.orderStatus == 0 && order.payStatus == 0) {
                 Spacer(Modifier.height(6.dp))
                 SylvieDivider()
@@ -405,6 +444,7 @@ private fun PayDesktopSubmitCard(state: PayUiState, onPay: () -> Unit) {
 private fun PayBottomBar(state: PayUiState, onPay: () -> Unit) {
     val order = state.order ?: return
     val enabled = !state.paying && !state.creatingPayment && !state.expired && !state.redirecting && order.orderStatus == 0
+    ReportScreenFooter(70.dp)
     Surface(color = SylvieColors.surface, shadowElevation = 10.dp, modifier = Modifier.fillMaxWidth()) {
         Column {
             SylvieDivider()

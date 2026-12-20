@@ -43,6 +43,10 @@ data class CheckoutUiState(
     val priceChanged: Boolean = false,
     val idempotencyKey: String = newIdempotencyKey(),
     val initialized: Boolean = false,
+    /** 最近一次成功预览所对应的输入（地址/券/积分）：重算失败时回滚到该状态，避免改动后的选项与旧金额不一致。 */
+    val appliedAddressId: Long? = null,
+    val appliedCouponRecordId: Long? = null,
+    val appliedUsePoints: Boolean = false,
 )
 
 sealed interface CheckoutEvent {
@@ -135,18 +139,24 @@ class CheckoutViewModel(
         repository.preview(request)
             .onSuccess { response ->
                 _state.update { state ->
+                    val nextAddressId = response.addressId ?: state.addressId
+                    val nextCouponId = response.selectedCouponRecordId
+                        ?: if (initial) 0L else (state.selectedCouponRecordId ?: 0L)
+                    val nextUsePoints = response.pointsUsed > 0
                     state.copy(
                         loading = false,
                         recalculating = false,
                         error = null,
                         empty = response.items.isEmpty(),
                         preview = response,
-                        addressId = response.addressId ?: state.addressId,
-                        selectedCouponRecordId = response.selectedCouponRecordId
-                            ?: if (initial) 0L else (state.selectedCouponRecordId ?: 0L),
-                        usePoints = response.pointsUsed > 0,
+                        addressId = nextAddressId,
+                        selectedCouponRecordId = nextCouponId,
+                        usePoints = nextUsePoints,
                         priceChanged = response.priceChanged,
                         initialized = true,
+                        appliedAddressId = nextAddressId,
+                        appliedCouponRecordId = nextCouponId,
+                        appliedUsePoints = nextUsePoints,
                     )
                 }
             }
@@ -161,8 +171,16 @@ class CheckoutViewModel(
                         )
                     }
                 } else {
-                    _state.update { it.copy(recalculating = false) }
-                    _events.tryEmit(CheckoutEvent.ShowMessage(error.userMessage()))
+                    // 重算失败时回滚到上一次成功预览的选项，保证提交时前端选项、金额与预览一致
+                    _state.update {
+                        it.copy(
+                            recalculating = false,
+                            addressId = it.appliedAddressId,
+                            selectedCouponRecordId = it.appliedCouponRecordId ?: 0L,
+                            usePoints = it.appliedUsePoints,
+                        )
+                    }
+                    _events.tryEmit(CheckoutEvent.ShowMessage("优惠信息更新失败：${error.userMessage()}"))
                 }
             }
     }
