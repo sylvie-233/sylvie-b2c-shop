@@ -41,6 +41,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.sylvie.shop.client.cart.domain.CartLineUi
 import com.sylvie.shop.client.cart.domain.CartScreenData
+import com.sylvie.shop.client.core.id.randomUuid
 import com.sylvie.shop.client.core.money.Money
 import com.sylvie.shop.client.navigation.CartDestination
 import com.sylvie.shop.client.navigation.CheckoutDestination
@@ -48,6 +49,7 @@ import com.sylvie.shop.client.navigation.HomeDestination
 import com.sylvie.shop.client.navigation.LoginDestination
 import com.sylvie.shop.client.navigation.ProductDestination
 import com.sylvie.shop.client.ui.LocalAppNavigator
+import com.sylvie.shop.client.ui.ReportScreenFooter
 import com.sylvie.shop.client.ui.LocalUiMessenger
 import com.sylvie.shop.client.ui.components.ConfirmDialog
 import com.sylvie.shop.client.ui.components.EmptyState
@@ -187,10 +189,11 @@ fun CartScreen() {
 
 private fun checkout(data: CartScreenData, navigator: com.sylvie.shop.client.navigation.AppNavigator) {
     // 空选由按钮禁用兜底；游客结算先经登录拦截，登录后自动合并游客车并回到结算页
+    val entryId = randomUuid()
     if (data.isGuest) {
-        navigator.navigate(CheckoutDestination())
+        navigator.navigate(CheckoutDestination(entryId = entryId))
     } else {
-        navigator.navigate(CheckoutDestination(cartItemIds = data.selectedLines.mapNotNull { it.serverId }))
+        navigator.navigate(CheckoutDestination(cartItemIds = data.selectedLines.mapNotNull { it.serverId }, entryId = entryId))
     }
 }
 
@@ -418,16 +421,28 @@ private fun CartLineItem(
                 if (!line.valid && line.invalidReason.isNotBlank()) {
                     Text(line.invalidReason, fontSize = 11.sp, color = SylvieColors.danger600, modifier = Modifier.padding(top = 3.dp))
                 }
-                Spacer(Modifier.height(8.dp))
+                Spacer(Modifier.height(6.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     PriceText(line.effectivePrice, size = PriceSize.Small, color = if (line.valid) SylvieColors.brand600 else SylvieColors.textMuted)
                     if (line.showOriginalPrice) {
                         Spacer(Modifier.width(6.dp))
                         StrikePrice(line.originalPrice)
                     }
-                    Spacer(Modifier.weight(1f))
+                }
+                Spacer(Modifier.height(4.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    // 库存提示与步进器单独占一行：360dp 窄屏下价格、划线价、库存提示与步进器不再互相挤压
                     if (line.valid && line.stockAvailable in 1..10) {
-                        Text("仅剩 ${line.stockAvailable} 件", fontSize = 11.sp, color = SylvieColors.warning600, modifier = Modifier.padding(end = 8.dp))
+                        Text(
+                            "仅剩 ${line.stockAvailable} 件",
+                            fontSize = 11.sp,
+                            color = SylvieColors.warning600,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f),
+                        )
+                    } else {
+                        Spacer(Modifier.weight(1f))
                     }
                     if (managing || !line.valid) {
                         SylvieTextLink("删除", onClick = onDelete, color = SylvieColors.danger600)
@@ -501,6 +516,7 @@ private fun CartBottomBar(
     onRemoveSelected: () -> Unit,
     onClearAll: () -> Unit,
 ) {
+    ReportScreenFooter(64.dp)
     Surface(color = SylvieColors.surface, shadowElevation = 8.dp, modifier = Modifier.fillMaxWidth()) {
         Column {
             SylvieDivider()

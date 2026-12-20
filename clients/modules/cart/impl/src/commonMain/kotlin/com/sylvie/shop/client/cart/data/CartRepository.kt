@@ -3,6 +3,7 @@ package com.sylvie.shop.client.cart.data
 import com.sylvie.shop.client.cart.api.CartAddInput
 import com.sylvie.shop.client.cart.api.CartAddOutcome
 import com.sylvie.shop.client.cart.api.CartFacade
+import com.sylvie.shop.client.cart.api.CartMergeOutcome
 import com.sylvie.shop.client.cart.domain.CartLineUi
 import com.sylvie.shop.client.cart.domain.GuestCartItem
 import com.sylvie.shop.client.cart.domain.CartMapper
@@ -42,6 +43,9 @@ class CartRepository(
     private val dispatchers: AppDispatchers,
 ) : CartFacade {
     private val guestMutex = Mutex()
+
+    /** 合并游客购物车的串行锁：覆盖“读取本地车 -> 调用合并接口 -> 清理已合并项”整个临界区，防止并发双倍累加。 */
+    private val mergeMutex = Mutex()
 
     private val _count = MutableStateFlow(runCatching { guestCartStore.totalQuantity() }.getOrDefault(0))
     override val count: StateFlow<Int> = _count.asStateFlow()
@@ -102,7 +106,7 @@ class CartRepository(
         value
     }
 
-    override suspend fun mergeGuestCart(): AppResult<Int> = appCatching {
+    override suspend fun mergeGuestCart(): AppResult<CartMergeOutcome> = appCatching {
         mergeGuestInternal()
     }
 
@@ -121,17 +125,46 @@ class CartRepository(
         }
     }
 
-    private suspend fun mergeGuestInternal(): Int {
-        if (!sessionManager.isAuthenticated()) return 0
-        val guestItems = withContext(dispatchers.io) { guestCartStore.load() }
-        if (guestItems.isEmpty()) return 0
+    private suspend fun mergeGuestInternal(): CartMergeOutcome = mergeMutex.withLock {
+        if (!sessionManager.isAuthenticated()) return@withLock CartMergeOutcome(mergedCount = 0)
+        // 在串行临界区内重新读取游客车：并发调用方会在前一次清空后读到空列表，避免重复合并导致数量翻倍
+        val guestItems = withContext(dispatchers.io) { guestMutex.withLock { guestCartStore.load() } }
+        if (guestItems.isEmpty()) return@withLock CartMergeOutcome(mergedCount = 0)
         val request = MergeCartRequest(items = guestItems.map { MergeCartItem(skuId = it.skuId, quantity = it.quantity) })
         val result: MergeCartResult = apiClient.post(PATH_CART_MERGE, request)
+
+        // 仅移除服务端实际接收的游客项；因下架/售罄/限购/购物车已满被跳过的商品保留在本地游客车中，避免静默丢失
+        val skippedSkuIds = result.skipped.map { it.skuId }.toSet()
+        val mergedSkuIds = guestItems.map { it.skuId }.filterNot { it in skippedSkuIds }
         withContext(dispatchers.io) {
-            guestMutex.withLock { guestCartStore.clear() }
+            guestMutex.withLock {
+                if (skippedSkuIds.isEmpty()) {
+                    guestCartStore.clear()
+                } else {
+                    guestCartStore.remove(mergedSkuIds)
+                }
+            }
         }
-        applyServer(result.cart)
-        return result.mergedCount
+
+        // 合并接口默认把商品置为选中；恢复游客车中原本未勾选商品的状态，保证游客结算时只结算已选商品
+        val unselectedSkuIds = guestItems.filter { !it.selected }.map { it.skuId }.toSet()
+        var view = result.cart
+        if (unselectedSkuIds.isNotEmpty()) {
+            val toDeselect = view.items.filter { it.skuId in unselectedSkuIds && it.selected }
+            for (item in toDeselect) {
+                view = apiClient.put(
+                    path = "$PATH_CART_ITEMS/${item.id}",
+                    body = UpdateCartItemRequest(selected = false),
+                )
+            }
+        }
+        applyServer(view)
+
+        CartMergeOutcome(
+            mergedCount = result.mergedCount,
+            skippedCount = result.skipped.size,
+            skippedReasons = result.skipped.map { it.reason }.filter { it.isNotBlank() }.distinct(),
+        )
     }
 
     // ---------- 购物车页操作（登录态走服务端、游客态走本地） ----------
