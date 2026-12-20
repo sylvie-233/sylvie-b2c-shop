@@ -25,6 +25,7 @@ jna = "5.17.0"
 junit = "5.13.4"
 junitPlatform = "1.13.4"
 snakeyaml = "2.5"
+batik = "1.18"
 
 [libraries]
 kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "coroutines" }
@@ -67,6 +68,10 @@ koin-test = { module = "io.insert-koin:koin-test", version.ref = "koin" }
 coil-compose = { module = "io.coil-kt.coil3:coil-compose", version.ref = "coil" }
 coil-network-ktor3 = { module = "io.coil-kt.coil3:coil-network-ktor3", version.ref = "coil" }
 coil-svg = { module = "io.coil-kt.coil3:coil-svg", version.ref = "coil" }
+
+# 桌面端 SVG 光栅化（Skia SVGDOM 不支持 <text>，使用 Batik 保留文字与 CSS 样式）
+batik-transcoder = { module = "org.apache.xmlgraphics:batik-transcoder", version.ref = "batik" }
+batik-codec = { module = "org.apache.xmlgraphics:batik-codec", version.ref = "batik" }
 
 # 日志 / 平台安全存储
 kermit = { module = "co.touchlab:kermit", version.ref = "kermit" }

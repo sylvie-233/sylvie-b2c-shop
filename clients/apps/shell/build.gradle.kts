@@ -16,6 +16,12 @@ kotlin {
                 }
             }
         }
+        val desktopMain by getting {
+            dependencies {
+                implementation(libs.findLibrary("batik-transcoder").get())
+                implementation(libs.findLibrary("batik-codec").get())
+            }
+        }
         val desktopTest by getting {
             dependencies {
                 implementation(libs.findLibrary("koin-test").get())

@@ -17,6 +17,8 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Tray
+import androidx.compose.ui.window.Notification
+import androidx.compose.ui.window.Tray
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.WindowPosition
 import androidx.compose.ui.window.application
@@ -38,27 +40,28 @@ import org.koin.core.context.startKoin
 import java.awt.Dimension
 import java.awt.Frame
 import java.awt.GraphicsEnvironment
-import java.io.File
+import java.awt.Toolkit
+import java.awt.event.ComponentAdapter
+import java.awt.event.ComponentEvent
 import javax.swing.SwingUtilities
 import kotlin.system.exitProcess
 
+private const val MIN_WINDOW_WIDTH = 1024
+private const val MIN_WINDOW_HEIGHT = 700
+
 private data class SavedBounds(val x: Int, val y: Int, val width: Int, val height: Int)
+
+private data class WorkArea(val x: Int, val y: Int, val width: Int, val height: Int)
 
 fun main() {
     installCrashHandler()
 
     val instance = SingleInstanceManager()
     var mainWindow: androidx.compose.ui.awt.ComposeWindow? = null
-    val acquired = instance.tryAcquire {
-        SwingUtilities.invokeLater {
-            mainWindow?.let { window ->
-                if (window.extendedState == Frame.ICONIFIED) window.extendedState = Frame.NORMAL
-                window.isVisible = true
-                window.toFront()
-                window.requestFocus()
-            }
-        }
+    val showFromOtherInstance = {
+        SwingUtilities.invokeLater { mainWindow?.let(::showMainWindow) }
     }
+    val acquired = instance.tryAcquire(showFromOtherInstance)
     if (!acquired) {
         instance.notifyExistingInstance()
         exitProcess(0)
@@ -84,11 +87,22 @@ fun main() {
         }
         val trayState = rememberTrayState()
         val iconPainter = remember { createBrandIconPainter() }
+        // 最大化/最小化时 window.x/y/width/height 并不是用户期望的普通窗口位置，这里单独记录
+        var lastNormalBounds: SavedBounds? = null
 
         fun saveWindowBounds() {
             mainWindow?.let { window ->
-                if (window.isVisible && window.width > 0 && window.height > 0) {
-                    preferences.desktopWindowBounds = "${window.x},${window.y},${window.width},${window.height}"
+                val maximized = (window.extendedState and Frame.MAXIMIZED_BOTH) == Frame.MAXIMIZED_BOTH
+                val iconified = (window.extendedState and Frame.ICONIFIED) != 0
+                val bounds = when {
+                    maximized -> lastNormalBounds
+                    iconified -> null
+                    window.isVisible && window.width > 0 && window.height > 0 ->
+                        SavedBounds(window.x, window.y, window.width, window.height)
+                    else -> null
+                }
+                if (bounds != null) {
+                    preferences.desktopWindowBounds = "${bounds.x},${bounds.y},${bounds.width},${bounds.height}"
                 }
             }
         }
@@ -99,6 +113,17 @@ fun main() {
                 saveWindowBounds()
                 if (preferences.minimizeToTray) {
                     mainWindow?.isVisible = false
+                    if (!preferences.trayNoticeShown) {
+                        preferences.trayNoticeShown = true
+                        runCatching {
+                            trayState.sendNotification(
+                                Notification(
+                                    title = "Sylvie 商城",
+                                    message = "已最小化到系统托盘，点击托盘图标或双击可恢复窗口",
+                                ),
+                            )
+                        }
+                    }
                 } else {
                     exitApplication()
                 }
@@ -111,8 +136,21 @@ fun main() {
         ) {
             LaunchedEffect(Unit) {
                 mainWindow = window
-                window.minimumSize = Dimension(1024, 700)
+                window.minimumSize = Dimension(MIN_WINDOW_WIDTH, MIN_WINDOW_HEIGHT)
                 ensureWindowOnScreen(window)
+                val tracker = object : ComponentAdapter() {
+                    private fun record() {
+                        val state = window.extendedState
+                        val normal = (state and Frame.MAXIMIZED_BOTH) != Frame.MAXIMIZED_BOTH &&
+                            (state and Frame.ICONIFIED) == 0
+                        if (normal && window.isShowing && window.width >= MIN_WINDOW_WIDTH && window.height >= MIN_WINDOW_HEIGHT) {
+                            lastNormalBounds = SavedBounds(window.x, window.y, window.width, window.height)
+                        }
+                    }
+                    override fun componentMoved(e: ComponentEvent) = record()
+                    override fun componentResized(e: ComponentEvent) = record()
+                }
+                window.addComponentListener(tracker)
             }
             SylvieApp()
         }
@@ -122,14 +160,12 @@ fun main() {
             icon = iconPainter,
             state = trayState,
             tooltip = "Sylvie 商城",
+            onAction = {
+                mainWindow?.let(::showMainWindow)
+            },
             menu = {
                 Item("显示主窗口", onClick = {
-                    mainWindow?.let { window ->
-                        if (window.extendedState == Frame.ICONIFIED) window.extendedState = Frame.NORMAL
-                        window.isVisible = true
-                        window.toFront()
-                        window.requestFocus()
-                    }
+                    mainWindow?.let(::showMainWindow)
                 })
                 Separator()
                 Item("退出 Sylvie 商城", onClick = {
@@ -139,6 +175,15 @@ fun main() {
             },
         )
     }
+}
+
+private fun showMainWindow(window: androidx.compose.ui.awt.ComposeWindow) {
+    if ((window.extendedState and Frame.ICONIFIED) != 0) {
+        window.extendedState = window.extendedState and Frame.ICONIFIED.inv()
+    }
+    window.isVisible = true
+    window.toFront()
+    window.requestFocus()
 }
 
 private fun handleShortcut(event: KeyEvent, navigator: AppNavigator): Boolean {
@@ -177,27 +222,56 @@ private fun parseBounds(raw: String?): SavedBounds? {
     val parts = raw?.split(',')?.mapNotNull { it.trim().toIntOrNull() } ?: return null
     if (parts.size != 4) return null
     val (x, y, width, height) = parts
-    if (width < 1024 || height < 700) return null
+    if (width < MIN_WINDOW_WIDTH || height < MIN_WINDOW_HEIGHT) return null
     return SavedBounds(x, y, width, height)
 }
 
+/** 所有显示器的可用工作区（去掉任务栏与屏幕边距），支持多显示器与负坐标副屏。 */
+private fun workAreas(): List<WorkArea> {
+    val env = GraphicsEnvironment.getLocalGraphicsEnvironment()
+    val toolkit = Toolkit.getDefaultToolkit()
+    val areas = env.screenDevices.mapNotNull { device ->
+        runCatching {
+            val config = device.defaultConfiguration
+            val bounds = config.bounds
+            val insets = toolkit.getScreenInsets(config)
+            WorkArea(
+                x = bounds.x + insets.left,
+                y = bounds.y + insets.top,
+                width = bounds.width - insets.left - insets.right,
+                height = bounds.height - insets.top - insets.bottom,
+            )
+        }.getOrNull()
+    }.filter { it.width > 0 && it.height > 0 }
+    if (areas.isNotEmpty()) return areas
+    val fallback = env.maximumWindowBounds
+    return listOf(WorkArea(fallback.x, fallback.y, fallback.width, fallback.height))
+}
+
+/** 恢复窗口位置时保证窗口落在某个真实显示器的工作区内，并把尺寸收敛到最小/最大范围。 */
 private fun ensureWindowOnScreen(window: androidx.compose.ui.awt.ComposeWindow) {
     runCatching {
-        val bounds = GraphicsEnvironment.getLocalGraphicsEnvironment().maximumWindowBounds
+        val areas = workAreas()
         var x = window.x
         var y = window.y
-        var changed = false
-        if (x < bounds.x || x + 120 > bounds.x + bounds.width) {
-            x = bounds.x + 40
-            changed = true
-        }
-        if (y < bounds.y || y + 80 > bounds.y + bounds.height) {
-            y = bounds.y + 40
-            changed = true
-        }
-        if (changed) {
-            window.setLocation(x, y)
-        }
+        var width = window.width.coerceAtLeast(MIN_WINDOW_WIDTH)
+        var height = window.height.coerceAtLeast(MIN_WINDOW_HEIGHT)
+        // 优先选择标题栏仍可见的显示器；否则按水平区间归属，最后回退到主屏
+        val target = areas.firstOrNull { area ->
+            x + 120 > area.x && x < area.x + area.width && y + 40 > area.y && y < area.y + area.height
+        } ?: areas.firstOrNull { area ->
+            x >= area.x && x < area.x + area.width
+        } ?: areas.first()
+
+        width = width.coerceAtMost(target.width)
+        height = height.coerceAtMost(target.height)
+        val maxX = maxOf(target.x, target.x + target.width - width)
+        val maxY = maxOf(target.y, target.y + target.height - 80)
+        x = x.coerceIn(target.x, maxX)
+        y = y.coerceIn(target.y, maxY)
+
+        if (x != window.x || y != window.y) window.setLocation(x, y)
+        if (width != window.width || height != window.height) window.setSize(width, height)
     }
 }
 

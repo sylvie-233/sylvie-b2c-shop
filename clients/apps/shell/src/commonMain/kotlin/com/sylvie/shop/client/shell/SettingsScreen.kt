@@ -56,7 +56,6 @@ import com.sylvie.shop.client.ui.components.SylviePageTopBar
 import com.sylvie.shop.client.ui.components.SylvieTextField
 import com.sylvie.shop.client.ui.theme.LayoutMode
 import com.sylvie.shop.client.ui.theme.LocalLayoutMode
-import com.sylvie.shop.client.ui.theme.LocalLayoutMode
 import com.sylvie.shop.client.ui.theme.SylvieColors
 import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
@@ -84,7 +83,7 @@ fun SettingsScreen() {
             scope.launch {
                 sessionManager.clear()
                 messenger.show("服务器地址已更新为 $current，请重新登录")
-                navigator.resetToTab(AppTab.MINE)
+                navigator.resetToRoots(AppTab.MINE)
             }
         } else {
             messenger.show("服务器地址未变化")

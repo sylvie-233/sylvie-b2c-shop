@@ -5,14 +5,21 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Snackbar
 import androidx.compose.material3.SnackbarHost
@@ -23,10 +30,10 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -40,7 +47,6 @@ import coil3.ImageLoader
 import coil3.compose.setSingletonImageLoaderFactory
 import coil3.network.ktor3.KtorNetworkFetcherFactory
 import coil3.request.crossfade
-import coil3.svg.SvgDecoder
 import com.sylvie.shop.client.account.data.AccountRepository
 import com.sylvie.shop.client.account.ui.AddressEditScreen
 import com.sylvie.shop.client.account.ui.AddressListScreen
@@ -123,12 +129,15 @@ import com.sylvie.shop.client.order.ui.OrderDetailScreen
 import com.sylvie.shop.client.order.ui.OrderListScreen
 import com.sylvie.shop.client.order.ui.ReviewCreateScreen
 import com.sylvie.shop.client.session.SessionManager
+import com.sylvie.shop.client.shell.image.platformSvgDecoderFactory
 import com.sylvie.shop.client.session.SessionState
 import com.sylvie.shop.client.storage.AppPreferences
 import com.sylvie.shop.client.ui.LocalAppNavigator
 import com.sylvie.shop.client.ui.LocalMediaUrlResolver
 import com.sylvie.shop.client.ui.LocalUiMessenger
+import com.sylvie.shop.client.ui.LocalScreenFooterReporter
 import com.sylvie.shop.client.ui.MediaUrlResolver
+import com.sylvie.shop.client.ui.ScreenFooterReporter
 import com.sylvie.shop.client.ui.UiMessenger
 import com.sylvie.shop.client.ui.components.ConfirmDialog
 import com.sylvie.shop.client.ui.components.SylvieBottomBar
@@ -151,7 +160,7 @@ fun SylvieApp() {
     setSingletonImageLoaderFactory { context ->
         ImageLoader.Builder(context)
             .components {
-                add(SvgDecoder.Factory())
+                add(platformSvgDecoderFactory())
                 add(KtorNetworkFetcherFactory())
             }
             .crossfade(true)
@@ -171,6 +180,8 @@ fun SylvieApp() {
     val mediaResolver = remember(baseUrlProvider) {
         MediaUrlResolver { path -> baseUrlProvider.mediaUrl(path) }
     }
+    val footerReporter = remember { ScreenFooterReporter() }
+    val saveableStateHolder = rememberSaveableStateHolder()
 
     val current by navigator.current.collectAsState()
     val stack by navigator.stack.collectAsState()
@@ -184,12 +195,14 @@ fun SylvieApp() {
     // 启动及登录态变化时同步购物车角标（登录态合并游客车并拉取服务端数量；游客态取本地数量）
     LaunchedEffect(sessionState) { cartFacade.syncWithSession() }
 
-    // 令牌刷新失败：提示并回到登录页（若当前页需要登录）
+    // 令牌刷新失败：清空全部受保护返回栈，提示并在需要时携带原页面跳转登录
     LaunchedEffect(Unit) {
         sessionManager.expiredEvents.collect {
+            val from = navigator.current.value
             messenger.show("登录已失效，请重新登录")
-            if (navigator.current.value.requiresAuth) {
-                navigator.navigate(LoginDestination())
+            navigator.resetToRoots()
+            if (from.requiresAuth) {
+                navigator.navigate(LoginDestination(redirect = from))
             }
         }
     }
@@ -209,6 +222,7 @@ fun SylvieApp() {
                 LocalAppNavigator provides navigator,
                 LocalMediaUrlResolver provides mediaResolver,
                 LocalUiMessenger provides messenger,
+                LocalScreenFooterReporter provides footerReporter,
             ) {
                 val expanded = layoutMode == LayoutMode.Expanded
                 val showBottomBar = !expanded && current.tab != null && stack.size == 1
@@ -218,8 +232,15 @@ fun SylvieApp() {
                     Column(
                         modifier = Modifier
                             .fillMaxSize()
-                            .statusBarsPadding()
-                            .then(if (!expanded && !showBottomBar) Modifier.navigationBarsPadding() else Modifier),
+                            .then(
+                                when {
+                                    expanded -> Modifier
+                                    showBottomBar -> Modifier.imePadding()
+                                    else -> Modifier.windowInsetsPadding(
+                                        WindowInsets.navigationBars.union(WindowInsets.ime).only(WindowInsetsSides.Bottom),
+                                    )
+                                },
+                            ),
                     ) {
                         if (expanded) {
                             SylvieDesktopTopBar(
@@ -246,7 +267,10 @@ fun SylvieApp() {
                             )
                         }
                         Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
-                            key(current) {
+                            // 按返回栈深度 + 路由保存各页滚动位置等 rememberSaveable 状态：
+                            // 返回上一页或切换 Tab 再回来时页面状态不会丢失。
+                            val entryKey = "${currentTab.name}:${stack.lastIndex}:${current.routeKey}"
+                            saveableStateHolder.SaveableStateProvider(entryKey) {
                                 AppDestinationHost(current)
                             }
                         }
@@ -263,10 +287,11 @@ fun SylvieApp() {
                         modifier = Modifier
                             .align(Alignment.BottomCenter)
                             .navigationBarsPadding()
+                            .imePadding()
                             .padding(
                                 start = 12.dp,
                                 end = 12.dp,
-                                bottom = if (showBottomBar) 72.dp else 16.dp,
+                                bottom = (if (showBottomBar) 72.dp else 16.dp) + footerReporter.height,
                             ),
                     ) { data ->
                         Snackbar(
@@ -317,7 +342,7 @@ fun SylvieApp() {
                 scope.launch {
                     accountRepository.logout()
                     messenger.show("已退出登录")
-                    navigator.resetToTab(AppTab.MINE)
+                    navigator.resetToRoots(AppTab.MINE)
                 }
             },
             onDismiss = { showLogoutConfirm = false },
@@ -360,6 +385,7 @@ private fun AppDestinationHost(destination: AppDestination) {
             cartItemIds = destination.cartItemIds,
             skuId = destination.skuId,
             quantity = destination.quantity,
+            entryId = destination.entryId,
         )
         is PayDestination -> PayScreen(orderNo = destination.orderNo)
         is OrderListDestination -> OrderListScreen(initialStatus = destination.initialStatus)
