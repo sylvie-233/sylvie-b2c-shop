@@ -58,6 +58,46 @@ class CatalogRepository(
         apiClient.get("/api/portal/categories/$categoryId/attributes", auth = ApiAuthMode.NONE)
     }
 
+    /**
+     * 加载类目筛选属性：属性接口只返回精确挂在该类目上的属性，而商品列表会展开子孙类目。
+     * 直接从类目（如一级/二级“查看全部”）拿不到属性时，沿分类树合并后代类目的筛选属性。
+     */
+    suspend fun loadCategoryAttributesIncludingDescendants(categoryId: Long): AppResult<List<CategoryAttributeDto>> {
+        val direct = loadCategoryAttributes(categoryId)
+        val directAttrs = (direct as? AppResult.Success)?.data.orEmpty()
+        if (directAttrs.isNotEmpty()) return AppResult.Success(directAttrs)
+        val tree = (loadCategoryTree() as? AppResult.Success)?.data ?: return direct
+        val node = findCategoryNode(tree, categoryId) ?: return direct
+        val descendantIds = collectDescendantIds(node).take(MAX_FACET_DESCENDANTS)
+        if (descendantIds.isEmpty()) return direct
+        val merged = LinkedHashMap<Long, CategoryAttributeDto>()
+        for (id in descendantIds) {
+            val attrs = (loadCategoryAttributes(id) as? AppResult.Success)?.data.orEmpty()
+            attrs.forEach { attr -> merged.putIfAbsent(attr.id, attr) }
+        }
+        return AppResult.Success(merged.values.toList())
+    }
+
+    private fun findCategoryNode(nodes: List<CategoryNodeDto>, id: Long): CategoryNodeDto? {
+        for (node in nodes) {
+            if (node.id == id) return node
+            findCategoryNode(node.children, id)?.let { return it }
+        }
+        return null
+    }
+
+    private fun collectDescendantIds(node: CategoryNodeDto): List<Long> {
+        val result = mutableListOf<Long>()
+        fun walk(current: CategoryNodeDto) {
+            current.children.forEach { child ->
+                result += child.id
+                walk(child)
+            }
+        }
+        walk(node)
+        return result
+    }
+
     // ---------- 商品列表 / 详情 ----------
 
     suspend fun searchProducts(
@@ -212,5 +252,9 @@ class CatalogRepository(
             path = "/api/portal/products/$productId/arrival-subscribe",
             body = ArrivalSubscribeRequest(skuId = skuId),
         )
+    }
+
+    private companion object {
+        const val MAX_FACET_DESCENDANTS = 12
     }
 }

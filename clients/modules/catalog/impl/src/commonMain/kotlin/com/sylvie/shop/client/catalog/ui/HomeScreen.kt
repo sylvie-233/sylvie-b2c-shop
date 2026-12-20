@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.pager.HorizontalPager
@@ -102,7 +103,10 @@ fun HomeScreen() {
         if (!expanded) {
             Surface(color = SylvieColors.surface, modifier = Modifier.fillMaxWidth()) {
                 Row(
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .statusBarsPadding()
+                        .padding(horizontal = 12.dp, vertical = 10.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Box(
@@ -194,7 +198,12 @@ fun HomeScreen() {
                             )
                         }
                         if (!hasContent) {
-                            EmptyState(title = "商品正在上架中", description = "稍后再来看看，或下拉刷新")
+                            EmptyState(
+                                title = "商品正在上架中",
+                                description = "稍后再来看看，或点击下方按钮刷新",
+                                actionText = "刷新",
+                                onAction = { viewModel.load() },
+                            )
                         }
                     }
                 }

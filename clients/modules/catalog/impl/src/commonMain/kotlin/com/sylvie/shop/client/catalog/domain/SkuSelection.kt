@@ -76,21 +76,26 @@ object SkuSelector {
         if (current.selected[dimension] == value) {
             return SkuToggleResult(current)
         }
-        var selected = current.selected + (dimension to value)
         val allowSoldOutSelect = product.skus.none(::isSellable) || product.skus.size == 1
-        // 清理与新选择冲突的其他已选维度（存在可售组合；整商品售罄时允许启用组合）
-        val otherDimensions = selected.keys.filter { it != dimension }
+        // 清理与新选择冲突的其他已选维度：按规格定义顺序逐个判断是否还能与“新选择 + 已保留维度”
+        // 组成可用 SKU；不兼容的维度直接丢弃，避免稀疏三维规格下按 Map 顺序互相误伤兼容维度。
+        val specOrder = product.specs.map { it.name }
+        val otherDimensions = buildList {
+            specOrder.forEach { name -> if (name != dimension && current.selected.containsKey(name)) add(name) }
+            current.selected.keys.forEach { name -> if (name != dimension && name !in specOrder) add(name) }
+        }
+        val kept = LinkedHashMap<String, String>()
+        kept[dimension] = value
         for (other in otherDimensions) {
+            val otherValue = current.selected[other] ?: continue
+            val candidate = kept + (other to otherValue)
             val compatible = product.skus.any { sku ->
                 val usable = isSellable(sku) || (allowSoldOutSelect && sku.status == 1)
-                usable && selected.all { (dim, v) -> dim != other || sku.specValues[dim] == v } &&
-                    selected.all { (dim, v) -> dim == other || sku.specValues[dim] == v }
+                usable && candidate.all { (dim, v) -> sku.specValues[dim] == v }
             }
-            if (!compatible) {
-                selected = selected - other
-            }
+            if (compatible) kept[other] = otherValue
         }
-        return SkuToggleResult(build(product, selected))
+        return SkuToggleResult(build(product, kept))
     }
 
     fun maxQuantity(sku: SkuDto?): Int {

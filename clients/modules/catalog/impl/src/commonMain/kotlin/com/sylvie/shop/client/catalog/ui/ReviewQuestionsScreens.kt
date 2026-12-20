@@ -44,11 +44,14 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.sylvie.shop.client.catalog.domain.formatGoodRate
 import com.sylvie.shop.client.contract.model.AnswerDto
 import com.sylvie.shop.client.contract.model.QuestionDto
 import com.sylvie.shop.client.contract.model.ReviewDto
 import com.sylvie.shop.client.contract.model.ReviewSummaryDto
 import com.sylvie.shop.client.core.time.TimeUtils
+import kotlinx.datetime.Instant
+import kotlin.time.Duration.Companion.days
 import com.sylvie.shop.client.navigation.LoginDestination
 import com.sylvie.shop.client.ui.LocalAppNavigator
 import com.sylvie.shop.client.ui.LocalUiMessenger
@@ -239,8 +242,8 @@ fun ProductReviewsScreen(productId: Long) {
                 SylvieTextField(
                     value = state.appendContent,
                     onValueChange = viewModel::setAppendContent,
-                    label = "追评内容",
-                    placeholder = "使用一段时间后的感受，或补充说明（最多 500 字）",
+                    label = "追评内容 *",
+                    placeholder = "使用一段时间后的感受，或补充说明（必填，最多 500 字）",
                     singleLine = false,
                     minLines = 4,
                     maxLines = 6,
@@ -286,9 +289,9 @@ private fun ReviewSummaryCard(summary: ReviewSummaryDto) {
     SylvieCard(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.fillMaxWidth().padding(14.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.width(92.dp)) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.widthIn(min = 92.dp).padding(end = 8.dp)) {
                     Row(verticalAlignment = Alignment.Bottom) {
-                        Text(summary.goodRate.ifBlank { "--" }, fontSize = 26.sp, fontWeight = FontWeight.Bold, color = SylvieColors.brand600)
+                        Text(formatGoodRate(summary.goodRate), fontSize = 26.sp, fontWeight = FontWeight.Bold, color = SylvieColors.brand600)
                         Text("好评", fontSize = 11.sp, color = SylvieColors.textMuted, modifier = Modifier.padding(bottom = 4.dp, start = 2.dp))
                     }
                     Text("共 ${summary.reviewCount} 条评价", fontSize = 11.sp, color = SylvieColors.textMuted, modifier = Modifier.padding(top = 4.dp))
@@ -423,7 +426,8 @@ private fun ReviewCard(
             }
             Spacer(Modifier.height(8.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(TimeUtils.formatDateTime(review.createdAt), fontSize = 11.sp, color = SylvieColors.textMuted, modifier = Modifier.weight(1f))
+                // 发布时间已在上方昵称下方展示，这里仅保留占位以让点赞/追评右对齐
+                Spacer(Modifier.weight(1f))
                 if (review.liked) {
                     Text(
                         "已赞 ${"${review.likeCount}".takeIf { review.likeCount > 0 } ?: ""}".trim(),
@@ -443,9 +447,9 @@ private fun ReviewCard(
                     )
                 }
                 Spacer(Modifier.width(8.dp))
-                if (review.appendContent.isBlank()) {
+                if (review.mine == true && review.appendContent.isBlank() && canAppendByTime(review.createdAt)) {
                     SylvieTextLink(text = "追评", onClick = onAppend, color = SylvieColors.textSecondary)
-                } else {
+                } else if (review.appendContent.isNotBlank()) {
                     Text("已追评", fontSize = 12.sp, color = SylvieColors.ink400, modifier = Modifier.padding(horizontal = 6.dp, vertical = 4.dp))
                 }
             }
@@ -688,4 +692,10 @@ private fun AnswerRow(answer: AnswerDto) {
             )
         }
     }
+}
+
+/** 与后端追评规则保持一致：仅 30 天内的评价可追评。 */
+private fun canAppendByTime(createdAt: String?, now: Instant = TimeUtils.now()): Boolean {
+    val created = TimeUtils.parse(createdAt) ?: return true
+    return now - created < ReviewsViewModel.APPEND_WINDOW_DAYS.days
 }

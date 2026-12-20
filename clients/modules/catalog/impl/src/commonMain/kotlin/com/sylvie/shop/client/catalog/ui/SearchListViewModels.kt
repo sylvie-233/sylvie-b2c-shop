@@ -137,6 +137,7 @@ data class ProductListUiState(
     val page: Int = 1,
     val loading: Boolean = true,
     val loadingMore: Boolean = false,
+    val loadMoreError: String? = null,
     val error: String? = null,
     val brands: List<BrandDto> = emptyList(),
     val attributes: List<CategoryAttributeDto> = emptyList(),
@@ -162,6 +163,12 @@ class ProductListViewModel(
     )
     val state: StateFlow<ProductListUiState> = _state.asStateFlow()
 
+    private var loadJob: Job? = null
+    private var loadMoreJob: Job? = null
+
+    /** 请求代次：排序/筛选切换后丢弃在途的旧响应，避免旧结果覆盖新列表。 */
+    private var requestSeq = 0L
+
     init {
         loadFacets()
         load()
@@ -173,16 +180,20 @@ class ProductListViewModel(
         }
         val categoryId = _state.value.categoryId ?: return
         viewModelScope.launch {
-            repository.loadCategoryAttributes(categoryId).onSuccess { attrs ->
-                _state.update { it.copy(attributes = attrs.filter { attr -> attr.isFilter && attr.status == 1 }) }
+            repository.loadCategoryAttributesIncludingDescendants(categoryId).onSuccess { attrs ->
+                // 契约约定属性接口返回已启用（status=0）且用于筛选的属性，这里只保留 isFilter 兜底
+                _state.update { it.copy(attributes = attrs.filter { attr -> attr.isFilter }) }
             }
         }
     }
 
     fun load() {
         val current = _state.value
-        _state.update { it.copy(loading = true, error = null, page = 1, loadingMore = false) }
-        viewModelScope.launch {
+        loadMoreJob?.cancel()
+        loadJob?.cancel()
+        val seq = ++requestSeq
+        _state.update { it.copy(loading = true, error = null, loadMoreError = null, page = 1, loadingMore = false) }
+        loadJob = viewModelScope.launch {
             repository.searchProducts(
                 keyword = current.keyword,
                 categoryId = current.categoryId,
@@ -195,11 +206,13 @@ class ProductListViewModel(
                 size = PAGE_SIZE,
             )
                 .onSuccess { page ->
+                    if (seq != requestSeq) return@onSuccess
                     _state.update {
-                        it.copy(loading = false, error = null, products = page.list, total = page.total, page = page.page)
+                        it.copy(loading = false, error = null, loadMoreError = null, products = page.list, total = page.total, page = page.page)
                     }
                 }
                 .onFailure { error ->
+                    if (seq != requestSeq) return@onFailure
                     _state.update { it.copy(loading = false, error = error.userMessage(), products = emptyList(), total = 0) }
                 }
         }
@@ -208,9 +221,10 @@ class ProductListViewModel(
     fun loadMore() {
         val current = _state.value
         if (current.loading || current.loadingMore || current.error != null || current.products.size.toLong() >= current.total) return
+        val seq = requestSeq
         val next = current.page + 1
-        _state.update { it.copy(loadingMore = true) }
-        viewModelScope.launch {
+        _state.update { it.copy(loadingMore = true, loadMoreError = null) }
+        loadMoreJob = viewModelScope.launch {
             repository.searchProducts(
                 keyword = current.keyword,
                 categoryId = current.categoryId,
@@ -223,17 +237,27 @@ class ProductListViewModel(
                 size = PAGE_SIZE,
             )
                 .onSuccess { page ->
+                    if (seq != requestSeq) return@onSuccess
                     _state.update {
                         it.copy(
                             loadingMore = false,
+                            loadMoreError = null,
                             products = (it.products + page.list).distinctBy { product -> product.id },
                             total = page.total,
                             page = page.page,
                         )
                     }
                 }
-                .onFailure { _state.update { it.copy(loadingMore = false) } }
+                .onFailure { error ->
+                    if (seq != requestSeq) return@onFailure
+                    _state.update { it.copy(loadingMore = false, loadMoreError = error.userMessage()) }
+                }
         }
+    }
+
+    fun retryLoadMore() {
+        _state.update { it.copy(loadMoreError = null) }
+        loadMore()
     }
 
     fun selectSort(sort: String) {
@@ -278,4 +302,9 @@ data class ProductListArgs(
     val brandId: Long? = null,
     val title: String? = null,
     val sort: String? = null,
+)
+
+/** 搜索页参数对象：Koin 的 parametersOf 会丢弃 null，可空参数必须包一层对象传递。 */
+data class SearchArgs(
+    val initialKeyword: String? = null,
 )

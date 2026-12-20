@@ -73,6 +73,48 @@ private fun product(skus: List<SkuDto>, specs: List<SpecDimensionDto> = listOf(
 
 class SkuSelectorTest {
     @Test
+    fun sparseThreeDimensionsKeepCompatibleSelectionRegardlessOfMapOrder() {
+        fun makeSku(id: Long, cpu: String, color: String, storage: String) = SkuDto(
+            id = id,
+            skuCode = "SKU-$id",
+            name = "$cpu / $color / $storage",
+            specValues = mapOf("处理器" to cpu, "颜色" to color, "存储" to storage),
+            price = "4999.00",
+            marketPrice = "4999.00",
+            memberPrice = "0.00",
+            effectivePrice = "4999.00",
+            stockAvailable = 10,
+            stockStatus = 0,
+            imageUrl = "",
+            perUserLimit = 0,
+            activityLimitPerUser = 0,
+            status = 1,
+        )
+        val product = product(
+            skus = listOf(
+                makeSku(1, "标准版", "黑色", "256G"),
+                makeSku(2, "Pro", "白色", "256G"),
+            ),
+            specs = listOf(
+                SpecDimensionDto("处理器", listOf("标准版", "Pro")),
+                SpecDimensionDto("颜色", listOf("黑色", "白色")),
+                SpecDimensionDto("存储", listOf("256G")),
+            ),
+        )
+        var selection = SkuSelector.initial(product)
+        // 构造 Map 顺序为 处理器 -> 存储 -> 颜色，再切换处理器到 Pro
+        selection = SkuSelector.toggle(product, selection, "处理器", "标准版").selection
+        selection = SkuSelector.toggle(product, selection, "存储", "256G").selection
+        selection = SkuSelector.toggle(product, selection, "颜色", "黑色").selection
+        assertEquals(mapOf("处理器" to "标准版", "存储" to "256G", "颜色" to "黑色"), selection.selected)
+        val switched = SkuSelector.toggle(product, selection, "处理器", "Pro").selection
+        assertEquals(mapOf("处理器" to "Pro", "存储" to "256G"), switched.selected)
+        assertNull(switched.selectedSku)
+        val completed = SkuSelector.toggle(product, switched, "颜色", "白色").selection
+        assertEquals(2L, completed.selectedSku?.id)
+    }
+
+    @Test
     fun autoSelectsOnlySellableSku() {
         val product = product(
             listOf(

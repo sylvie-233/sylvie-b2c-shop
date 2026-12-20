@@ -8,6 +8,7 @@ import com.sylvie.shop.client.catalog.ui.ProductListArgs
 import com.sylvie.shop.client.catalog.ui.ProductListViewModel
 import com.sylvie.shop.client.catalog.ui.QuestionsViewModel
 import com.sylvie.shop.client.catalog.ui.ReviewsViewModel
+import com.sylvie.shop.client.catalog.ui.SearchArgs
 import com.sylvie.shop.client.catalog.ui.SearchViewModel
 import org.koin.core.module.dsl.viewModel
 import org.koin.core.module.dsl.viewModelOf
@@ -24,8 +25,9 @@ fun catalogModule() = module {
     viewModelOf(::HomeViewModel)
     viewModelOf(::CategoryViewModel)
     viewModel { params ->
+        val args: SearchArgs = params.get()
         SearchViewModel(
-            initialKeyword = params.get(),
+            initialKeyword = args.initialKeyword,
             repository = get(),
             preferences = get(),
         )

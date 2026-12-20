@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -93,7 +94,7 @@ import org.koin.core.parameter.parametersOf
 fun SearchScreen(initialKeyword: String? = null) {
     val viewModel: SearchViewModel = koinViewModel(
         key = "search-${initialKeyword.orEmpty()}",
-        parameters = { parametersOf(initialKeyword) },
+        parameters = { parametersOf(SearchArgs(initialKeyword)) },
     )
     val state by viewModel.state.collectAsState()
     val navigator = LocalAppNavigator.current
@@ -114,24 +115,43 @@ fun SearchScreen(initialKeyword: String? = null) {
 
     Column(modifier = Modifier.fillMaxSize().background(SylvieColors.surfaceSubtle)) {
         Surface(color = SylvieColors.surface, shadowElevation = 1.dp, modifier = Modifier.fillMaxWidth()) {
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
+            // 顶部搜索栏延伸到状态栏下方（避免露出灰色状态栏条）；桌面端与 840dp 内容列对齐
+            Box(
+                modifier = Modifier.fillMaxWidth().statusBarsPadding(),
+                contentAlignment = Alignment.TopCenter,
             ) {
-                SylvieIconButton(
-                    icon = Icons.Default.ArrowBack,
-                    contentDescription = "返回",
-                    onClick = { navigator.pop() },
-                )
-                SylvieSearchBar(
-                    value = state.query,
-                    onValueChange = viewModel::setQuery,
-                    onSearch = { viewModel.submit() },
-                    onClear = viewModel::clearQuery,
-                    autoFocus = true,
-                    modifier = Modifier.weight(1f),
-                )
-                Spacer(Modifier.width(4.dp))
+                Row(
+                    modifier = Modifier
+                        .then(if (expanded) Modifier.widthIn(max = 840.dp) else Modifier)
+                        .fillMaxWidth()
+                        .padding(horizontal = if (expanded) 20.dp else 6.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    if (expanded) {
+                        Text(
+                            "搜索",
+                            fontSize = 18.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = SylvieColors.text,
+                            modifier = Modifier.padding(horizontal = 8.dp),
+                        )
+                    } else {
+                        SylvieIconButton(
+                            icon = Icons.Default.ArrowBack,
+                            contentDescription = "返回",
+                            onClick = { navigator.pop() },
+                        )
+                    }
+                    SylvieSearchBar(
+                        value = state.query,
+                        onValueChange = viewModel::setQuery,
+                        onSearch = { viewModel.submit() },
+                        onClear = viewModel::clearQuery,
+                        autoFocus = !expanded,
+                        modifier = Modifier.weight(1f),
+                    )
+                    if (!expanded) Spacer(Modifier.width(4.dp))
+                }
             }
         }
         Box(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
@@ -429,7 +449,8 @@ fun ProductListScreen(
                         LoadMoreFooter(
                             loading = state.loadingMore,
                             hasMore = state.products.size.toLong() < state.total,
-                            onRetry = { viewModel.loadMore() },
+                            error = state.loadMoreError,
+                            onRetry = { viewModel.retryLoadMore() },
                         )
                     }
                 }
@@ -439,7 +460,7 @@ fun ProductListScreen(
 
     LoadMoreGridEffect(
         gridState = gridState,
-        enabled = !state.loading && !state.loadingMore && state.products.isNotEmpty() && state.products.size.toLong() < state.total,
+        enabled = !state.loading && !state.loadingMore && state.loadMoreError == null && state.products.isNotEmpty() && state.products.size.toLong() < state.total,
         onLoadMore = { viewModel.loadMore() },
     )
 

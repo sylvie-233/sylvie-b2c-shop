@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
@@ -76,7 +77,12 @@ fun CategoryScreen(initialCategoryId: Long? = null) {
     Column(modifier = Modifier.fillMaxSize().background(SylvieColors.surfaceSubtle)) {
         if (!expanded) {
             Surface(color = SylvieColors.surface, modifier = Modifier.fillMaxWidth()) {
-                Box(modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp)) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .statusBarsPadding()
+                        .padding(horizontal = 12.dp, vertical = 10.dp),
+                ) {
                     SylvieSearchEntry(onClick = { navigator.navigate(SearchDestination()) })
                 }
             }

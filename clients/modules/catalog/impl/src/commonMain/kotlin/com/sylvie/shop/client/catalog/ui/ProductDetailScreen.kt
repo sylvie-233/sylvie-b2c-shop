@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
@@ -55,9 +56,11 @@ import com.sylvie.shop.client.cart.api.CartFacade
 import com.sylvie.shop.client.catalog.domain.SkuOptionState
 import com.sylvie.shop.client.catalog.domain.SkuSelection
 import com.sylvie.shop.client.catalog.domain.SkuSelector
+import com.sylvie.shop.client.catalog.domain.formatGoodRate
 import com.sylvie.shop.client.contract.model.ProductDetailDto
 import com.sylvie.shop.client.contract.model.QuestionDto
 import com.sylvie.shop.client.contract.model.SkuDto
+import com.sylvie.shop.client.core.id.randomUuid
 import com.sylvie.shop.client.core.money.Money
 import com.sylvie.shop.client.navigation.AppTab
 import com.sylvie.shop.client.navigation.CheckoutDestination
@@ -66,6 +69,7 @@ import com.sylvie.shop.client.navigation.ProductDestination
 import com.sylvie.shop.client.navigation.ProductQuestionsDestination
 import com.sylvie.shop.client.navigation.ProductReviewsDestination
 import com.sylvie.shop.client.ui.LocalAppNavigator
+import com.sylvie.shop.client.ui.ReportScreenFooter
 import com.sylvie.shop.client.ui.LocalUiMessenger
 import com.sylvie.shop.client.ui.components.CopyableText
 import com.sylvie.shop.client.ui.components.CountdownText
@@ -123,7 +127,7 @@ fun ProductDetailScreen(productId: Long) {
                 is ProductDetailEvent.AddedToCart -> messenger.show(event.message)
                 ProductDetailEvent.RequireLogin -> navigator.navigate(LoginDestination())
                 is ProductDetailEvent.BuyNow -> navigator.navigate(
-                    CheckoutDestination(skuId = event.skuId, quantity = event.quantity),
+                    CheckoutDestination(skuId = event.skuId, quantity = event.quantity, entryId = randomUuid()),
                 )
             }
         }
@@ -478,7 +482,7 @@ private fun PriceBlock(product: ProductDetailDto, selection: SkuSelection, modif
         }
         if (Money.parseCents(product.memberPriceMin) > 0L && Money.parseCents(product.memberPriceMin) < Money.parseCents(price)) {
             Text(
-                "会员价 ¥${product.memberPriceMin}",
+                "会员价 ${Money.format(product.memberPriceMin, symbol = true)}",
                 fontSize = 11.sp,
                 color = SylvieColors.brand600,
                 fontWeight = FontWeight.Medium,
@@ -912,16 +916,17 @@ private fun ProductBottomBar(
     onAction: (SkuAction) -> Unit,
 ) {
     val hasSellableSku = product.skus.any { SkuSelector.isSellable(it) }
+    ReportScreenFooter(72.dp)
     Surface(color = SylvieColors.surface, shadowElevation = 10.dp, modifier = Modifier.fillMaxWidth()) {
         Column {
             SylvieDivider()
             Row(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 8.dp),
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 6.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                horizontalArrangement = Arrangement.spacedBy(2.dp),
             ) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    SylvieIconButton(icon = Icons.Default.Home, contentDescription = "首页", onClick = onHome, size = 40.dp, tint = SylvieColors.ink700)
+                    SylvieIconButton(icon = Icons.Default.Home, contentDescription = "首页", onClick = onHome, size = 36.dp, tint = SylvieColors.ink700)
                     Text("首页", fontSize = 10.sp, color = SylvieColors.textMuted)
                 }
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -929,7 +934,7 @@ private fun ProductBottomBar(
                         icon = Icons.Default.ShoppingCart,
                         contentDescription = "购物车",
                         onClick = onCart,
-                        size = 40.dp,
+                        size = 36.dp,
                         tint = SylvieColors.ink700,
                         badgeCount = cartCount,
                     )
@@ -940,7 +945,7 @@ private fun ProductBottomBar(
                         icon = if (favorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
                         contentDescription = if (favorite) "取消收藏" else "收藏",
                         onClick = onFavorite,
-                        size = 40.dp,
+                        size = 36.dp,
                         tint = if (favorite) SylvieColors.brand500 else SylvieColors.ink700,
                         enabled = !favoriteBusy,
                     )
@@ -967,12 +972,14 @@ private fun ProductBottomBar(
                             onClick = { onAction(SkuAction.ADD_CART) },
                             variant = SylvieButtonVariant.Soft,
                             size = SylvieButtonSize.Medium,
+                            contentPadding = PaddingValues(horizontal = 8.dp),
                             modifier = Modifier.weight(1f),
                         )
                         SylvieButton(
                             text = "立即购买",
                             onClick = { onAction(SkuAction.BUY_NOW) },
                             size = SylvieButtonSize.Medium,
+                            contentPadding = PaddingValues(horizontal = 8.dp),
                             modifier = Modifier.weight(1f),
                         )
                     }
@@ -992,28 +999,36 @@ private fun ReviewSummaryCard(
 ) {
     val summary = product.reviewSummary
     SylvieCard(modifier = modifier.fillMaxWidth(), onClick = onClick) {
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(14.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text("商品评价", fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = SylvieColors.text)
-            Spacer(Modifier.width(12.dp))
+        Column(modifier = Modifier.fillMaxWidth().padding(14.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("商品评价", fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = SylvieColors.text)
+                Spacer(Modifier.weight(1f))
+                Text("查看全部", fontSize = 12.sp, color = SylvieColors.textMuted)
+                Icon(SylvieIcons.ChevronRight, contentDescription = null, tint = SylvieColors.ink400, modifier = Modifier.size(16.dp))
+            }
+            Spacer(Modifier.height(6.dp))
             if (summary.reviewCount == 0) {
-                Text("暂无评价，快来抢首评", fontSize = 12.sp, color = SylvieColors.textMuted, modifier = Modifier.weight(1f))
+                Text("暂无评价，快来抢首评", fontSize = 12.sp, color = SylvieColors.textMuted)
             } else {
-                Row(modifier = Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
+                // 第二行单独展示好评率、评价数与有图标签，窄屏（360dp）也不会把“有图”角标挤掉
+                Row(verticalAlignment = Alignment.CenterVertically) {
                     Text("好评率 ", fontSize = 12.sp, color = SylvieColors.textMuted)
-                    Text(summary.goodRate.ifBlank { "--" }, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = SylvieColors.brand600)
+                    Text(formatGoodRate(summary.goodRate), fontSize = 14.sp, fontWeight = FontWeight.Bold, color = SylvieColors.brand600)
                     Spacer(Modifier.width(10.dp))
-                    Text("共 ${summary.reviewCount} 条", fontSize = 12.sp, color = SylvieColors.textMuted)
+                    Text(
+                        "共 ${summary.reviewCount} 条",
+                        fontSize = 12.sp,
+                        color = SylvieColors.textMuted,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, fill = false),
+                    )
                     if (summary.withImageCount > 0) {
                         Spacer(Modifier.width(8.dp))
                         SylvieTag("有图 ${summary.withImageCount}", TagTone.Info, small = true)
                     }
                 }
             }
-            Text("查看全部", fontSize = 12.sp, color = SylvieColors.textMuted)
-            Icon(SylvieIcons.ChevronRight, contentDescription = null, tint = SylvieColors.ink400, modifier = Modifier.size(16.dp))
         }
     }
 }

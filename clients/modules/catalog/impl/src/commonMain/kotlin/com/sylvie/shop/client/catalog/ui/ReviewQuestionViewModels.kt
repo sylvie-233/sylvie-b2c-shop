@@ -8,6 +8,7 @@ import com.sylvie.shop.client.contract.model.ReviewDto
 import com.sylvie.shop.client.contract.model.ReviewSummaryDto
 import com.sylvie.shop.client.core.result.onFailure
 import com.sylvie.shop.client.core.result.onSuccess
+import com.sylvie.shop.client.core.time.TimeUtils
 import com.sylvie.shop.client.network.FileUploader
 import com.sylvie.shop.client.runtime.PickedFile
 import com.sylvie.shop.client.session.SessionManager
@@ -19,6 +20,7 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlin.time.Duration.Companion.days
 
 // ==================== 商品评价列表 ====================
 
@@ -147,8 +149,17 @@ class ReviewsViewModel(
             _events.tryEmit(ReviewsEvent.RequireLogin)
             return
         }
+        if (review.mine != true) {
+            _events.tryEmit(ReviewsEvent.ShowMessage("只能追评自己的评价"))
+            return
+        }
         if (review.appendContent.isNotBlank()) {
             _events.tryEmit(ReviewsEvent.ShowMessage("该评价已追评，不能重复追评"))
+            return
+        }
+        val created = TimeUtils.parse(review.createdAt)
+        if (created != null && TimeUtils.now() - created >= APPEND_WINDOW_DAYS.days) {
+            _events.tryEmit(ReviewsEvent.ShowMessage("评价已超过 ${APPEND_WINDOW_DAYS} 天追评期限"))
             return
         }
         _state.update { it.copy(appendTarget = review, appendContent = "", appendImages = emptyList()) }
@@ -193,8 +204,9 @@ class ReviewsViewModel(
         if (current.appendSubmitting) return
         val target = current.appendTarget ?: return
         val content = current.appendContent.trim()
-        if (content.isEmpty() && current.appendImages.isEmpty()) {
-            _events.tryEmit(ReviewsEvent.ShowMessage("请填写追评内容或上传图片"))
+        // 后端要求追评内容必填（1–500 字），图片仅作为选填补充
+        if (content.isEmpty()) {
+            _events.tryEmit(ReviewsEvent.ShowMessage("请填写追评内容"))
             return
         }
         if (content.length > CONTENT_MAX) {
@@ -226,6 +238,7 @@ class ReviewsViewModel(
     companion object {
         const val CONTENT_MAX = 500
         const val IMAGE_MAX = 9
+        const val APPEND_WINDOW_DAYS = 30
         private const val PAGE_SIZE = 10
     }
 }
