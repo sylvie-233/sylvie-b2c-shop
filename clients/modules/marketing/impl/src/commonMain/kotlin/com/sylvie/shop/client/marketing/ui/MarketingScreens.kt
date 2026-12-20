@@ -30,6 +30,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -215,7 +216,24 @@ fun ActivitiesScreen() {
 
     LaunchedEffect(Unit) { viewModel.load() }
     val selectedIndex = ACTIVITY_TYPE_TABS.indexOfFirst { it.second == state.selectedType }.coerceAtLeast(0)
-    val now = TimeUtils.now()
+    // 每秒推进当前时间，活动到点自动从“进行中/即将开始”切换为“已结束”，并触发一次列表刷新
+    val now by produceState(TimeUtils.now()) {
+        while (true) {
+            delay(1000)
+            value = TimeUtils.now()
+        }
+    }
+    val endedIds = remember(state.activities, now) {
+        state.activities.filter { ActivityRules.state(it, now) == ActivityTimeState.ENDED }.map { it.id }.toSet()
+    }
+    var handledEndedIds by remember { mutableStateOf(emptySet<Long>()) }
+    LaunchedEffect(endedIds) {
+        val newlyEnded = endedIds - handledEndedIds
+        if (newlyEnded.isNotEmpty() && !state.loading) {
+            handledEndedIds = handledEndedIds + newlyEnded
+            viewModel.load()
+        }
+    }
 
     Column(modifier = Modifier.fillMaxSize().background(SylvieColors.surfaceSubtle)) {
         SylviePageTopBar(title = "限时活动", onBack = { navigator.pop() })
