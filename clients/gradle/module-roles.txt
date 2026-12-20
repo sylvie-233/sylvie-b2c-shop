@@ -1,0 +1,9 @@
+# 业务模块角色（格式：<module>=<leaf|mid|sink>）
+# leaf：不依赖任何其它业务模块（可被依赖）；sink：不被任何业务模块依赖（可依赖其它模块）；mid：双向。
+account=mid
+catalog=mid
+cart=leaf
+checkout=sink
+order=mid
+marketing=leaf
+content=leaf

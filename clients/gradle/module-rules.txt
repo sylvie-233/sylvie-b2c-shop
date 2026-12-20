@@ -1,0 +1,12 @@
+# 客户端业务模块跨模块依赖白名单（格式：<module>=<依赖模块, ...>）
+# 规则：
+# 1. 业务模块只能依赖对方 <module>-api 子项目（禁止 impl），且实际依赖必须与本表完全一致；
+# 2. 跨模块导航统一走 platform:navigation 的 AppNavigator，不通过模块间依赖传递页面；
+# 3. 需要新增跨模块能力时：先在 <module>-api 定义端口/契约，再登记到本文件并更新角色。
+account=order,cart
+catalog=cart
+cart=
+checkout=cart
+order=cart
+marketing=
+content=

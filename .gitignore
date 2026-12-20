@@ -41,3 +41,16 @@ deploy/mysql/data/
 # WeChat DevTools local settings / npm build
 frontend/apps/mini/project.private.config.json
 frontend/apps/mini/miniprogram_npm/
+
+
+# Clients / KMP Gradle
+clients/.gradle/
+clients/build/
+clients/**/build/
+clients/**/.kotlin/
+clients/build-logic/.gradle/
+clients/build-logic/build/
+clients/local.properties
+clients/.tools/
+clients/apps/android/*.jks
+clients/apps/android/*.keystore
