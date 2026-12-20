@@ -214,6 +214,7 @@ class ApiClient internal constructor(
         var attachToken = auth != ApiAuthMode.NONE
         var refreshedOnce = false
         var optionalFallbackTried = false
+        val initialGeneration = sessionManager.currentGeneration()
 
         while (true) {
             val token = if (attachToken) sessionManager.currentAccessToken() else null
@@ -273,18 +274,38 @@ class ApiClient internal constructor(
                     ApiAuthMode.REQUIRED -> {
                         if (!refreshedOnce && token != null && sessionManager.currentRefreshToken() != null) {
                             refreshedOnce = true
-                            val refreshed = tryRefresh(failedAccessToken = token)
-                            if (refreshed) {
-                                attachToken = true
-                                continue
+                            when (val outcome = tryRefresh(failedAccessToken = token)) {
+                                is RefreshOutcome.Success -> {
+                                    attachToken = true
+                                    continue
+                                }
+                                is RefreshOutcome.Invalid -> {
+                                    sessionManager.expireSession(expectedGeneration = outcome.generation)
+                                    throw AppException(AppError.Unauthorized())
+                                }
+                                is RefreshOutcome.NetworkFailure -> {
+                                    // 刷新时网络不可用不等于登录失效：保留会话，提示重试
+                                    throw AppException(AppError.Network(message = "网络异常，请检查网络后重试"))
+                                }
+                                is RefreshOutcome.SessionChanged -> {
+                                    if (sessionManager.currentAccessToken() == null) {
+                                        throw AppException(AppError.Unauthorized("请先登录"))
+                                    }
+                                    attachToken = true
+                                    continue
+                                }
                             }
-                            sessionManager.expireSession()
-                            throw AppException(AppError.Unauthorized())
                         }
                         if (token == null) {
                             throw AppException(AppError.Unauthorized("请先登录"))
                         }
-                        sessionManager.expireSession()
+                        val currentToken = sessionManager.currentAccessToken()
+                        if (currentToken != null && currentToken != token) {
+                            // 会话已被新的登录替换，用新 Token 重试一次
+                            attachToken = true
+                            continue
+                        }
+                        sessionManager.expireSession(expectedGeneration = initialGeneration)
                         throw AppException(parseHttpError(raw, status))
                     }
                 }
@@ -294,11 +315,13 @@ class ApiClient internal constructor(
         }
     }
 
-    private suspend fun tryRefresh(failedAccessToken: String): Boolean = refreshMutex.withLock {
+    private suspend fun tryRefresh(failedAccessToken: String): RefreshOutcome = refreshMutex.withLock {
         // 单飞：若其它协程已完成刷新，直接复用新 Token
         val latestToken = sessionManager.currentAccessToken()
-        if (latestToken != null && latestToken != failedAccessToken) return@withLock true
-        val refreshToken = sessionManager.currentRefreshToken() ?: return@withLock false
+        if (latestToken != null && latestToken != failedAccessToken) return@withLock RefreshOutcome.Success
+        val refreshToken = sessionManager.currentRefreshToken()
+            ?: return@withLock RefreshOutcome.Invalid(sessionManager.currentGeneration())
+        val generation = sessionManager.currentGeneration()
 
         return@withLock try {
             val body = AppJson.encodeToString(RefreshTokenRequest(refreshToken = refreshToken))
@@ -312,26 +335,40 @@ class ApiClient internal constructor(
             val raw = response.bodyAsText()
             if (status !in 200..299) {
                 AppLog.w(TAG, "刷新令牌失败：HTTP $status")
-                false
+                // 4xx 视为登录态失效；5xx / 其他属于服务端临时异常，不应强制退出登录
+                if (status in 400..499) RefreshOutcome.Invalid(generation) else RefreshOutcome.NetworkFailure
             } else {
                 val envelope = runCatching {
                     AppJson.decodeFromString<ApiEnvelope<TokenRefreshResponse>>(raw)
                 }.getOrNull()
                 val data = envelope?.data
                 if (envelope?.code == 0 && data != null) {
-                    sessionManager.updateTokens(data)
-                    true
+                    if (sessionManager.updateTokens(data, expectedGeneration = generation, expectedRefreshToken = refreshToken)) {
+                        RefreshOutcome.Success
+                    } else {
+                        // 刷新期间会话已退出或切换账号，丢弃本次结果
+                        AppLog.i(TAG, "刷新期间会话已变化，丢弃令牌结果")
+                        RefreshOutcome.SessionChanged
+                    }
                 } else {
                     AppLog.w(TAG, "刷新令牌业务失败：code=${envelope?.code}")
-                    false
+                    val code = envelope?.code ?: -1
+                    if (code in AUTH_INVALID_CODES) RefreshOutcome.Invalid(generation) else RefreshOutcome.NetworkFailure
                 }
             }
         } catch (e: CancellationException) {
             throw e
         } catch (e: Throwable) {
             AppLog.w(TAG, "刷新令牌网络异常", e)
-            false
+            RefreshOutcome.NetworkFailure
         }
+    }
+
+    private sealed interface RefreshOutcome {
+        data object Success : RefreshOutcome
+        data class Invalid(val generation: Long) : RefreshOutcome
+        data object NetworkFailure : RefreshOutcome
+        data object SessionChanged : RefreshOutcome
     }
 
     private fun parseHttpError(raw: String, status: Int): AppError {
@@ -389,6 +426,7 @@ class ApiClient internal constructor(
     companion object {
         private const val TAG = "ApiClient"
         private const val REFRESH_PATH = "/api/portal/auth/refresh"
+        private val AUTH_INVALID_CODES = setOf(20001, 20002)
     }
 }
 

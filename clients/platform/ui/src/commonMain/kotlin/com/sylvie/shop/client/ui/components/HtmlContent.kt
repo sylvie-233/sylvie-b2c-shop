@@ -1,5 +1,6 @@
 package com.sylvie.shop.client.ui.components
 
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.Column
@@ -180,12 +181,15 @@ fun HtmlContent(
                     )
                 }
                 is HtmlUtils.Block.Paragraph -> {
-                    Text(
-                        text = richText(block.text),
-                        fontSize = 14.sp,
-                        lineHeight = 23.sp,
-                        color = SylvieColors.ink700,
-                    )
+                    // 允许桌面端鼠标选中/复制正文（RichText 段落不包含图片，不影响滚动）
+                    SelectionContainer {
+                        Text(
+                            text = richText(block.text),
+                            fontSize = 14.sp,
+                            lineHeight = 23.sp,
+                            color = SylvieColors.ink700,
+                        )
+                    }
                 }
                 is HtmlUtils.Block.Image -> {
                     SylvieImage(

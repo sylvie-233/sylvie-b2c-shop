@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -121,6 +122,7 @@ fun SylvieModalSheet(
                 modifier = Modifier
                     .fillMaxWidth()
                     .heightIn(max = maxHeight)
+                    .imePadding()
                     .padding(horizontal = 16.dp)
                     .navigationBarsPadding()
                     .padding(bottom = 14.dp),
@@ -245,7 +247,11 @@ fun CopyableText(
     }
 }
 
-/** 列表滚动接近底部时触发加载更多（LazyColumn）。 */
+/**
+ * 列表滚动接近底部时触发加载更多（LazyColumn）。
+ * 同一批数据（totalItemsCount 不变）只自动触发一次：加载失败后不会在 enabled 恢复时立即无限重试，
+ * 需要用户滚动离开底部再回来或点击“加载失败，点击重试”。
+ */
 @Composable
 fun LoadMoreEffect(
     listState: LazyListState,
@@ -254,19 +260,30 @@ fun LoadMoreEffect(
     threshold: Int = 3,
 ) {
     val currentOnLoadMore by rememberUpdatedState(onLoadMore)
-    LaunchedEffect(listState, enabled) {
-        if (!enabled) return@LaunchedEffect
+    val currentEnabled by rememberUpdatedState(enabled)
+    LaunchedEffect(listState) {
+        var lastTriggeredCount = -1
         snapshotFlow {
             val info = listState.layoutInfo
             val lastVisible = info.visibleItemsInfo.lastOrNull()?.index ?: -1
-            lastVisible >= info.totalItemsCount - threshold
+            val nearEnd = info.totalItemsCount > 0 && lastVisible >= info.totalItemsCount - threshold
+            Triple(nearEnd, info.totalItemsCount, currentEnabled)
         }
             .distinctUntilChanged()
-            .collect { nearEnd -> if (nearEnd) currentOnLoadMore() }
+            .collect { (nearEnd, count, canLoad) ->
+                if (!nearEnd || count <= 0) {
+                    if (!nearEnd) lastTriggeredCount = -1
+                    return@collect
+                }
+                if (canLoad && lastTriggeredCount != count) {
+                    lastTriggeredCount = count
+                    currentOnLoadMore()
+                }
+            }
     }
 }
 
-/** 网格滚动接近底部时触发加载更多（LazyVerticalGrid）。 */
+/** 网格滚动接近底部时触发加载更多（LazyVerticalGrid），防重复触发策略同 [LoadMoreEffect]。 */
 @Composable
 fun LoadMoreGridEffect(
     gridState: LazyGridState,
@@ -275,15 +292,26 @@ fun LoadMoreGridEffect(
     threshold: Int = 6,
 ) {
     val currentOnLoadMore by rememberUpdatedState(onLoadMore)
-    LaunchedEffect(gridState, enabled) {
-        if (!enabled) return@LaunchedEffect
+    val currentEnabled by rememberUpdatedState(enabled)
+    LaunchedEffect(gridState) {
+        var lastTriggeredCount = -1
         snapshotFlow {
             val info = gridState.layoutInfo
             val lastVisible = info.visibleItemsInfo.lastOrNull()?.index ?: -1
-            lastVisible >= info.totalItemsCount - threshold
+            val nearEnd = info.totalItemsCount > 0 && lastVisible >= info.totalItemsCount - threshold
+            Triple(nearEnd, info.totalItemsCount, currentEnabled)
         }
             .distinctUntilChanged()
-            .collect { nearEnd -> if (nearEnd) currentOnLoadMore() }
+            .collect { (nearEnd, count, canLoad) ->
+                if (!nearEnd || count <= 0) {
+                    if (!nearEnd) lastTriggeredCount = -1
+                    return@collect
+                }
+                if (canLoad && lastTriggeredCount != count) {
+                    lastTriggeredCount = count
+                    currentOnLoadMore()
+                }
+            }
     }
 }
 

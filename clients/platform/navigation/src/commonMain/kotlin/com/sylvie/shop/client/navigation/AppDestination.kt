@@ -144,9 +144,12 @@ data class CheckoutDestination(
     val cartItemIds: List<Long> = emptyList(),
     val skuId: Long? = null,
     val quantity: Int = 1,
+    /** 每次新发起结算生成的入口标识：区分“返回结算页”与“重新进入结算”，避免复用旧的幂等键与表单状态。 */
+    val entryId: String = "",
 ) : AppDestination {
     override val requiresAuth: Boolean = true
-    override val routeKey: String = "checkout/${cartItemIds.joinToString("_")}/$skuId/$quantity"
+    override val routeKey: String = "checkout/${cartItemIds.joinToString("_")}/$skuId/$quantity" +
+        if (entryId.isNotEmpty()) "/$entryId" else ""
 }
 
 data class PayDestination(

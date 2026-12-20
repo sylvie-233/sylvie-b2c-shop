@@ -434,6 +434,7 @@ data class CouponOption(
     val recordId: Long,
     val couponName: String,
     val couponType: Int,
+    val scopeType: Int? = null,
     val amount: String,
     val discountRate: String,
     val minAmount: String,
@@ -1267,6 +1268,7 @@ data class ReviewDto(
     val repliedAt: String? = null,
     val likeCount: Int,
     val liked: Boolean,
+    val mine: Boolean? = null,
     val createdAt: String,
 )
 

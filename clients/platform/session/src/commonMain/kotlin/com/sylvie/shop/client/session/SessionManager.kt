@@ -42,6 +42,12 @@ class SessionManager(
     private val json: Json = Json { ignoreUnknownKeys = true; encodeDefaults = false },
 ) {
     private val mutex = Mutex()
+
+    /**
+     * 会话代次：saveLogin / clear 时递增。用于让在途的令牌刷新、资料更新等异步结果
+     * 只作用于发起时的同一会话，避免退出、切换账号或切换服务器后被旧响应覆盖。
+     */
+    private var generation: Long = 0L
     private val _session = MutableStateFlow(loadStored())
 
     private val _state = MutableStateFlow<SessionState>(toState(_session.value))
@@ -66,6 +72,8 @@ class SessionManager(
 
     fun currentSession(): StoredSession? = _session.value
 
+    fun currentGeneration(): Long = generation
+
     suspend fun saveLogin(response: LoginResponse) {
         val stored = StoredSession(
             accessToken = response.accessToken,
@@ -75,48 +83,75 @@ class SessionManager(
             member = response.member,
         )
         mutex.withLock {
+            generation++
             persist(stored)
             _session.value = stored
             _state.value = SessionState.Authenticated(stored.member)
         }
     }
 
-    suspend fun updateTokens(response: TokenRefreshResponse) {
-        mutex.withLock {
-            val current = _session.value ?: return@withLock
-            val updated = current.copy(
-                accessToken = response.accessToken,
-                refreshToken = response.refreshToken,
-                expiresInSeconds = response.expiresInSeconds,
-                refreshExpiresAt = response.refreshExpiresAt,
-            )
-            persist(updated)
-            _session.value = updated
-        }
+    /**
+     * 应用令牌刷新结果。仅当会话仍属于发起刷新时的同一代次且 refreshToken 未被替换时才写入，
+     * 返回是否实际应用；返回 false 表示会话已退出/切换，调用方必须丢弃结果且不得清理新会话。
+     */
+    suspend fun updateTokens(
+        response: TokenRefreshResponse,
+        expectedGeneration: Long = generation,
+        expectedRefreshToken: String? = null,
+    ): Boolean = mutex.withLock {
+        val current = _session.value ?: return@withLock false
+        if (expectedGeneration != generation) return@withLock false
+        if (expectedRefreshToken != null && current.refreshToken != expectedRefreshToken) return@withLock false
+        val updated = current.copy(
+            accessToken = response.accessToken,
+            refreshToken = response.refreshToken,
+            expiresInSeconds = response.expiresInSeconds,
+            refreshExpiresAt = response.refreshExpiresAt,
+        )
+        persist(updated)
+        _session.value = updated
+        true
     }
 
-    suspend fun updateMember(profile: MemberProfileDto) {
-        mutex.withLock {
-            val current = _session.value ?: return@withLock
-            val updated = current.copy(member = profile)
-            persist(updated)
-            _session.value = updated
-            _state.value = SessionState.Authenticated(profile)
-        }
+    suspend fun updateMember(
+        profile: MemberProfileDto,
+        expectedGeneration: Long = generation,
+        expectedMemberId: Long? = null,
+    ): Boolean = mutex.withLock {
+        val current = _session.value ?: return@withLock false
+        if (expectedGeneration != generation) return@withLock false
+        if (expectedMemberId != null && current.member.id != expectedMemberId) return@withLock false
+        val updated = current.copy(member = profile)
+        persist(updated)
+        _session.value = updated
+        _state.value = SessionState.Authenticated(profile)
+        true
     }
 
     suspend fun clear() {
         mutex.withLock {
+            generation++
             secureStorage.remove(KEY_SESSION)
             _session.value = null
             _state.value = SessionState.Guest
         }
     }
 
-    /** 令牌刷新失败/重试仍 401 时调用：清态并通知 UI 引导重新登录。 */
-    suspend fun expireSession() {
-        clear()
-        _expiredEvents.tryEmit(Unit)
+    /**
+     * 令牌刷新失败/重试仍 401 时调用：清态并通知 UI 引导重新登录。
+     * 传入 [expectedGeneration] 时仅在会话仍是该代次时清理，避免在途刷新误伤新登录的会话。
+     */
+    suspend fun expireSession(expectedGeneration: Long? = null): Boolean {
+        val expired = mutex.withLock {
+            if (expectedGeneration != null && expectedGeneration != generation) return@withLock false
+            generation++
+            secureStorage.remove(KEY_SESSION)
+            _session.value = null
+            _state.value = SessionState.Guest
+            true
+        }
+        if (expired) _expiredEvents.tryEmit(Unit)
+        return expired
     }
 
     private fun loadStored(): StoredSession? {

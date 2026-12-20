@@ -91,6 +91,79 @@ class NavigatorTest {
     }
 
     @Test
+    fun resetToRootsClearsEveryTabStack() = runTest {
+        val session = SessionManager(FakeSecureStorage())
+        session.saveLogin(loginResponse())
+        val navigator = DefaultAppNavigator(session)
+
+        navigator.navigate(OrderDetailDestination("SO1"))
+        navigator.switchTab(AppTab.CATEGORY)
+        navigator.navigate(ProductDestination(3L))
+        navigator.switchTab(AppTab.CART)
+
+        navigator.resetToRoots(AppTab.MINE)
+        assertEquals(MineDestination, navigator.current.value)
+        assertEquals(1, navigator.stack.value.size)
+
+        navigator.switchTab(AppTab.HOME)
+        assertEquals(HomeDestination, navigator.current.value)
+        assertFalse(navigator.canGoBack.value)
+        navigator.switchTab(AppTab.CATEGORY)
+        assertEquals(CategoryDestination(), navigator.current.value)
+        navigator.switchTab(AppTab.CART)
+        assertEquals(CartDestination, navigator.current.value)
+    }
+
+    @Test
+    fun guardedNavigationReplacesRedirectInPlaceWhenLoginIsOnTop() {
+        val session = SessionManager(FakeSecureStorage())
+        val navigator = DefaultAppNavigator(session)
+
+        navigator.navigate(ProfileDestination)
+        assertIs<LoginDestination>(navigator.current.value)
+        navigator.navigate(FavoritesDestination)
+
+        assertEquals(2, navigator.stack.value.size)
+        val login = assertIs<LoginDestination>(navigator.current.value)
+        assertEquals(FavoritesDestination, login.redirect)
+    }
+
+    @Test
+    fun repeatedShortcutReturnsToExistingPageInsteadOfDuplicating() = runTest {
+        val session = SessionManager(FakeSecureStorage())
+        session.saveLogin(loginResponse())
+        val navigator = DefaultAppNavigator(session)
+
+        navigator.navigate(OrderListDestination())
+        navigator.navigate(OrderListDestination())
+        assertEquals(2, navigator.stack.value.size)
+
+        navigator.navigate(OrderDetailDestination("SO1"))
+        navigator.navigate(OrderListDestination())
+        assertEquals(2, navigator.stack.value.size)
+        assertEquals(OrderListDestination(), navigator.current.value)
+    }
+
+    @Test
+    fun resetToTabDropsAbandonedLoginAndPayPages() = runTest {
+        val session = SessionManager(FakeSecureStorage())
+        session.saveLogin(loginResponse())
+        val navigator = DefaultAppNavigator(session)
+
+        navigator.switchTab(AppTab.MINE)
+        navigator.navigate(PayDestination("SO1"))
+        navigator.resetToTab(AppTab.HOME)
+        navigator.switchTab(AppTab.MINE)
+        assertEquals(MineDestination, navigator.current.value)
+
+        navigator.resetToRoots(AppTab.MINE)
+        navigator.navigate(LoginDestination())
+        navigator.resetToTab(AppTab.HOME)
+        navigator.switchTab(AppTab.MINE)
+        assertEquals(MineDestination, navigator.current.value)
+    }
+
+    @Test
     fun linkTypesMapToDestinations() {
         val navigator = DefaultAppNavigator(SessionManager(FakeSecureStorage()))
         assertEquals(LinkOpenResult.HANDLED, navigator.openLink(1, "9"))

@@ -27,6 +27,9 @@ interface AppNavigator {
     fun pop(): Boolean
     fun switchTab(tab: AppTab)
     fun resetToTab(tab: AppTab)
+
+    /** 清空全部 Tab 的返回栈到各自根页面（退出登录、会话失效、切换服务器时调用）。 */
+    fun resetToRoots(activeTab: AppTab? = null)
     fun completeLogin()
     fun openLink(linkType: Int, linkValue: String): LinkOpenResult
 }
@@ -76,7 +79,28 @@ class DefaultAppNavigator(
         }
 
         val stack = tabStacks.getValue(activeTab)
+
+        // 顶栏 / 会员中心等快捷入口：目标页若已在当前栈中则回到该页并移除其上页面，
+        // 避免重复压栈导致第一次返回看起来没有反应。
+        if (isShortcutDestination(destination)) {
+            val existing = stack.indexOfLast { it == destination }
+            if (existing >= 0) {
+                while (stack.size > existing + 1) stack.removeAt(stack.lastIndex)
+                publish()
+                return
+            }
+        }
+
         val guarded = guardAuth(destination, stack)
+        // 已在登录页时再次触发受保护跳转：原地更新 redirect，而不是再叠一层登录页
+        if (guarded is LoginDestination && stack.lastOrNull() is LoginDestination) {
+            if (stack.last() != guarded) {
+                stack[stack.lastIndex] = guarded
+                publish()
+            }
+            return
+        }
+        if (stack.lastOrNull() == guarded) return
         stack.add(guarded)
         publish()
     }
@@ -128,14 +152,34 @@ class DefaultAppNavigator(
 
     override fun resetToTab(tab: AppTab) {
         activeTab = tab
-        val stack = tabStacks.getValue(tab)
-        stack.clear()
-        stack.add(tab.rootDestination())
+        tabStacks.forEach { (t, stack) ->
+            if (t == tab) {
+                stack.clear()
+                stack.add(t.rootDestination())
+            } else {
+                // 放弃登录/支付流程时，清掉遗留在其它 Tab 返回栈里的登录页与收银台
+                stack.removeAll { it is LoginDestination || it is PayDestination }
+                if (stack.isEmpty()) stack.add(t.rootDestination())
+            }
+        }
+        publish()
+    }
+
+    override fun resetToRoots(activeTab: AppTab?) {
+        if (activeTab != null) this.activeTab = activeTab
+        tabStacks.forEach { (t, stack) ->
+            stack.clear()
+            stack.add(t.rootDestination())
+        }
         publish()
     }
 
     override fun completeLogin() {
         val stack = tabStacks.getValue(activeTab)
+        // 折叠连续的登录页，避免多次拦截后留下多层 Login
+        while (stack.size > 1 && stack.last() is LoginDestination && stack[stack.lastIndex - 1] is LoginDestination) {
+            stack.removeAt(stack.lastIndex)
+        }
         val top = stack.lastOrNull()
         if (top !is LoginDestination) return
         val redirect = top.redirect
@@ -152,9 +196,10 @@ class DefaultAppNavigator(
             publish()
             return
         }
-        if (stack.size > 1) {
+        while (stack.isNotEmpty() && stack.last() is LoginDestination) {
             stack.removeAt(stack.lastIndex)
-        } else {
+        }
+        if (stack.isEmpty()) {
             resetToTab(AppTab.MINE)
             return
         }
@@ -200,9 +245,24 @@ class DefaultAppNavigator(
     ): AppDestination {
         if (!destination.requiresAuth || sessionManager.isAuthenticated()) return destination
         if (destination is LoginDestination) return destination
-        // 避免连续压入多个登录页
-        if (stack.lastOrNull() is LoginDestination) return stack.last()
         return LoginDestination(redirect = destination)
+    }
+
+    /** 顶栏 / 会员中心等全局快捷入口：重复进入时回到栈中已有实例而不是再压一层。 */
+    private fun isShortcutDestination(destination: AppDestination): Boolean = when (destination) {
+        is ProfileDestination,
+        is SettingsDestination,
+        is OrderListDestination,
+        is AfterSaleListDestination,
+        is FavoritesDestination,
+        is AddressListDestination,
+        is PointsDestination,
+        is MyCouponsDestination,
+        is MessageListDestination,
+        is FootprintsDestination,
+        is SecurityDestination,
+        -> true
+        else -> false
     }
 
     private fun publish() {

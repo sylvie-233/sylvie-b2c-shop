@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
@@ -336,18 +337,26 @@ fun SylvieCheckbox(
         enabled -> SylvieColors.borderStrong
         else -> SylvieColors.border
     }
+    // 视觉尺寸保持紧凑，但可点击热区至少 40dp，避免手机上勾选困难
+    val touchSize = if (size > 40.dp) size else 40.dp
     Box(
         modifier = modifier
-            .size(size)
-            .clip(RoundedCornerShape(6.dp))
-            .background(if (checked) SylvieColors.brand500 else SylvieColors.surface)
-            .border(1.5.dp, borderColor, RoundedCornerShape(6.dp))
+            .size(touchSize)
             .clickable(enabled = enabled, role = Role.Checkbox) { onCheckedChange(!checked) }
             .then(if (enabled) Modifier.pointerHoverIcon(PointerIcon.Hand) else Modifier),
         contentAlignment = Alignment.Center,
     ) {
-        if (checked) {
-            Icon(Icons.Default.Check, contentDescription = null, tint = Color.White, modifier = Modifier.size(size * 0.72f))
+        Box(
+            modifier = Modifier
+                .size(size)
+                .clip(RoundedCornerShape(6.dp))
+                .background(if (checked) SylvieColors.brand500 else SylvieColors.surface)
+                .border(1.5.dp, borderColor, RoundedCornerShape(6.dp)),
+            contentAlignment = Alignment.Center,
+        ) {
+            if (checked) {
+                Icon(Icons.Default.Check, contentDescription = null, tint = Color.White, modifier = Modifier.size(size * 0.72f))
+            }
         }
     }
 }
@@ -426,7 +435,7 @@ fun PriceText(
     }
     val negative = cents < 0
     val abs = if (negative) -cents else cents
-    val yuan = abs / 100
+    val yuan = Money.formatCents(abs, symbol = false, grouping = true).substringBefore('.')
     val fen = (abs % 100).toString().padStart(2, '0')
     Row(modifier = modifier, verticalAlignment = Alignment.Bottom) {
         Text(
@@ -441,7 +450,7 @@ fun PriceText(
             modifier = Modifier.padding(bottom = 1.dp),
         )
         Text(
-            text = yuan.toString(),
+            text = yuan,
             color = color,
             fontSize = size.main.sp,
             fontWeight = FontWeight.SemiBold,
@@ -640,7 +649,11 @@ fun LoadMoreFooter(
             }
             error != null && onRetry != null -> SylvieTextLink(text = "加载失败，点击重试", onClick = onRetry, color = SylvieColors.danger600)
             !hasMore -> Text(emptyText, fontSize = 12.sp, color = SylvieColors.textMuted)
-            else -> Text("上拉加载更多", fontSize = 12.sp, color = SylvieColors.textMuted)
+            else -> Text(
+                if (LocalLayoutMode.current == LayoutMode.Expanded) "继续滚动加载更多" else "上拉加载更多",
+                fontSize = 12.sp,
+                color = SylvieColors.textMuted,
+            )
         }
     }
 }
@@ -911,7 +924,7 @@ fun SylvieTopBar(
 ) {
     val dimens = LocalSylvieDimens.current
     Surface(color = SylvieColors.surface, modifier = modifier.fillMaxWidth()) {
-        Column {
+        Column(modifier = Modifier.statusBarsPadding()) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -1036,6 +1049,26 @@ fun InfoRow(
             overflow = TextOverflow.Ellipsis,
         )
         if (trailing != null) trailing()
+    }
+}
+
+/** 多行自由文本信息（问题描述、买家备注、发票备注等）：标题在上，正文完整换行展示不截断。 */
+@Composable
+fun InfoParagraph(
+    label: String,
+    value: String,
+    modifier: Modifier = Modifier,
+    valueColor: Color = SylvieColors.text,
+) {
+    Column(modifier = modifier.fillMaxWidth().padding(vertical = 6.dp)) {
+        Text(label, fontSize = 13.sp, color = SylvieColors.textMuted)
+        Text(
+            value,
+            fontSize = 13.sp,
+            lineHeight = 20.sp,
+            color = valueColor,
+            modifier = Modifier.padding(top = 4.dp),
+        )
     }
 }
 

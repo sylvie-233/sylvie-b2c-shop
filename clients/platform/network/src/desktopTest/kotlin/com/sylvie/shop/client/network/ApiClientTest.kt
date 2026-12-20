@@ -201,6 +201,120 @@ class ApiClientTest {
     }
 
     @Test
+    fun transientNetworkFailureDuringRefreshKeepsSession() = runTest {
+        val session = seededSession()
+        val http = testClient(session) { request ->
+            when (request.url.encodedPath) {
+                "/api/portal/cart/count" -> respond(
+                    content = """{"code":20001,"message":"token expired"}""",
+                    status = HttpStatusCode.Unauthorized,
+                    headers = headersOf(HttpHeaders.ContentType, ContentType.Application.Json.toString()),
+                )
+                "/api/portal/auth/refresh" -> throw java.io.IOException("offline")
+                else -> error("unexpected path")
+            }
+        }
+        try {
+            val api = testClientApi(http, session)
+            val error = assertFailsWith<AppException> { api.get<com.sylvie.shop.client.contract.model.CartCountDto>("/api/portal/cart/count") }
+            assertTrue(error.error is AppError.Network)
+            assertTrue(session.isAuthenticated())
+            assertEquals("old-access", session.currentAccessToken())
+            assertEquals("old-refresh", session.currentRefreshToken())
+        } finally {
+            http.close()
+        }
+    }
+
+    @Test
+    fun refreshResultAfterLogoutDoesNotResurrectSession() = runTest {
+        val session = seededSession()
+        val http = testClient(session) { request ->
+            when (request.url.encodedPath) {
+                "/api/portal/cart/count" -> respond(
+                    content = """{"code":20001,"message":"token expired"}""",
+                    status = HttpStatusCode.Unauthorized,
+                    headers = headersOf(HttpHeaders.ContentType, ContentType.Application.Json.toString()),
+                )
+                "/api/portal/auth/refresh" -> {
+                    session.clear()
+                    respond(
+                        content = jsonOk(
+                            """{"accessToken":"new-access","refreshToken":"new-refresh","expiresInSeconds":1800,"refreshExpiresAt":"2026-12-26T10:00:00+08:00"}""",
+                        ),
+                        status = HttpStatusCode.OK,
+                        headers = headersOf(HttpHeaders.ContentType, ContentType.Application.Json.toString()),
+                    )
+                }
+                else -> error("unexpected path")
+            }
+        }
+        try {
+            val api = testClientApi(http, session)
+            val error = assertFailsWith<AppException> { api.get<com.sylvie.shop.client.contract.model.CartCountDto>("/api/portal/cart/count") }
+            assertTrue(error.error is AppError.Unauthorized)
+            assertFalse(session.isAuthenticated())
+            assertEquals(null, session.currentAccessToken())
+        } finally {
+            http.close()
+        }
+    }
+
+    @Test
+    fun refreshResultDoesNotOverwriteNewLoginSession() = runTest {
+        val session = seededSession()
+        val http = testClient(session) { request ->
+            when (request.url.encodedPath) {
+                "/api/portal/cart/count" -> {
+                    val auth = request.headers[HttpHeaders.Authorization]
+                    if (auth == "Bearer old-access") {
+                        respond(
+                            content = """{"code":20001,"message":"token expired"}""",
+                            status = HttpStatusCode.Unauthorized,
+                            headers = headersOf(HttpHeaders.ContentType, ContentType.Application.Json.toString()),
+                        )
+                    } else {
+                        respond(
+                            content = jsonOk("""{"count":5,"itemCount":2}"""),
+                            status = HttpStatusCode.OK,
+                            headers = headersOf(HttpHeaders.ContentType, ContentType.Application.Json.toString()),
+                        )
+                    }
+                }
+                "/api/portal/auth/refresh" -> {
+                    session.saveLogin(
+                        LoginResponse(
+                            accessToken = "other-access",
+                            refreshToken = "other-refresh",
+                            expiresInSeconds = 1800,
+                            refreshExpiresAt = "2026-12-26T10:00:00+08:00",
+                            member = sampleMember().copy(id = 2L, mobile = "13900139000", maskedMobile = "139****9000"),
+                        ),
+                    )
+                    respond(
+                        content = jsonOk(
+                            """{"accessToken":"stale-access","refreshToken":"stale-refresh","expiresInSeconds":1800,"refreshExpiresAt":"2026-12-26T10:00:00+08:00"}""",
+                        ),
+                        status = HttpStatusCode.OK,
+                        headers = headersOf(HttpHeaders.ContentType, ContentType.Application.Json.toString()),
+                    )
+                }
+                else -> error("unexpected path")
+            }
+        }
+        try {
+            val api = testClientApi(http, session)
+            val result: com.sylvie.shop.client.contract.model.CartCountDto = api.get("/api/portal/cart/count")
+            assertEquals(5, result.count)
+            assertEquals("other-access", session.currentAccessToken())
+            assertEquals("other-refresh", session.currentRefreshToken())
+            assertEquals(2L, session.currentMember()?.id)
+        } finally {
+            http.close()
+        }
+    }
+
+    @Test
     fun optionalAuthFallsBackToGuestOn401() = runTest {
         val session = seededSession()
         val authHeaders = mutableListOf<String?>()

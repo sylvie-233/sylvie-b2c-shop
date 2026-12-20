@@ -4,7 +4,13 @@ import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import com.sylvie.shop.client.navigation.AppNavigator
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -49,3 +55,23 @@ val LocalUiMessenger = staticCompositionLocalOf<UiMessenger> {
 /** 便捷读取：在 Composable 中提示一条 Snackbar。 */
 @Composable
 fun rememberMessenger(): UiMessenger = LocalUiMessenger.current
+
+/**
+ * 页面级底部操作栏高度上报器：应用壳根据它把全局 Snackbar 抬到操作栏上方，
+ * 避免提示条遮挡“提交订单 / 加入购物车 / 立即支付”等主操作按钮。
+ */
+class ScreenFooterReporter {
+    var height by mutableStateOf(0.dp)
+}
+
+val LocalScreenFooterReporter = staticCompositionLocalOf { ScreenFooterReporter() }
+
+/** 在页面固定底部操作栏内调用，存在期间向应用壳上报占用的高度。 */
+@Composable
+fun ReportScreenFooter(height: Dp = 68.dp) {
+    val reporter = LocalScreenFooterReporter.current
+    DisposableEffect(reporter, height) {
+        reporter.height = height
+        onDispose { if (reporter.height == height) reporter.height = 0.dp }
+    }
+}

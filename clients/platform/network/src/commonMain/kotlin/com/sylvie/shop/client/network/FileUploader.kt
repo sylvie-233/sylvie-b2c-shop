@@ -20,7 +20,7 @@ class FileUploader(
 ) {
     suspend fun uploadImage(file: PickedFile, bizType: String): AppResult<String> = appCatching {
         validate(file, bizType)
-        val safeName = sanitizeFileName(file.name)
+        val safeName = sanitizeFileName(file.name, file.mimeType)
         val presign: PresignResponse = apiClient.post(
             path = "/api/portal/files/presign",
             body = PresignRequest(
@@ -51,12 +51,32 @@ class FileUploader(
         }
     }
 
-    private fun sanitizeFileName(name: String): String {
+    private fun sanitizeFileName(name: String, mimeType: String): String {
         val cleaned = name.trim().replace(Regex("""[^\w.-]"""), "_").trim('.', '_')
-        return cleaned.ifBlank { "image_${randomUuid().take(8)}.jpg" }.take(120)
+        val base = cleaned.ifBlank { "image_${randomUuid().take(8)}" }
+        val lower = base.lowercase()
+        val actualExt = when {
+            lower.endsWith(".jpeg") -> ".jpeg"
+            lower.endsWith(".jpg") -> ".jpg"
+            lower.endsWith(".png") -> ".png"
+            lower.endsWith(".webp") -> ".webp"
+            lower.endsWith(".gif") -> ".gif"
+            else -> when (mimeType) {
+                "image/png" -> ".png"
+                "image/webp" -> ".webp"
+                "image/gif" -> ".gif"
+                else -> ".jpg"
+            }
+        }
+        val withExt = if (lower.endsWith(actualExt)) base else "$base$actualExt"
+        if (withExt.length <= MAX_FILE_NAME_LENGTH) return withExt
+        // 截断文件名时保留扩展名，避免把后缀截掉
+        val stem = withExt.removeSuffix(actualExt)
+        return stem.take(MAX_FILE_NAME_LENGTH - actualExt.length).trimEnd('.', '_') + actualExt
     }
 
     companion object {
+        private const val MAX_FILE_NAME_LENGTH = 120
         const val MAX_IMAGE_BYTES: Long = 5L * 1024L * 1024L
         const val DEFAULT_MAX_REVIEW_IMAGES = 9
         const val DEFAULT_MAX_AFTERSALE_IMAGES = 5

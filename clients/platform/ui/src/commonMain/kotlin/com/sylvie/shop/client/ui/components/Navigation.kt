@@ -151,8 +151,11 @@ fun SylvieDesktopTopBar(
 
     Surface(color = SylvieColors.surface, shadowElevation = 1.dp, modifier = modifier.fillMaxWidth()) {
         Column {
+            // 顶栏内容与页面主体（1200dp 居中容器）对齐；背景仍铺满整窗
+            Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
             Row(
                 modifier = Modifier
+                    .widthIn(max = dimens.maxContentWidth)
                     .fillMaxWidth()
                     .height(dimens.desktopTopBarHeight)
                     .padding(horizontal = 20.dp),
@@ -209,8 +212,8 @@ fun SylvieDesktopTopBar(
                     }
                 }
 
-                // 搜索框（自适应占满剩余空间）
-                Box(modifier = Modifier.weight(1f).widthIn(max = 460.dp)) {
+                // 搜索框（在剩余空间内居中，限制最大宽度）
+                Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.Center) {
                     SylvieSearchBar(
                         value = searchText,
                         onValueChange = { searchText = it },
@@ -221,10 +224,9 @@ fun SylvieDesktopTopBar(
                             onSearchSubmit(trimmed)
                         },
                         onClear = { searchText = "" },
+                        modifier = Modifier.widthIn(max = 460.dp),
                     )
                 }
-
-                Spacer(Modifier.weight(0.01f))
 
                 // 订单
                 SylvieIconButton(
@@ -291,6 +293,7 @@ fun SylvieDesktopTopBar(
                     tint = SylvieColors.ink600,
                 )
             }
+            }
             SylvieDivider()
         }
     }
@@ -354,7 +357,7 @@ fun SylviePageTopBar(
                 modifier = Modifier
                     .widthIn(max = LocalSylvieDimens.current.maxContentWidth)
                     .fillMaxWidth()
-                    .padding(horizontal = 12.dp),
+                    .padding(horizontal = 24.dp),
             ) {
                 DesktopBreadcrumbBar(title = title, onBack = onBack, subtitle = subtitle, actions = actions)
             }
