@@ -47,7 +47,7 @@
 | 崩溃日志 | `platform:runtime` `installCrashHandler()` | 未捕获异常写入 `%LOCALAPPDATA%/SylvieShop/logs/crash-yyyyMMdd.log`（含线程与栈） |
 | 数据安全 | `platform:storage` | 会话 Token 使用 Windows DPAPI（JNA `Crypt32Util`）按当前用户加密存储 |
 | 外链 / 剪贴板 | `platform:runtime` | 外链打开系统浏览器；复制订单号/链接给出 Snackbar 反馈 |
-| 图片渲染 | `platform:ui` + Coil 3 | 支持后端 SVG 演示图与网络图片，圆角裁剪与占位底色 |
+| 图片渲染 | `platform:ui` + Coil 3 + Batik（`apps:shell` desktopMain） | 后端 SVG（含 `<text>` 文案与 CSS 样式）由 Batik 光栅化后交给 Coil；普通位图走 Coil 默认解码，统一圆角裁剪与占位底色 |
 | 打包 | `apps/desktop` Compose `createDistributable` | app-image 内含 `SylvieShop.exe` + 裁剪 JRE（138MB）；图标 `icon.ico` |
 
 ### 尚未纳入（路线图）

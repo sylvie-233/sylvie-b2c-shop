@@ -2,6 +2,9 @@
 
 > 配套 [ARCHITECTURE.md](ARCHITECTURE.md) 使用。以下清单保证新增代码天然满足 `verifyClientDependencies`、Koin 运行期依赖图与契约校验。
 
+
+> **Koin 参数坑**：`parametersOf(...)` 会过滤掉 `null`，可空参数（如 `initialStatus: Int?`、`initialKeyword: String?`）必须包成 `data class XxxArgs` 再传入 `koinViewModel(parameters = { parametersOf(XxxArgs(...)) })`，否则运行期会抛 `DefinitionParameterException: No value found for type`（编译期无法发现，`KoinGraphTest` 也覆盖不到参数取值）。
+
 ## 1. 新增一个业务模块（示例：`wishlist`）
 
 ### 1.1 建目录与 Gradle 子项目

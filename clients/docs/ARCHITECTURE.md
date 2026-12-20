@@ -19,7 +19,7 @@
 | UI | Compose Multiplatform **1.9.3** + Material 3（Android 侧即 Jetpack Compose），基础与业务组件全部自研于 `platform:ui` |
 | 网络 | Ktor Client **3.3.3**（Android OkHttp / Desktop CIO）+ kotlinx.serialization |
 | DI | Koin **4.1.1**（`koin-core` / `koin-android` / `koin-compose-viewmodel`） |
-| 图片 | Coil 3 **3.3.0** + `coil-network-ktor3` + `coil-svg`（后端演示资源为 SVG） |
+| 图片 | Coil 3 **3.3.0** + `coil-network-ktor3` + `coil-svg`（后端演示资源为 SVG）；桌面端由 `apps:shell` 的 Batik 解码器光栅化（Skia SVGDOM 会丢弃 `<text>`） |
 | 本地存储 | Android SharedPreferences + AndroidKeyStore（AES-256-GCM）；Windows Properties 文件 + DPAPI（JNA） |
 | 日志 | Kermit；桌面崩溃栈落盘 `%LOCALAPPDATA%/SylvieShop/logs` |
 | 打包 | Android APK/AAB；Windows `jpackage` app-image（`SylvieShop.exe` + 内置 JRE，便携目录 138MB） |
@@ -171,7 +171,7 @@ Compose Screen（platform:ui 组件 + LocalAppNavigator / LocalUiMessenger）
 - Token 与 Web `theme.css` / 小程序 `tokens.wxss` 对齐：品牌橙 `#FF5A1F`（hover/深 `#EA4A12`、`#C23A0E`）、ink 中性色、success/warning/danger/info 色阶、圆角 8/10/12/16、1px 细边框 + 轻阴影。
 - **文字颜色继承规则**：`Typography` 样式不写死 `color`；根主题提供 `LocalContentColor = ink900`；`Surface` 的 `contentColor` 决定按钮/标签内文字（Primary 白字、Soft 深橙字、禁用态使用浅底 + 深前景保证可读）。新增组件不要绕过 `Surface`/显式颜色。
 - 自研组件清单（`platform:ui/components`）：`SylvieButton`（Primary/Secondary/Outline/Ghost/Danger/Soft）、`SylvieIconButton`、`SylvieTag`、`SylvieBadge`、`SylvieCard`、`SylvieCheckbox`、`QuantityStepper`、`PriceText/StrikePrice`、`SylvieTabs`、`SylvieTextField/SylviePasswordField/SylvieSearchBar`、`SylvieTopBar/SylviePageTopBar/SylvieBottomBar/SylvieDesktopTopBar`、`SylvieModalSheet/ConfirmDialog`、`CountdownText`、`EmptyState/ErrorState/LoadingState/SkeletonBox`、`SylvieImage`、`ImageUploadGrid/ImageThumbGrid/ImagePreviewDialog`、`SylvieProductCard`、`SylvieCouponCard`、`HtmlContent`。
-- `HtmlContent`：无 WebView 的轻量富文本（h1-h3/p/li/br/strong/img），先清除 script/style/事件属性；后端演示资源 `/media/**` 为 SVG，由 Coil `SvgDecoder` 渲染，相对路径经 `LocalMediaUrlResolver` 补全 API 基址。
+- `HtmlContent`：无 WebView 的轻量富文本（h1-h3/p/li/br/strong/img），先清除 script/style/事件属性；后端演示资源 `/media/**` 为 SVG：Android 由 Coil `SvgDecoder`（AndroidSVG）渲染，Windows 桌面因 Skia SVGDOM 不支持 `<text>`，由 `apps:shell` 的 Batik 解码器先移除 SVG 2 滤镜（`feDropShadow`）并光栅化后交给 Coil；相对路径经 `LocalMediaUrlResolver` 补全 API 基址。
 - 全局提示：`LocalUiMessenger` → 自定义深底白字 Snackbar（支持「撤销」等 action），所有页面统一使用。
 
 ## 7. 复用为新项目模板的步骤
