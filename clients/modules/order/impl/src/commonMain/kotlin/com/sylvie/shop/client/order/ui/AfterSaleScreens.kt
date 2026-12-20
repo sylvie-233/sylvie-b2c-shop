@@ -60,6 +60,7 @@ import com.sylvie.shop.client.order.domain.AfterSaleType
 import com.sylvie.shop.client.order.domain.OrderLabels
 import com.sylvie.shop.client.order.domain.OrderRules
 import com.sylvie.shop.client.ui.LocalAppNavigator
+import com.sylvie.shop.client.ui.ReportScreenFooter
 import com.sylvie.shop.client.ui.LocalUiMessenger
 import com.sylvie.shop.client.ui.components.ConfirmDialog
 import com.sylvie.shop.client.ui.components.EmptyState
@@ -68,6 +69,7 @@ import com.sylvie.shop.client.ui.components.ImagePreviewDialog
 import com.sylvie.shop.client.ui.components.ImageThumbGrid
 import com.sylvie.shop.client.ui.components.ImageUploadGrid
 import com.sylvie.shop.client.ui.components.InfoRow
+import com.sylvie.shop.client.ui.components.InfoParagraph
 import com.sylvie.shop.client.ui.components.LoadMoreEffect
 import com.sylvie.shop.client.ui.components.LoadMoreFooter
 import com.sylvie.shop.client.ui.components.LoadingState
@@ -115,7 +117,7 @@ private val AFTER_SALE_TABS: List<Pair<String, Int?>> = listOf(
 fun AfterSaleListScreen(initialStatus: Int? = null) {
     val viewModel: AfterSaleListViewModel = koinViewModel(
         key = "after-sale-list-${initialStatus ?: "all"}",
-        parameters = { parametersOf(initialStatus) },
+        parameters = { parametersOf(AfterSaleListArgs(initialStatus)) },
     )
     val state by viewModel.state.collectAsState()
     val navigator = LocalAppNavigator.current
@@ -232,7 +234,7 @@ private fun AfterSaleListCard(record: AfterSaleListItemDto, onClick: () -> Unit)
                         Spacer(Modifier.width(6.dp))
                         SylvieTag("数量 ${record.quantity}", TagTone.Neutral, small = true)
                         Spacer(Modifier.weight(1f))
-                        Text("申请 ¥${record.applyAmount}", fontSize = 12.sp, fontWeight = FontWeight.Medium, color = SylvieColors.text)
+                        Text("申请 ${Money.format(record.applyAmount, symbol = true)}", fontSize = 12.sp, fontWeight = FontWeight.Medium, color = SylvieColors.text)
                     }
                 }
             }
@@ -308,7 +310,11 @@ fun AfterSaleDetailScreen(afterSaleNo: String) {
                     )
                     AfterSaleItemCard(detail = detail, onOpenProduct = { navigator.navigate(ProductDestination(detail.item.productId)) })
                     AfterSaleIssueCard(detail = detail, onPreview = { previewImage = it })
-                    if (detail.returnTrackingNo.isNotBlank() || detail.exchangeTrackingNo.isNotBlank() || detail.refundNo.isNotBlank() || detail.approvedAmount.isNotBlank()) {
+                    val hasRefundOrLogistics = Money.parseCents(detail.approvedAmount) > 0L ||
+                        Money.parseCents(detail.refundAmount) > 0L ||
+                        detail.refundNo.isNotBlank() || detail.returnTrackingNo.isNotBlank() ||
+                        detail.exchangeTrackingNo.isNotBlank() || detail.auditedAt != null || detail.finishedAt != null
+                    if (hasRefundOrLogistics) {
                         AfterSaleLogisticsCard(detail = detail)
                     }
                     if (detail.logs.isNotEmpty()) {
@@ -390,7 +396,7 @@ private fun AfterSaleStatusCard(
                 PriceText(detail.applyAmount, size = PriceSize.Medium)
                 if (Money.parseCents(detail.refundAmount) > 0L) {
                     Spacer(Modifier.width(12.dp))
-                    Text("实际退款 ¥${detail.refundAmount}", fontSize = 12.sp, color = SylvieColors.textSecondary, modifier = Modifier.padding(bottom = 2.dp))
+                    Text("实际退款 ${Money.format(detail.refundAmount, symbol = true)}", fontSize = 12.sp, color = SylvieColors.textSecondary, modifier = Modifier.padding(bottom = 2.dp))
                 }
             }
             val actions = buildList {
@@ -429,7 +435,7 @@ private fun AfterSaleStatusCard(
             Row {
                 Text("关联订单：${detail.order.orderNo}", fontSize = 12.sp, color = SylvieColors.textMuted)
                 Spacer(Modifier.width(10.dp))
-                Text("订单金额 ¥${detail.order.payAmount}", fontSize = 12.sp, color = SylvieColors.textMuted)
+                Text("订单金额 ${Money.format(detail.order.payAmount, symbol = true)}", fontSize = 12.sp, color = SylvieColors.textMuted)
             }
             Text("申请时间：${TimeUtils.formatDateTime(detail.createdAt)}", fontSize = 12.sp, color = SylvieColors.textMuted, modifier = Modifier.padding(top = 3.dp))
         }
@@ -462,7 +468,7 @@ private fun AfterSaleItemCard(detail: AfterSaleDetailDto, onOpenProduct: () -> U
                         Text(detail.item.skuName, fontSize = 11.sp, color = SylvieColors.textMuted, modifier = Modifier.padding(top = 2.dp))
                     }
                     Text(
-                        "购买 ${detail.item.quantity} 件 · 实付 ¥${detail.item.payAmount}",
+                        "购买 ${detail.item.quantity} 件 · 实付 ${Money.format(detail.item.payAmount, symbol = true)}",
                         fontSize = 12.sp,
                         color = SylvieColors.textMuted,
                         modifier = Modifier.padding(top = 4.dp),
@@ -482,7 +488,7 @@ private fun AfterSaleIssueCard(detail: AfterSaleDetailDto, onPreview: (String) -
             Spacer(Modifier.height(8.dp))
             InfoRow("售后类型", OrderLabels.afterSaleType(detail.type))
             InfoRow("售后原因", detail.reasonText.ifBlank { detail.reasonCode })
-            InfoRow("问题描述", detail.description.ifBlank { "未填写" })
+            InfoParagraph("问题描述", detail.description.ifBlank { "未填写" })
             if (detail.images.isNotEmpty()) {
                 Spacer(Modifier.height(6.dp))
                 Text("凭证图片", fontSize = 12.sp, color = SylvieColors.textMuted, modifier = Modifier.padding(bottom = 6.dp))
@@ -525,11 +531,11 @@ private fun AfterSaleLogisticsCard(detail: AfterSaleDetailDto) {
             Text("退款与物流", fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = SylvieColors.text)
             Spacer(Modifier.height(8.dp))
             if (detail.approvedAmount.isNotBlank() && Money.parseCents(detail.approvedAmount) > 0L) {
-                InfoRow("审核金额", "¥${detail.approvedAmount}")
+                InfoRow("审核金额", "${Money.format(detail.approvedAmount, symbol = true)}")
             }
             if (detail.refundNo.isNotBlank()) InfoRow("退款单号", detail.refundNo)
             if (detail.refundAmount.isNotBlank() && Money.parseCents(detail.refundAmount) > 0L) {
-                InfoRow("退款金额", "¥${detail.refundAmount}", valueColor = SylvieColors.brand600)
+                InfoRow("退款金额", "${Money.format(detail.refundAmount, symbol = true)}", valueColor = SylvieColors.brand600)
             }
             if (detail.returnTrackingNo.isNotBlank()) {
                 InfoRow("退回快递", detail.returnCompanyName.ifBlank { "--" })
@@ -746,25 +752,28 @@ fun AfterSaleApplyScreen(orderNo: String, orderItemId: Long? = null) {
             }
         }
         if (state.order != null && state.eligibleItems.isNotEmpty()) {
+            ReportScreenFooter(66.dp)
             Surface(color = SylvieColors.surface, shadowElevation = 8.dp, modifier = Modifier.fillMaxWidth()) {
                 Column {
                     SylvieDivider()
-                    Row(
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            val typeLabel = state.selectedType?.let { OrderLabels.afterSaleType(it) } ?: "请选择售后类型"
-                            Text(typeLabel, fontSize = 12.sp, color = SylvieColors.textMuted)
-                            Text("数量 ${state.quantity} 件", fontSize = 13.sp, fontWeight = FontWeight.Medium, color = SylvieColors.text)
+                    Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
+                        Row(
+                            modifier = Modifier.widthIn(max = 720.dp).fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                val typeLabel = state.selectedType?.let { OrderLabels.afterSaleType(it) } ?: "请选择售后类型"
+                                Text(typeLabel, fontSize = 12.sp, color = SylvieColors.textMuted)
+                                Text("数量 ${state.quantity} 件", fontSize = 13.sp, fontWeight = FontWeight.Medium, color = SylvieColors.text)
+                            }
+                            SylvieButton(
+                                text = "提交申请",
+                                onClick = viewModel::submit,
+                                enabled = !state.uploading && !state.submitting,
+                                loading = state.submitting,
+                                size = SylvieButtonSize.Medium,
+                            )
                         }
-                        SylvieButton(
-                            text = "提交申请",
-                            onClick = viewModel::submit,
-                            enabled = !state.uploading && !state.submitting,
-                            loading = state.submitting,
-                            size = SylvieButtonSize.Medium,
-                        )
                     }
                 }
             }
@@ -808,7 +817,7 @@ private fun ApplyFormContent(
                 Spacer(Modifier.height(8.dp))
                 InfoRow("订单编号", order.orderNo)
                 InfoRow("订单状态", OrderLabels.orderStatus(order.orderStatus))
-                InfoRow("实付金额", "¥${order.payAmount}")
+                InfoRow("实付金额", "${Money.format(order.payAmount, symbol = true)}")
                 if (state.eligibleItems.size > 1) {
                     Spacer(Modifier.height(6.dp))
                     Text("选择售后商品", fontSize = 13.sp, fontWeight = FontWeight.Medium, color = SylvieColors.text)

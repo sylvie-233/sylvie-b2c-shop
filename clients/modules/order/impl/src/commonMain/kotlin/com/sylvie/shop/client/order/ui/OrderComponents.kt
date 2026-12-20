@@ -1,6 +1,8 @@
 package com.sylvie.shop.client.order.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -20,6 +22,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.sylvie.shop.client.core.money.Money
 import com.sylvie.shop.client.contract.model.AfterSaleListItemDto
 import com.sylvie.shop.client.contract.model.LogisticsResponse
 import com.sylvie.shop.client.contract.model.RebuyResponse
@@ -209,7 +212,7 @@ fun LogisticsSheet(
     SylvieModalSheet(title = "物流信息", onDismiss = onDismiss) {
         when {
             loading -> LoadingState(text = "正在获取物流信息...")
-            data != null -> LogisticsContent(data)
+            data != null -> LogisticsContent(data, modifier = Modifier.verticalScroll(rememberScrollState()))
             else -> ErrorState(message = "物流信息加载失败", onRetry = onRetry)
         }
     }
@@ -237,7 +240,7 @@ fun AfterSaleRecordRow(
                 AfterSaleStatusTag(record.status, small = true)
             }
             Text(
-                "申请金额 ¥${record.applyAmount}" + if (record.status == AfterSaleStatus.COMPLETED) "，退款 ¥${record.refundAmount}" else "",
+                "申请金额 ${Money.format(record.applyAmount, symbol = true)}" + if (record.status == AfterSaleStatus.COMPLETED) "，退款 ${Money.format(record.refundAmount, symbol = true)}" else "",
                 fontSize = 12.sp,
                 color = SylvieColors.textMuted,
                 modifier = Modifier.padding(top = 3.dp),

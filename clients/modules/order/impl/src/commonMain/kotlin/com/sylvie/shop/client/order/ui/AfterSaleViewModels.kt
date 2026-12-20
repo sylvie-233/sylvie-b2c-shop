@@ -17,6 +17,7 @@ import com.sylvie.shop.client.order.domain.AfterSaleType
 import com.sylvie.shop.client.order.domain.OrderLabels
 import com.sylvie.shop.client.order.domain.OrderRules
 import com.sylvie.shop.client.runtime.PickedFile
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -45,17 +46,26 @@ class AfterSaleListViewModel(
     private val _state = MutableStateFlow(AfterSaleListUiState(status = initialStatus))
     val state: StateFlow<AfterSaleListUiState> = _state.asStateFlow()
 
+    private var loadJob: Job? = null
+    private var loadMoreJob: Job? = null
+    private var requestSeq = 0L
+
     fun load() {
-        val current = _state.value
-        _state.update { it.copy(loading = true, error = null, page = 1) }
-        viewModelScope.launch {
-            repository.pageAfterSales(current.status, page = 1, size = PAGE_SIZE)
+        val requestedStatus = _state.value.status
+        val seq = ++requestSeq
+        loadJob?.cancel()
+        loadMoreJob?.cancel()
+        _state.update { it.copy(loading = true, error = null, loadingMore = false, page = 1) }
+        loadJob = viewModelScope.launch {
+            repository.pageAfterSales(requestedStatus, page = 1, size = PAGE_SIZE)
                 .onSuccess { page ->
+                    if (seq != requestSeq || _state.value.status != requestedStatus) return@onSuccess
                     _state.update {
                         it.copy(loading = false, error = null, items = page.list, total = page.total, page = page.page)
                     }
                 }
                 .onFailure { error ->
+                    if (seq != requestSeq || _state.value.status != requestedStatus) return@onFailure
                     AppLog.w(TAG, "加载售后列表失败: ${error.userMessage()}")
                     _state.update { it.copy(loading = false, error = error.userMessage(), items = emptyList(), total = 0) }
                 }
@@ -71,11 +81,14 @@ class AfterSaleListViewModel(
     fun loadMore() {
         val current = _state.value
         if (current.loading || current.loadingMore || current.error != null || current.items.size.toLong() >= current.total) return
+        val requestedStatus = current.status
+        val seq = requestSeq
         val nextPage = current.page + 1
         _state.update { it.copy(loadingMore = true) }
-        viewModelScope.launch {
-            repository.pageAfterSales(current.status, nextPage, PAGE_SIZE)
+        loadMoreJob = viewModelScope.launch {
+            repository.pageAfterSales(requestedStatus, nextPage, PAGE_SIZE)
                 .onSuccess { page ->
+                    if (seq != requestSeq || _state.value.status != requestedStatus) return@onSuccess
                     _state.update {
                         it.copy(
                             loadingMore = false,
@@ -86,6 +99,7 @@ class AfterSaleListViewModel(
                     }
                 }
                 .onFailure {
+                    if (seq != requestSeq || _state.value.status != requestedStatus) return@onFailure
                     _state.update { it.copy(loadingMore = false) }
                 }
         }
@@ -222,11 +236,14 @@ class AfterSaleApplyViewModel(
                 _state.update { it.copy(loading = false, error = orderResult.errorOrNull()?.userMessage() ?: "订单加载失败") }
                 return@launch
             }
-            val eligible = OrderRules.eligibleAfterSaleItems(order)
+            // 结合该订单已有售后记录过滤可选商品：存在进行中售后或已达申请次数上限的商品不可再次申请
+            val related = repository.relatedAfterSales(orderNo)
+            val eligible = order.items.filter { OrderRules.canApplyAfterSaleForItem(order, it, related) }
             val selected = eligible.firstOrNull { it.id == initialItemId } ?: eligible.singleOrNull()
             val types = OrderRules.afterSaleTypesForOrder(order)
             val reasons = repository.loadAfterSaleReasons(OrderLabels.AFTER_SALE_REASONS)
             val selectedType = types.firstOrNull()
+            // 每次进入重新加载时重置草稿字段，避免复用缓存的 ViewModel 时残留上一次申请的内容与图片
             val state = _state.value.copy(
                 loading = false,
                 error = null,
@@ -236,9 +253,14 @@ class AfterSaleApplyViewModel(
                 typeOptions = types,
                 selectedType = selectedType,
                 reasons = reasons,
+                selectedReasonCode = null,
                 quantity = 1,
+                description = "",
+                images = emptyList(),
+                uploading = false,
                 amountInput = suggestedAmount(order, selected, selectedType, 1),
                 amountTouched = false,
+                submitting = false,
             )
             _state.value = state
         }
@@ -362,7 +384,15 @@ class AfterSaleApplyViewModel(
         viewModelScope.launch {
             repository.applyAfterSale(request)
                 .onSuccess { detail ->
-                    _state.update { it.copy(submitting = false) }
+                    _state.update {
+                        it.copy(
+                            submitting = false,
+                            selectedReasonCode = null,
+                            description = "",
+                            images = emptyList(),
+                            uploading = false,
+                        )
+                    }
                     _events.tryEmit(AfterSaleApplyEvent.Submitted(detail.afterSaleNo))
                 }
                 .onFailure { error ->
@@ -464,6 +494,12 @@ class ReviewCreateViewModel(
                             order = order,
                             eligibleItems = eligible,
                             selectedItemId = selected?.id,
+                            rating = 5,
+                            content = "",
+                            images = emptyList(),
+                            anonymous = false,
+                            uploading = false,
+                            submitting = false,
                         )
                     }
                 }
@@ -543,7 +579,16 @@ class ReviewCreateViewModel(
         viewModelScope.launch {
             repository.submitReview(request)
                 .onSuccess { response ->
-                    _state.update { it.copy(submitting = false) }
+                    _state.update {
+                        it.copy(
+                            submitting = false,
+                            rating = 5,
+                            content = "",
+                            images = emptyList(),
+                            anonymous = false,
+                            uploading = false,
+                        )
+                    }
                     _events.tryEmit(ReviewCreateEvent.Submitted(response.message.ifBlank { "评价提交成功" }))
                 }
                 .onFailure { error ->

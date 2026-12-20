@@ -38,6 +38,7 @@ import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.sylvie.shop.client.contract.model.AfterSaleListItemDto
@@ -61,6 +62,7 @@ import com.sylvie.shop.client.order.domain.OrderLabels
 import com.sylvie.shop.client.order.domain.OrderRules
 import com.sylvie.shop.client.order.domain.OrderStatus
 import com.sylvie.shop.client.ui.LocalAppNavigator
+import com.sylvie.shop.client.ui.ReportScreenFooter
 import com.sylvie.shop.client.ui.LocalUiMessenger
 import com.sylvie.shop.client.ui.components.ConfirmDialog
 import com.sylvie.shop.client.ui.components.CopyableText
@@ -68,6 +70,7 @@ import com.sylvie.shop.client.ui.components.CountdownText
 import com.sylvie.shop.client.ui.components.EmptyState
 import com.sylvie.shop.client.ui.components.ErrorState
 import com.sylvie.shop.client.ui.components.InfoRow
+import com.sylvie.shop.client.ui.components.InfoParagraph
 import com.sylvie.shop.client.ui.components.LoadingState
 import com.sylvie.shop.client.ui.components.PriceText
 import com.sylvie.shop.client.ui.components.StrikePrice
@@ -83,7 +86,6 @@ import com.sylvie.shop.client.ui.components.SylvieTag
 import com.sylvie.shop.client.ui.components.SylvieTextLink
 import com.sylvie.shop.client.ui.components.SylvieTextField
 import com.sylvie.shop.client.ui.theme.LayoutMode
-import com.sylvie.shop.client.ui.theme.LocalLayoutMode
 import com.sylvie.shop.client.ui.theme.LocalLayoutMode
 import com.sylvie.shop.client.ui.theme.PriceSize
 import com.sylvie.shop.client.ui.theme.SylvieColors
@@ -130,6 +132,10 @@ fun OrderDetailScreen(orderNo: String) {
     }
 
     val order = state.order
+    // 顶部“申请售后”入口需结合已有售后记录判断：所有商品都有进行中售后或达到次数上限时不再展示
+    val canApplyAfterSale = order != null && order.items.any { item ->
+        OrderRules.canApplyAfterSaleForItem(order, item, state.relatedAfterSales)
+    }
     val actions = buildList {
         if (order != null) {
             when (order.orderStatus) {
@@ -138,19 +144,19 @@ fun OrderDetailScreen(orderNo: String) {
                     add(DetailAction("去支付", primary = true) { navigator.navigate(PayDestination(orderNo)) })
                 }
                 OrderStatus.PENDING_DELIVER -> {
-                    if (OrderRules.canApplyAfterSaleForOrder(order)) {
+                    if (canApplyAfterSale) {
                         add(DetailAction("申请售后") { navigator.navigate(AfterSaleApplyDestination(orderNo)) })
                     }
                 }
                 OrderStatus.PENDING_RECEIVE -> {
                     if (OrderRules.canExtend(order)) add(DetailAction("延长收货") { viewModel.extendReceipt() })
-                    if (OrderRules.canApplyAfterSaleForOrder(order)) {
+                    if (canApplyAfterSale) {
                         add(DetailAction("申请售后") { navigator.navigate(AfterSaleApplyDestination(orderNo)) })
                     }
                     if (OrderRules.canConfirm(order)) add(DetailAction("确认收货", primary = true) { confirm = DetailConfirm.ConfirmReceipt })
                 }
                 OrderStatus.COMPLETED -> {
-                    if (OrderRules.canApplyAfterSaleForOrder(order)) {
+                    if (canApplyAfterSale) {
                         add(DetailAction("申请售后") { navigator.navigate(AfterSaleApplyDestination(orderNo)) })
                     }
                     add(DetailAction("再次购买", primary = true) { viewModel.rebuy() })
@@ -505,23 +511,30 @@ private fun OrderActionButtons(actions: List<DetailAction>, busy: Boolean, modif
 
 @Composable
 private fun OrderDetailActionBar(actions: List<DetailAction>, busy: Boolean) {
+    val expanded = LocalLayoutMode.current == LayoutMode.Expanded
+    val rowWidth = if (expanded) 1200.dp else Dp.Unspecified
+    ReportScreenFooter(66.dp)
     Surface(color = SylvieColors.surface, shadowElevation = 8.dp, modifier = Modifier.fillMaxWidth()) {
         Column {
             SylvieDivider()
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                actions.forEach { action ->
-                    SylvieButton(
-                        text = action.label,
-                        onClick = action.onClick,
-                        enabled = !busy,
-                        variant = if (action.primary) SylvieButtonVariant.Primary else SylvieButtonVariant.Outline,
-                        size = SylvieButtonSize.Medium,
-                        modifier = if (action.primary) Modifier.weight(1f) else Modifier,
-                    )
+            Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
+                Row(
+                    modifier = (if (expanded) Modifier.widthIn(max = rowWidth) else Modifier)
+                        .fillMaxWidth()
+                        .padding(horizontal = if (expanded) 20.dp else 12.dp, vertical = 10.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    actions.forEach { action ->
+                        SylvieButton(
+                            text = action.label,
+                            onClick = action.onClick,
+                            enabled = !busy,
+                            variant = if (action.primary) SylvieButtonVariant.Primary else SylvieButtonVariant.Outline,
+                            size = SylvieButtonSize.Medium,
+                            modifier = if (action.primary) Modifier.weight(1f) else Modifier,
+                        )
+                    }
                 }
             }
         }
@@ -652,7 +665,7 @@ private fun OrderItemRow(
                     Text(specText, fontSize = 11.sp, color = SylvieColors.textMuted, modifier = Modifier.padding(top = 3.dp))
                 }
                 Row(modifier = Modifier.padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text("¥${item.price}", fontSize = 12.sp, color = SylvieColors.textSecondary)
+                    Text("${Money.format(item.price, symbol = true)}", fontSize = 12.sp, color = SylvieColors.textSecondary)
                     if (Money.parseCents(item.originalPrice) > Money.parseCents(item.price)) {
                         Spacer(Modifier.width(6.dp))
                         StrikePrice(item.originalPrice)
@@ -660,7 +673,7 @@ private fun OrderItemRow(
                     Spacer(Modifier.width(8.dp))
                     Text("×${item.quantity}", fontSize = 12.sp, color = SylvieColors.textMuted)
                     Spacer(Modifier.weight(1f))
-                    Text("小计 ¥${item.payAmount}", fontSize = 12.sp, fontWeight = FontWeight.Medium, color = SylvieColors.text)
+                    Text("小计 ${Money.format(item.payAmount, symbol = true)}", fontSize = 12.sp, fontWeight = FontWeight.Medium, color = SylvieColors.text)
                 }
             }
         }
@@ -760,7 +773,7 @@ private fun OrderInfoCard(order: OrderDetailDto) {
         InfoRow("支付方式", OrderLabels.payMethodText(order.payMethod))
         InfoRow("配送状态", OrderLabels.deliveryStatusText(order.deliveryStatus))
         InfoRow("订单来源", OrderLabels.orderSourceText(order.source))
-        if (order.buyerRemark.isNotBlank()) InfoRow("买家备注", order.buyerRemark)
+        if (order.buyerRemark.isNotBlank()) InfoParagraph("买家备注", order.buyerRemark)
         if (order.extendCount > 0) InfoRow("延长收货", "已延长 ${order.extendCount} 次")
     }
 }
@@ -777,7 +790,7 @@ private fun OrderInvoiceCard(order: OrderDetailDto, onApplyInvoice: () -> Unit) 
             InfoRow("开票金额", Money.format(invoice.amount, symbol = true))
             InfoRow("开票状态", OrderLabels.invoiceStatusText(invoice.status))
             if (invoice.invoicedAt != null) InfoRow("开票时间", TimeUtils.formatDateTime(invoice.invoicedAt))
-            if (invoice.remark.isNotBlank()) InfoRow("备注", invoice.remark)
+            if (invoice.remark.isNotBlank()) InfoParagraph("备注", invoice.remark)
         } else {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text("本订单尚未申请发票", fontSize = 13.sp, color = SylvieColors.textMuted, modifier = Modifier.weight(1f))

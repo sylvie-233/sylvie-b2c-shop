@@ -42,6 +42,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.sylvie.shop.client.core.money.Money
 import com.sylvie.shop.client.contract.model.OrderListItemDto
 import com.sylvie.shop.client.contract.model.RebuyResponse
 import com.sylvie.shop.client.core.time.TimeUtils
@@ -104,7 +105,7 @@ private data class OrderListButton(
 fun OrderListScreen(initialStatus: Int? = null) {
     val viewModel: OrderListViewModel = koinViewModel(
         key = "order-list-${initialStatus ?: "all"}",
-        parameters = { parametersOf(initialStatus) },
+        parameters = { parametersOf(OrderListArgs(initialStatus)) },
     )
     val state by viewModel.state.collectAsState()
     val navigator = LocalAppNavigator.current
@@ -377,7 +378,7 @@ private fun OrderListCard(
                         }
                     }
                     Column(horizontalAlignment = Alignment.End) {
-                        Text("¥${goods.price}", fontSize = 12.sp, color = SylvieColors.text)
+                        Text("${Money.format(goods.price, symbol = true)}", fontSize = 12.sp, color = SylvieColors.text)
                         Text("×${goods.quantity}", fontSize = 11.sp, color = SylvieColors.textMuted)
                     }
                 }

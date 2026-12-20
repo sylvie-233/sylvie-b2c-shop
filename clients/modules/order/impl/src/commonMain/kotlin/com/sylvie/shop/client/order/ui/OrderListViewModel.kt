@@ -16,6 +16,7 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -50,17 +51,28 @@ class OrderListViewModel(
     private val _events = MutableSharedFlow<OrderListEvent>(extraBufferCapacity = 8)
     val events: SharedFlow<OrderListEvent> = _events.asSharedFlow()
 
+    private var loadJob: Job? = null
+    private var loadMoreJob: Job? = null
+
+    /** 请求代次：切换订单状态标签后丢弃旧标签的在途响应，避免旧列表覆盖新标签。 */
+    private var requestSeq = 0L
+
     fun load(refresh: Boolean = false) {
         val current = _state.value
+        val requestedStatus = current.status
+        val seq = ++requestSeq
+        loadMoreJob?.cancel()
+        loadJob?.cancel()
         if (refresh) {
             _state.update { it.copy(refreshing = true) }
         } else {
-            _state.update { it.copy(loading = true, error = null, page = 1) }
+            _state.update { it.copy(loading = true, error = null, loadingMore = false, page = 1) }
         }
         loadCounts()
-        viewModelScope.launch {
-            repository.pageOrders(current.status, page = 1, size = PAGE_SIZE)
+        loadJob = viewModelScope.launch {
+            repository.pageOrders(requestedStatus, page = 1, size = PAGE_SIZE)
                 .onSuccess { page ->
+                    if (seq != requestSeq || _state.value.status != requestedStatus) return@onSuccess
                     _state.update {
                         it.copy(
                             loading = false,
@@ -73,6 +85,7 @@ class OrderListViewModel(
                     }
                 }
                 .onFailure { error ->
+                    if (seq != requestSeq || _state.value.status != requestedStatus) return@onFailure
                     AppLog.w(TAG, "加载订单失败: ${error.userMessage()}")
                     _state.update {
                         if (refresh && it.items.isNotEmpty()) {
@@ -100,11 +113,14 @@ class OrderListViewModel(
         val current = _state.value
         if (current.loading || current.refreshing || current.loadingMore || current.error != null) return
         if (current.items.size.toLong() >= current.total) return
+        val requestedStatus = current.status
+        val seq = requestSeq
         val nextPage = current.page + 1
         _state.update { it.copy(loadingMore = true) }
-        viewModelScope.launch {
-            repository.pageOrders(current.status, nextPage, PAGE_SIZE)
+        loadMoreJob = viewModelScope.launch {
+            repository.pageOrders(requestedStatus, nextPage, PAGE_SIZE)
                 .onSuccess { page ->
+                    if (seq != requestSeq || _state.value.status != requestedStatus) return@onSuccess
                     _state.update {
                         it.copy(
                             loadingMore = false,
@@ -115,6 +131,7 @@ class OrderListViewModel(
                     }
                 }
                 .onFailure { error ->
+                    if (seq != requestSeq || _state.value.status != requestedStatus) return@onFailure
                     _state.update { it.copy(loadingMore = false) }
                     _events.tryEmit(OrderListEvent.ShowMessage(error.userMessage()))
                 }
@@ -217,10 +234,15 @@ class OrderListViewModel(
 
     private fun reloadQuietly() {
         val current = _state.value
+        val requestedStatus = current.status
+        val seq = ++requestSeq
+        loadJob?.cancel()
+        loadMoreJob?.cancel()
         loadCounts()
-        viewModelScope.launch {
-            repository.pageOrders(current.status, page = 1, size = PAGE_SIZE)
+        loadJob = viewModelScope.launch {
+            repository.pageOrders(requestedStatus, page = 1, size = PAGE_SIZE)
                 .onSuccess { page ->
+                    if (seq != requestSeq || _state.value.status != requestedStatus) return@onSuccess
                     _state.update { it.copy(items = page.list, total = page.total, page = page.page, error = null, loading = false) }
                 }
                 .onFailure {

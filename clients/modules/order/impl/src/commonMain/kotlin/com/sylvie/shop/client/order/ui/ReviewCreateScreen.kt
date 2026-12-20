@@ -40,8 +40,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.sylvie.shop.client.core.money.Money
 import com.sylvie.shop.client.contract.model.OrderItemDetailDto
 import com.sylvie.shop.client.ui.LocalAppNavigator
+import com.sylvie.shop.client.ui.ReportScreenFooter
 import com.sylvie.shop.client.ui.LocalUiMessenger
 import com.sylvie.shop.client.ui.components.EmptyState
 import com.sylvie.shop.client.ui.components.ErrorState
@@ -121,26 +123,29 @@ fun ReviewCreateScreen(orderNo: String, orderItemId: Long? = null) {
             }
         }
         if (state.order != null && state.eligibleItems.isNotEmpty()) {
+            ReportScreenFooter(66.dp)
             Surface(color = SylvieColors.surface, shadowElevation = 8.dp, modifier = Modifier.fillMaxWidth()) {
                 Column {
                     SylvieDivider()
-                    Row(
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Text(
-                            "评价提交后将在审核通过后展示",
-                            fontSize = 11.sp,
-                            color = SylvieColors.textMuted,
-                            modifier = Modifier.weight(1f),
-                        )
-                        SylvieButton(
-                            text = "提交评价",
-                            onClick = viewModel::submit,
-                            enabled = !state.uploading && !state.submitting && state.selectedItemId != null,
-                            loading = state.submitting,
-                            size = SylvieButtonSize.Medium,
-                        )
+                    Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
+                        Row(
+                            modifier = Modifier.widthIn(max = 720.dp).fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(
+                                "评价提交后将在审核通过后展示",
+                                fontSize = 11.sp,
+                                color = SylvieColors.textMuted,
+                                modifier = Modifier.weight(1f),
+                            )
+                            SylvieButton(
+                                text = "提交评价",
+                                onClick = viewModel::submit,
+                                enabled = !state.uploading && !state.submitting && state.selectedItemId != null,
+                                loading = state.submitting,
+                                size = SylvieButtonSize.Medium,
+                            )
+                        }
                     }
                 }
             }
@@ -202,7 +207,7 @@ private fun ReviewFormContent(
                                 if (item.skuName.isNotBlank()) {
                                     Text(item.skuName, fontSize = 11.sp, color = SylvieColors.textMuted, modifier = Modifier.padding(top = 2.dp))
                                 }
-                                Text("实付 ¥${item.payAmount} · ${item.quantity} 件", fontSize = 11.sp, color = SylvieColors.textMuted, modifier = Modifier.padding(top = 3.dp))
+                                Text("实付 ${Money.format(item.payAmount, symbol = true)} · ${item.quantity} 件", fontSize = 11.sp, color = SylvieColors.textMuted, modifier = Modifier.padding(top = 3.dp))
                             }
                             if (state.eligibleItems.size > 1) {
                                 SylvieCheckbox(checked = selected, onCheckedChange = { onSelectItem(item.id) })
